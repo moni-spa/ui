@@ -1,0 +1,41 @@
+{
+  "name": "@moni-labs/ui-cli",
+  "version": "1.0.0",
+  "description": "Material Design 3 Expressive in your project: its stylesheet, its colors and components to start from, for React, Vue or HTML.",
+  "keywords": [
+    "material-design",
+    "material-3-expressive",
+    "cli",
+    "scaffolding",
+    "react",
+    "vue",
+    "theme"
+  ],
+  "license": "MIT",
+  "author": "SebaBT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moni-spa/ui.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/moni-spa/ui#readme",
+  "bugs": "https://github.com/moni-spa/ui/issues",
+  "type": "module",
+  "bin": {
+    "moni-ui": "./dist/bin.js"
+  },
+  "dependencies": {
+    "@moni-labs/ui": "workspace:*",
+    "@moni-labs/ui-theme": "workspace:*"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

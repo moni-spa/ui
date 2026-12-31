@@ -1,0 +1,47 @@
+{
+  "name": "moni-ui-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Moni UI: Material Design 3 Expressive for any website, with HTML and CSS, web components, React or Vue.",
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "bun": ">=1.2.0",
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "generate": "bun run scripts/generate-springs.ts && bun run scripts/generate-shapes.ts && bun run scripts/generate-themes.ts && bun run scripts/generate-frameworks.ts && bun run scripts/reference.ts",
+    "build": "bun run scripts/build.ts",
+    "build:prefix": "bun run scripts/build.ts --prefix",
+    "typecheck": "bunx tsc --noEmit",
+    "test": "bun test",
+    "test:browsers": "bun run scripts/qa-browsers.ts",
+    "dev": "bun run scripts/dev-server.ts",
+    "size": "bun run scripts/check-sizes.ts",
+    "check:rules": "bun run scripts/check-rules.ts",
+    "check:samples": "bun run scripts/check-samples.ts",
+    "check:a11y": "bun run scripts/qa-a11y.ts",
+    "test:e2e": "bun run scripts/qa-e2e.ts",
+    "test:docs-e2e": "bun run scripts/qa-docs-e2e.ts",
+    "check:node": "bun run scripts/check-node.ts",
+    "check:heap": "bun run scripts/check-heap.ts",
+    "capture": "bun run scripts/capture-components.ts"
+  },
+  "devDependencies": {
+    "@material/material-color-utilities": "^0.4.0",
+    "@types/bun": "latest",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "axe-core": "4.14.1",
+    "happy-dom": "^17.4.4",
+    "lightningcss": "^1.30.1",
+    "playwright": "1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.8.3",
+    "vue": "^3.5.48"
+  }
+}

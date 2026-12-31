@@ -1,0 +1,1417 @@
+{
+  "tags": {
+    "shape": {
+      "about":"One of the 35 expressive shapes.",
+      "rows": [
+        {"name":"shape","type":"\"circle\" | \"square\" | \"slanted\" | \"arch\" | \"fan\" | \"arrow\" | \"semicircle\" | \"oval\" | \"pill\" | \"triangle\" | \"diamond\" | \"clamshell\" | \"pentagon\" | \"gem\" | \"sunny\" | \"very-sunny\" | \"cookie-4\" | \"cookie-6\" | \"cookie-7\" | \"cookie-9\" | \"cookie-12\" | \"ghostish\" | \"clover-4\" | \"clover-8\" | \"burst\" | \"soft-burst\" | \"boom\" | \"soft-boom\" | \"flower\" | \"puffy\" | \"puffy-diamond\" | \"pixel-circle\" | \"pixel-triangle\" | \"bun\" | \"heart\"","about":"Name of the shape.","default":"\"soft-burst\""},
+        {"name":"size","type":"string","about":"Any CSS length."},
+        {"name":"spin","type":"boolean","about":"Turns slowly."}
+      ]
+    },
+    "icon": {
+      "about":"One of the registered icons, drawn as SVG.",
+      "rows": [
+        {"name":"name","type":"string","about":"Name of the icon in the registry."},
+        {"name":"size","type":"number","about":"Pixels on each side.","default":"24"},
+        {"name":"label","type":"string","about":"Text for screen readers. Without it the icon is only decoration."},
+        {"name":"flip-rtl","type":"boolean","about":"Looks the other way in languages that are written from right to left."}
+      ]
+    },
+    "loading-indicator": {
+      "about":"A shape that keeps changing during short waits.",
+      "rows": [
+        {"name":"contained","type":"boolean","about":"Inside a tinted circle."},
+        {"name":"size","type":"string","about":"How wide it is, from 24 to 240 px: any CSS length."},
+        {"name":"label","type":"string","about":"Text for screen readers. By default, the one of the language in use."}
+      ]
+    },
+    "progress": {
+      "about":"A line or a ring that fills up, flat or wavy.",
+      "rows": [
+        {"name":"value","type":"number","about":"How much is done. Without it, the wait has no known end."},
+        {"name":"max","type":"number","about":"Value at which it is full.","default":"100"},
+        {"name":"buffered","type":"number","about":"What is ready beyond the value, like the part of a video already downloaded. Only in the flat line."},
+        {"name":"variant","type":"\"linear\" | \"circular\"","about":"A line, or a ring.","default":"\"linear\""},
+        {"name":"wavy","type":"boolean","about":"Draws the full part as a wave."},
+        {"name":"indeterminate","type":"boolean","about":"Keeps moving, for waits with no known end."},
+        {"name":"thick","type":"boolean","about":"A thicker line: 8 px instead of 4."},
+        {"name":"size","type":"string","about":"How wide the ring is, from 24 to 240 px: any CSS length. What it draws grows with it. The line takes all the width it is given."},
+        {"name":"show-value","type":"boolean","about":"Writes the percentage."}
+      ]
+    },
+    "seekbar": {
+      "about":"How far a song or a video has played. It fires `input` while seeking and `change` on letting go, both with a `SeekbarDetail`.",
+      "rows": [
+        {"name":"value","type":"number","about":"Position, in seconds.","default":"0"},
+        {"name":"max","type":"number","about":"Length, in seconds.","default":"180"},
+        {"name":"buffered","type":"number","about":"Part already downloaded, in seconds."},
+        {"name":"playing","type":"boolean","about":"Without `for`, the wave moves while this is on."},
+        {"name":"color","type":"\"primary\" | \"secondary\" | \"tertiary\" | \"error\"","about":"Color of the played part."},
+        {"name":"for","type":"string","about":"`id` of the `<audio>` or `<video>` to follow and control."},
+        {"name":"input","type":"CustomEvent<SeekbarDetail>","about":"The handle moves.","kind":"event"},
+        {"name":"change","type":"CustomEvent<SeekbarDetail>","about":"The handle has been released.","kind":"event"}
+      ]
+    },
+    "switch": {
+      "about":"Turns one thing on or off. It fires `change` when it does.",
+      "rows": [
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"checked","type":"boolean","about":"It is on."},
+        {"name":"value","type":"string","about":"What the form sends when it is on.","default":"\"on\""},
+        {"name":"icons","type":"\"selected\" | \"both\"","about":"Icons in the handle: a check when on, or also a cross when off."},
+        {"name":"change","type":"Event","about":"It has been turned on or off.","kind":"event"}
+      ]
+    },
+    "slider": {
+      "about":"A value in a range, or the two ends of one. It fires `input` while it moves and `change` when it is released, both with a `SliderDetail`.",
+      "rows": [
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"value","type":"string","about":"Current value as text. In a range, `start/end`."},
+        {"name":"valueAsNumber","type":"number","about":"Current value as a number. In a range, the upper end.","kind":"property"},
+        {"name":"value-start","type":"number","about":"Lower end of a range."},
+        {"name":"value-end","type":"number","about":"Upper end of a range."},
+        {"name":"min","type":"number","about":"Lowest value.","default":"0"},
+        {"name":"max","type":"number","about":"Highest value.","default":"100"},
+        {"name":"step","type":"number","about":"Distance between two values.","default":"1"},
+        {"name":"mode","type":"\"standard\" | \"range\" | \"centered\"","about":"Fills from the edge, between two handles, or from the center.","default":"\"standard\""},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"Lying down or upright.","default":"\"horizontal\""},
+        {"name":"ticks","type":"boolean","about":"Marks every step."},
+        {"name":"size","type":"\"xs\" | \"s\" | \"m\" | \"l\" | \"xl\"","about":"Thickness of the track."},
+        {"name":"color","type":"\"primary\" | \"secondary\" | \"tertiary\" | \"error\"","about":"Color of the filled part."},
+        {"name":"icon","type":"string","about":"Name of the icon inside the track, in the sizes `m`, `l` and `xl`."},
+        {"name":"label","type":"string","about":"Text for screen readers."},
+        {"name":"formatValue","type":"(value: number) => string","about":"How a value is written in the bubble, and what screen readers say: `(value) => value + ' €'`. Only in JavaScript.","kind":"property"},
+        {"name":"name-start","type":"string","about":"Name in the form of the lower end, when it is not `name`."},
+        {"name":"name-end","type":"string","about":"Name in the form of the upper end, when it is not `name`."},
+        {"name":"input","type":"CustomEvent<SliderDetail>","about":"The handle moves.","kind":"event"},
+        {"name":"change","type":"CustomEvent<SliderDetail>","about":"The handle has been released.","kind":"event"}
+      ]
+    },
+    "scroll-field": {
+      "about":"A short list that turns like a wheel. It fires `change` with a `ScrollFieldDetail`.",
+      "rows": [
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"items","type":"string","about":"Texts to choose from, separated by commas.","default":"\"00,15,30,45\""},
+        {"name":"value","type":"string","about":"Text of the chosen one."},
+        {"name":"index","type":"number","about":"Position of the one it starts with, when there is no `value`.","default":"0"},
+        {"name":"loop","type":"boolean","about":"After the last one comes the first. By default, it does.","default":"true"},
+        {"name":"label","type":"string","about":"Text for screen readers."},
+        {"name":"change","type":"CustomEvent<ScrollFieldDetail>","about":"Another one has been chosen.","kind":"event"}
+      ]
+    },
+    "number-field": {
+      "about":"A field for a number, which it shows as the language writes it, with two buttons to go up and down. It fires `input` with every key and every step, and `change` when the user is done, both with a `NumberFieldDetail`.",
+      "rows": [
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"label","type":"string","about":"Name of the field, which moves up once there is something in it."},
+        {"name":"helper","type":"string","about":"Help under the field."},
+        {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With an outline, or filled.","default":"\"outlined\""},
+        {"name":"value","type":"number","about":"The number, or `null` while there is none."},
+        {"name":"min","type":"number","about":"The smallest number that is right."},
+        {"name":"max","type":"number","about":"The largest number that is right."},
+        {"name":"step","type":"number | \"any\"","about":"Which numbers are right, counting from `min`: with `0.5`, only wholes and halves; with `any`, all of them. By default, `1`; with a `currency`, its smallest coin."},
+        {"name":"increment","type":"number","about":"How much each press adds or takes away. By default, `step`; without one, `1`."},
+        {"name":"currency","type":"string","about":"The number is money, in this currency: `EUR`."},
+        {"name":"unit","type":"string","about":"The number is a quantity of this unit, by its name in `Intl`: `kilogram`, `percent`."},
+        {"name":"locale","type":"string","about":"Language of the number. By default, the one of the page."},
+        {"name":"buttons","type":"boolean","about":"With two buttons, to go down and up.","default":"true"},
+        {"name":"formatOptions","type":"Intl.NumberFormatOptions","about":"Any other look, with the options of `Intl.NumberFormat`.","kind":"property"},
+        {"name":"input","type":"CustomEvent<NumberFieldDetail>","about":"Each number that the user goes through, also while writing it.","kind":"event"},
+        {"name":"change","type":"CustomEvent<NumberFieldDetail>","about":"The number that the user stays with.","kind":"event"}
+      ]
+    },
+    "date-field": {
+      "about":"A field to write a date, with a button that opens a calendar to choose it. It fires `change` with a `DateFieldDetail` when the user leaves the field, presses Enter or chooses a day.",
+      "rows": [
+        {"name":"value","type":"string","about":"`2026-03-15`, or `2026-03-15/2026-03-20` in a range. Empty while nothing is chosen."},
+        {"name":"value-start","type":"string","about":"First day of a range."},
+        {"name":"value-end","type":"string","about":"Last day of a range."},
+        {"name":"min","type":"string","about":"First day that can be chosen, as `2026-03-15`."},
+        {"name":"max","type":"string","about":"Last day that can be chosen."},
+        {"name":"mode","type":"\"range\" | \"single\"","about":"One day, or a range of days.","default":"\"single\""},
+        {"name":"locale","type":"string","about":"Language of the texts. By default, the one of the page."},
+        {"name":"first-day","type":"number","about":"First day of the week, from 0 (Sunday) to 6. By default, the one of the language."},
+        {"name":"name-start","type":"string","about":"Name in the form of the first day, when it is not `name`."},
+        {"name":"name-end","type":"string","about":"Name in the form of the last day, when it is not `name`."},
+        {"name":"isDateDisabled","type":"(date: Date) => boolean","about":"Returns `true` for the days that cannot be chosen.","kind":"property"},
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"label","type":"string","about":"Name of the field, which moves up once there is something in it."},
+        {"name":"helper","type":"string","about":"Help under the field."},
+        {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With an outline, or filled.","default":"\"outlined\""},
+        {"name":"clearable","type":"boolean","about":"With a button that empties the field."},
+        {"name":"confirm","type":"boolean","about":"With buttons to cancel and to accept: until then, the calendar changes nothing."},
+        {"name":"show()","type":"void","about":"Opens the calendar.","kind":"method"},
+        {"name":"close()","type":"void","about":"Closes it.","kind":"method"},
+        {"name":"change","type":"CustomEvent<DateFieldDetail>","about":"There is another date, or none any more.","kind":"event"},
+        {"name":"openchange","type":"CustomEvent<OpenDetail>","about":"The calendar has opened or closed.","kind":"event"}
+      ]
+    },
+    "date-picker": {
+      "about":"A calendar to choose a day or a range of days. It fires `input` with every pick and `change` when the value is complete, both with a `DatePickerDetail`.",
+      "rows": [
+        {"name":"value","type":"string","about":"`2026-03-15`, or `2026-03-15/2026-03-20` in a range. Empty while nothing is chosen."},
+        {"name":"value-start","type":"string","about":"First day of a range."},
+        {"name":"value-end","type":"string","about":"Last day of a range."},
+        {"name":"min","type":"string","about":"First day that can be chosen, as `2026-03-15`."},
+        {"name":"max","type":"string","about":"Last day that can be chosen."},
+        {"name":"mode","type":"\"range\" | \"single\"","about":"One day, or a range of days.","default":"\"single\""},
+        {"name":"locale","type":"string","about":"Language of the texts. By default, the one of the page."},
+        {"name":"first-day","type":"number","about":"First day of the week, from 0 (Sunday) to 6. By default, the one of the language."},
+        {"name":"name-start","type":"string","about":"Name in the form of the first day, when it is not `name`."},
+        {"name":"name-end","type":"string","about":"Name in the form of the last day, when it is not `name`."},
+        {"name":"isDateDisabled","type":"(date: Date) => boolean","about":"Returns `true` for the days that cannot be chosen.","kind":"property"},
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"variant","type":"\"modal\" | \"docked\"","about":"For a dialog, or to hang from a field, with menus for the month and the year.","default":"\"modal\""},
+        {"name":"confirm","type":"boolean","about":"With buttons to cancel and to accept, which close the dialog that it is in."},
+        {"name":"input","type":"CustomEvent<DatePickerDetail>","about":"A day has been picked, also the first one of a range.","kind":"event"},
+        {"name":"change","type":"CustomEvent<DatePickerDetail>","about":"The day or the whole range has been chosen.","kind":"event"}
+      ]
+    },
+    "time-picker": {
+      "about":"A clock to choose an hour and its minutes. It fires `input` while the hand moves and `change` when it is released, both with a `TimePickerDetail`.",
+      "rows": [
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"value","type":"string","about":"Time in 24 hours: `18:45`."},
+        {"name":"minute-step","type":"number","about":"Minutes between two choices.","default":"1"},
+        {"name":"is-24h","type":"boolean","about":"Clock of 24 hours, without AM and PM."},
+        {"name":"mode","type":"\"dial\" | \"input\"","about":"Starts with the clock, or with two boxes to type in.","default":"\"dial\""},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\" | \"auto\"","about":"Time above the clock or beside it. `auto` depends on the room there is."},
+        {"name":"confirm","type":"boolean","about":"With buttons to cancel and to accept, which close the dialog that it is in."},
+        {"name":"input","type":"CustomEvent<TimePickerDetail>","about":"The hand of the clock moves.","kind":"event"},
+        {"name":"change","type":"CustomEvent<TimePickerDetail>","about":"The time has been chosen.","kind":"event"}
+      ]
+    },
+    "carousel": {
+      "about":"Pictures or cards that slide past. It fires `change` with a `CarouselDetail`.",
+      "rows": [
+        {"name":"index","type":"number","about":"Position of the item in front. Setting it slides there, and fires no event.","default":"0"},
+        {"name":"goTo(index: number, how?: { instant?: boolean; silent?: boolean; })","type":"void","about":"Slides to an item, or jumps to it with `instant`. It fires `change` unless `silent`.","kind":"method"},
+        {"name":"variant","type":"\"multi-browse\" | \"hero\" | \"hero-centered\" | \"uncontained\" | \"uncontained-multi-aspect\" | \"fullscreen\"","about":"How many items show at once and how large each one is.","default":"\"multi-browse\""},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"Slides to the sides or up and down. `vertical` is only for `fullscreen`.","default":"\"horizontal\""},
+        {"name":"loop","type":"boolean","about":"After the last one comes the first."},
+        {"name":"autoplay-ms","type":"number","about":"Milliseconds between slides. Without it, it only moves when asked to."},
+        {"name":"item-width","type":"number","about":"Width to aim for in the large items, in pixels.","default":"280"},
+        {"name":"gap","type":"number","about":"Pixels between items. By default, 8, and 16 with `fullscreen`."},
+        {"name":"friction","type":"number","about":"How soon a flick stops: more is sooner.","default":"2.6"},
+        {"name":"wheel","type":"boolean","about":"It moves with the trackpad, and with the wheel and Shift. By default, it does.","default":"true"},
+        {"name":"change","type":"CustomEvent<CarouselDetail>","about":"Another item is in front.","kind":"event"}
+      ]
+    },
+    "tabs": {
+      "about":"A row of tabs, each with its panel. It fires `change` with a `TabsDetail`.",
+      "rows": [
+        {"name":"index","type":"number","about":"Position of the active tab.","default":"0"},
+        {"name":"variant","type":"\"primary\" | \"secondary\" | \"segmented\"","about":"Look of the row."},
+        {"name":"scrollable","type":"boolean","about":"Slides sideways when the tabs do not fit."},
+        {"name":"activation","type":"\"automatic\" | \"manual\"","about":"The arrows open the tabs on the way, or they only open with Enter or Space.","default":"\"automatic\""},
+        {"name":"change","type":"CustomEvent<TabsDetail>","about":"Another tab is active.","kind":"event"}
+      ]
+    },
+    "combobox": {
+      "about":"A text field with a list to choose from. It fires `change` with a `ComboboxDetail`.",
+      "rows": [
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"label","type":"string","about":"Name of the field, which moves up once there is something in it."},
+        {"name":"helper","type":"string","about":"Help under the field."},
+        {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With an outline, or filled.","default":"\"outlined\""},
+        {"name":"value","type":"string","about":"Value of the chosen option."},
+        {"name":"values","type":"string[]","about":"Every chosen value, with `multiple`.","kind":"property"},
+        {"name":"options","type":"readonly Choice[]","about":"What it offers. By default, what is written inside it.","kind":"property"},
+        {"name":"clearable","type":"boolean","about":"With a button that empties the field."},
+        {"name":"filter-mode","type":"\"contains\" | \"starts-with\" | \"none\"","about":"What the list shows while typing. `none` leaves the filter to the page.","default":"\"contains\""},
+        {"name":"require-selection","type":"boolean","about":"Only the options count: any other text is undone on leaving."},
+        {"name":"auto-activate","type":"boolean","about":"The first option that fits is ready for Enter while typing."},
+        {"name":"multiple","type":"boolean","about":"Several options can be chosen."},
+        {"name":"mobile-sheet","type":"boolean","about":"Opens as a bottom sheet on phones."},
+        {"name":"loading","type":"boolean","about":"The options are on their way."},
+        {"name":"change","type":"CustomEvent<ComboboxDetail>","about":"The chosen options have changed.","kind":"event"},
+        {"name":"openchange","type":"CustomEvent<OpenDetail>","about":"The list has opened or closed.","kind":"event"}
+      ]
+    },
+    "select": {
+      "about":"A field that opens a list to choose one option. It fires `change` with a `SelectDetail`.",
+      "rows": [
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"label","type":"string","about":"Name of the field, which moves up once there is something in it."},
+        {"name":"helper","type":"string","about":"Help under the field."},
+        {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With an outline, or filled.","default":"\"outlined\""},
+        {"name":"value","type":"string","about":"Value of the chosen option."},
+        {"name":"placeholder","type":"string","about":"What it shows while nothing is chosen."},
+        {"name":"options","type":"readonly Choice[]","about":"What it offers. By default, what is written inside it.","kind":"property"},
+        {"name":"show()","type":"void","about":"Opens the list.","kind":"method"},
+        {"name":"close()","type":"void","about":"Closes it.","kind":"method"},
+        {"name":"change","type":"CustomEvent<SelectDetail>","about":"Another option has been chosen.","kind":"event"},
+        {"name":"openchange","type":"CustomEvent<OpenDetail>","about":"The list has opened or closed.","kind":"event"}
+      ]
+    },
+    "otp-input": {
+      "about":"One box for each character of a code that arrives by message, or of a PIN. It fires `input` with each character, `change` when the user is done and `complete` when every box is full, with an `OtpInputDetail`.",
+      "rows": [
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"value","type":"string","about":"What is written in the boxes."},
+        {"name":"length","type":"number","about":"How many characters, from 2 to 12.","default":"6"},
+        {"name":"type","type":"\"numeric\" | \"alphanumeric\"","about":"Only digits, or letters too.","default":"\"numeric\""},
+        {"name":"mask","type":"boolean","about":"Hides what is written, like a password."},
+        {"name":"label","type":"string","about":"Text for screen readers. By default, the one of the language in use."},
+        {"name":"input","type":"CustomEvent<OtpInputDetail>","about":"A character has been written or deleted.","kind":"event"},
+        {"name":"change","type":"CustomEvent<OtpInputDetail>","about":"The code is complete, or the user has left it with another value.","kind":"event"},
+        {"name":"complete","type":"CustomEvent<OtpInputDetail>","about":"Every box is full.","kind":"event"}
+      ]
+    },
+    "data-table": {
+      "about":"A table that sorts, searches, goes page by page, and lets the user choose rows and columns. The table goes inside, or it is made from `columns` and `rows`. When the user does something, it fires `change` with a `DataTableDetail`.",
+      "rows": [
+        {"name":"columns","type":"readonly DataTableColumn<DataTableRow>[]","about":"The columns, when the table is not in the HTML.","kind":"property"},
+        {"name":"rows","type":"readonly DataTableRow[]","about":"The rows, when the table is not in the HTML.","kind":"property"},
+        {"name":"row-key","type":"string","about":"What tells a row from the rest. By default, its `id`.","default":"\"id\""},
+        {"name":"searchable","type":"boolean","about":"Puts a search bar over it."},
+        {"name":"search-placeholder","type":"string","about":"Text of the empty search bar."},
+        {"name":"selectable","type":"boolean","about":"Puts a checkbox on each row, and one for all of them."},
+        {"name":"page-size","type":"number","about":"Rows on each page. By default, all of them.","default":"0"},
+        {"name":"page-sizes","type":"string","about":"Sizes of page to choose from, as in `10 25 50`."},
+        {"name":"column-menu","type":"boolean","about":"Puts a button with the list of columns, to put some away."},
+        {"name":"total","type":"number","about":"How many rows there are on a server that searches, sorts and cuts them."},
+        {"name":"loading","type":"boolean","about":"The rows are on their way."},
+        {"name":"empty-text","type":"string","about":"Text without any row to show."},
+        {"name":"getState()","type":"DataTableState","about":"How it is now: the search, the order, the page, and the chosen rows and columns.","kind":"method"},
+        {"name":"setState(state: Partial<DataTableState>)","type":"void","about":"Changes what it is told, and leaves the rest. Fires no event.","kind":"method"},
+        {"name":"refresh()","type":"void","about":"Looks at the rows again, after changing the ones of the HTML.","kind":"method"},
+        {"name":"change","type":"CustomEvent<DataTableDetail>","about":"The user has searched, sorted, chosen rows, put a column away or gone to another page.","kind":"event"}
+      ]
+    },
+    "command-palette": {
+      "about":"A box that finds the commands of a page, and opens with Ctrl + K or ⌘ K. It fires `select` with a `CommandPaletteDetail`.",
+      "rows": [
+        {"name":"open","type":"boolean","about":"Whether it is open."},
+        {"name":"shortcut","type":"string","about":"Key that opens it with Ctrl, or with ⌘ on a Mac. With `false`, none.","default":"\"k\""},
+        {"name":"placeholder","type":"string","about":"Text of the empty box."},
+        {"name":"empty-text","type":"string","about":"What it says when it finds nothing."},
+        {"name":"items","type":"readonly CommandItem[]","about":"What it offers. By default, the `[role=\"option\"]` inside it.","kind":"property"},
+        {"name":"show()","type":"void","about":"Opens it.","kind":"method"},
+        {"name":"close()","type":"void","about":"Closes it.","kind":"method"},
+        {"name":"select","type":"CustomEvent<CommandPaletteDetail>","about":"A command has been chosen.","kind":"event"},
+        {"name":"openchange","type":"CustomEvent<OpenDetail>","about":"It has opened or closed, also with the keys.","kind":"event"}
+      ]
+    },
+    "fab-menu": {
+      "about":"A floating button that opens a few actions. It wraps the button and the menu.",
+      "rows": [
+        {"name":"direction","type":"\"up\" | \"down\" | \"start\" | \"end\"","about":"Where the actions open.","default":"\"up\""},
+        {"name":"offset","type":"number","about":"Pixels between the button and the actions.","default":"8"},
+        {"name":"openchange","type":"CustomEvent<OpenDetail>","about":"It opens, or it starts to close.","kind":"event"}
+      ]
+    },
+    "button-group": {
+      "about":"Buttons that go together. When they can be chosen it fires `change` with a `ButtonGroupDetail`, and a form receives the `value` of the pressed ones.",
+      "rows": [
+        {"name":"value","type":"string","about":"`value` of the chosen one, or its text."},
+        {"name":"values","type":"string[]","about":"All of them, with `multiple`.","kind":"property"},
+        {"name":"multiple","type":"boolean","about":"Several can be chosen at once."},
+        {"name":"selection-required","type":"boolean","about":"One always stays chosen."},
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"variant","type":"\"standard\" | \"connected\"","about":"Separate buttons, or joined in one piece."},
+        {"name":"size","type":"\"xs\" | \"s\" | \"m\" | \"l\" | \"xl\"","about":"Height of the buttons."},
+        {"name":"shape","type":"\"square\" | \"round\"","about":"Corners of the buttons."},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"In a row or in a column."},
+        {"name":"resizing","type":"\"standard\" | \"flexible\"","about":"Each button as wide as its text, or all sharing the width."},
+        {"name":"selectable","type":"boolean","about":"A button stays pressed until another one is. With a `name` or a value it is so already."},
+        {"name":"change","type":"CustomEvent<ButtonGroupDetail>","about":"A button has been pressed or released.","kind":"event"}
+      ]
+    },
+    "chip-set": {
+      "about":"Chips that go together, to choose from them or to take them away. It fires `change` with a `ChipSetDetail`, and a form receives the `value` of the chosen ones and of the ones that can be removed.",
+      "rows": [
+        {"name":"value","type":"string","about":"`value` of the chosen one, or its text."},
+        {"name":"values","type":"string[]","about":"All of them, with `multiple`.","kind":"property"},
+        {"name":"multiple","type":"boolean","about":"Several can be chosen at once."},
+        {"name":"selection-required","type":"boolean","about":"One always stays chosen."},
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"selectable","type":"boolean","about":"Its chips can be chosen. With a `name` or a value, or when any of them has `aria-pressed`, it is so already."},
+        {"name":"change","type":"CustomEvent<ChipSetDetail>","about":"A chip has been chosen or left, or it has gone.","kind":"event"},
+        {"name":"remove","type":"CustomEvent<ChipRemoveDetail>","about":"The cross of a chip has been pressed.","kind":"event"}
+      ]
+    },
+    "tooltip": {
+      "about":"What a control does, on hover, focus or press and hold.",
+      "rows": [
+        {"name":"variant","type":"\"plain\" | \"rich\"","about":"`plain` gives a name in a word or two. `rich` explains, with room for a title, a sentence and buttons.","default":"\"plain\""},
+        {"name":"for","type":"string","about":"`id` of the control. By default, the element right before."},
+        {"name":"placement","type":"\"top\" | \"bottom\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"","about":"Side of the control where it shows."},
+        {"name":"offset","type":"number","about":"Pixels to the control.","default":"4"},
+        {"name":"open-delay-ms","type":"number","about":"Milliseconds until it opens on hover.","default":"350"},
+        {"name":"close-delay-ms","type":"number","about":"Milliseconds it stays once the pointer or the focus leave.","default":"1500"},
+        {"name":"persistent","type":"boolean","about":"It opens when its button is pressed, and stays until the answer or a press outside."}
+      ]
+    }
+  },
+  "components": {
+    "ButtonGroup": {
+      "about":"Buttons that go together. With `selectable`, a `name` or a value, one of them stays pressed.","models":["v-model","v-model:value","v-model:values"],
+      "rows": [
+        {"name":"value / defaultValue","type":"string","about":"`value` of the chosen one, or its text."},
+        {"name":"values / defaultValues","type":"readonly string[]","about":"All of them, with `multiple`."},
+        {"name":"multiple","type":"boolean","about":"Several can be chosen at once."},
+        {"name":"selectionRequired","type":"boolean","about":"One always stays chosen."},
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"variant","type":"\"standard\" | \"connected\"","about":"Separate buttons, or joined in one piece."},
+        {"name":"size","type":"\"xs\" | \"s\" | \"m\" | \"l\" | \"xl\"","about":"Height of the buttons."},
+        {"name":"shape","type":"\"square\" | \"round\"","about":"Corners of the buttons."},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"In a row or in a column."},
+        {"name":"resizing","type":"\"standard\" | \"flexible\"","about":"Each button as wide as its text, or all sharing the width."},
+        {"name":"selectable","type":"boolean","about":"A button stays pressed until another one is. With a `name` or a value it is so already."},
+        {"name":"onChange","type":"CustomEvent<ButtonGroupDetail>","about":"A button has been pressed or released.","kind":"event"}
+      ]
+    },
+    "ChipSet": {
+      "about":"Chips that go together: filters to choose from, or things that were added and can be taken away.","models":["v-model","v-model:value","v-model:values"],
+      "rows": [
+        {"name":"value / defaultValue","type":"string","about":"`value` of the chosen one, or its text."},
+        {"name":"values / defaultValues","type":"readonly string[]","about":"All of them, with `multiple`."},
+        {"name":"multiple","type":"boolean","about":"Several can be chosen at once."},
+        {"name":"selectionRequired","type":"boolean","about":"One always stays chosen."},
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"selectable","type":"boolean","about":"Its chips can be chosen. With a `name` or a value, or when any of them has `aria-pressed`, it is so already."},
+        {"name":"onChange","type":"CustomEvent<ChipSetDetail>","about":"A chip has been chosen or left, or it has gone.","kind":"event"},
+        {"name":"onRemove","type":"CustomEvent<ChipRemoveDetail>","about":"The cross of a chip has been pressed.","kind":"event"}
+      ]
+    },
+    "CommandPalette": {
+      "about":"A box that finds the commands of a page, and opens with Ctrl + K or ⌘ K.","models":["v-model","v-model:open"],
+      "rows": [
+        {"name":"open / defaultOpen","type":"boolean","about":"Whether it is open."},
+        {"name":"shortcut","type":"string","about":"Key that opens it with Ctrl, or with ⌘ on a Mac. With `false`, none.","default":"\"k\""},
+        {"name":"placeholder","type":"string","about":"Text of the empty box."},
+        {"name":"emptyText","type":"string","about":"What it says when it finds nothing."},
+        {"name":"items","type":"readonly CommandItem[]","about":"What it offers. By default, the `[role=\"option\"]` inside it."},
+        {"name":"onSelect","type":"CustomEvent<CommandPaletteDetail>","about":"A command has been chosen.","kind":"event"},
+        {"name":"onOpenChange","type":"CustomEvent<OpenDetail>","about":"It has opened or closed, also with the keys.","kind":"event"}
+      ]
+    },
+    "DatePicker": {
+      "about":"A calendar to choose a day or a range of days.","models":["v-model","v-model:valueStart","v-model:valueEnd"],
+      "rows": [
+        {"name":"value / defaultValue","type":"string","about":"`2026-03-15`, or `2026-03-15/2026-03-20` in a range. Empty while nothing is chosen."},
+        {"name":"valueStart / defaultValueStart","type":"string","about":"First day of a range."},
+        {"name":"valueEnd / defaultValueEnd","type":"string","about":"Last day of a range."},
+        {"name":"min","type":"string","about":"First day that can be chosen, as `2026-03-15`."},
+        {"name":"max","type":"string","about":"Last day that can be chosen."},
+        {"name":"mode","type":"\"range\" | \"single\"","about":"One day, or a range of days.","default":"\"single\""},
+        {"name":"locale","type":"string","about":"Language of the texts. By default, the one of the page."},
+        {"name":"firstDay","type":"number","about":"First day of the week, from 0 (Sunday) to 6. By default, the one of the language."},
+        {"name":"nameStart","type":"string","about":"Name in the form of the first day, when it is not `name`."},
+        {"name":"nameEnd","type":"string","about":"Name in the form of the last day, when it is not `name`."},
+        {"name":"isDateDisabled","type":"(date: Date) => boolean","about":"Returns `true` for the days that cannot be chosen."},
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"variant","type":"\"modal\" | \"docked\"","about":"For a dialog, or to hang from a field, with menus for the month and the year.","default":"\"modal\""},
+        {"name":"confirm","type":"boolean","about":"With buttons to cancel and to accept, which close the dialog that it is in."},
+        {"name":"onInput","type":"CustomEvent<DatePickerDetail>","about":"A day has been picked, also the first one of a range.","kind":"event"},
+        {"name":"onChange","type":"CustomEvent<DatePickerDetail>","about":"The day or the whole range has been chosen.","kind":"event"}
+      ]
+    },
+    "LoadingIndicator": {
+      "about":"A shape that keeps changing during short waits.",
+      "rows": [
+        {"name":"contained","type":"boolean","about":"Inside a tinted circle."},
+        {"name":"size","type":"string","about":"How wide it is, from 24 to 240 px: any CSS length."},
+        {"name":"label","type":"string","about":"Text for screen readers. By default, the one of the language in use."}
+      ]
+    },
+    "Progress": {
+      "about":"A line or a ring that fills up, flat or wavy.",
+      "rows": [
+        {"name":"value","type":"number","about":"How much is done. Without it, the wait has no known end."},
+        {"name":"max","type":"number","about":"Value at which it is full.","default":"100"},
+        {"name":"buffered","type":"number","about":"What is ready beyond the value, like the part of a video already downloaded. Only in the flat line."},
+        {"name":"variant","type":"\"linear\" | \"circular\"","about":"A line, or a ring.","default":"\"linear\""},
+        {"name":"wavy","type":"boolean","about":"Draws the full part as a wave."},
+        {"name":"indeterminate","type":"boolean","about":"Keeps moving, for waits with no known end."},
+        {"name":"thick","type":"boolean","about":"A thicker line: 8 px instead of 4."},
+        {"name":"size","type":"string","about":"How wide the ring is, from 24 to 240 px: any CSS length. What it draws grows with it. The line takes all the width it is given."},
+        {"name":"showValue","type":"boolean","about":"Writes the percentage."}
+      ]
+    },
+    "ScrollField": {
+      "about":"A short list that turns like a wheel.","models":["v-model"],
+      "rows": [
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"items","type":"string","about":"Texts to choose from, separated by commas.","default":"\"00,15,30,45\""},
+        {"name":"value / defaultValue","type":"string","about":"Text of the chosen one."},
+        {"name":"index","type":"number","about":"Position of the one it starts with, when there is no `value`.","default":"0"},
+        {"name":"loop","type":"boolean","about":"After the last one comes the first. By default, it does."},
+        {"name":"label","type":"string","about":"Text for screen readers."},
+        {"name":"onChange","type":"CustomEvent<ScrollFieldDetail>","about":"Another one has been chosen.","kind":"event"}
+      ]
+    },
+    "Seekbar": {
+      "about":"How far a song or a video has played.","models":["v-model"],
+      "rows": [
+        {"name":"value / defaultValue","type":"number","about":"Position, in seconds.","default":"0"},
+        {"name":"max","type":"number","about":"Length, in seconds.","default":"180"},
+        {"name":"buffered","type":"number","about":"Part already downloaded, in seconds."},
+        {"name":"playing","type":"boolean","about":"Without `for`, the wave moves while this is on."},
+        {"name":"color","type":"\"primary\" | \"secondary\" | \"tertiary\" | \"error\"","about":"Color of the played part."},
+        {"name":"for","type":"string","about":"`id` of the `<audio>` or `<video>` to follow and control."},
+        {"name":"onInput","type":"CustomEvent<SeekbarDetail>","about":"The handle moves.","kind":"event"},
+        {"name":"onChange","type":"CustomEvent<SeekbarDetail>","about":"The handle has been released.","kind":"event"}
+      ]
+    },
+    "Slider": {
+      "about":"A value in a range. `onInput` hears it move, and `onChange` where it stays.","models":["v-model","v-model:value","v-model:valueStart","v-model:valueEnd"],
+      "rows": [
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"value / defaultValue","type":"string | number","about":"Current value as text. In a range, `start/end`."},
+        {"name":"valueStart / defaultValueStart","type":"number","about":"Lower end of a range."},
+        {"name":"valueEnd / defaultValueEnd","type":"number","about":"Upper end of a range."},
+        {"name":"min","type":"number","about":"Lowest value.","default":"0"},
+        {"name":"max","type":"number","about":"Highest value.","default":"100"},
+        {"name":"step","type":"number","about":"Distance between two values.","default":"1"},
+        {"name":"mode","type":"\"standard\" | \"range\" | \"centered\"","about":"Fills from the edge, between two handles, or from the center.","default":"\"standard\""},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"Lying down or upright.","default":"\"horizontal\""},
+        {"name":"ticks","type":"boolean","about":"Marks every step."},
+        {"name":"size","type":"\"xs\" | \"s\" | \"m\" | \"l\" | \"xl\"","about":"Thickness of the track."},
+        {"name":"color","type":"\"primary\" | \"secondary\" | \"tertiary\" | \"error\"","about":"Color of the filled part."},
+        {"name":"icon","type":"string","about":"Name of the icon inside the track, in the sizes `m`, `l` and `xl`."},
+        {"name":"label","type":"string","about":"Text for screen readers."},
+        {"name":"formatValue","type":"(value: number) => string","about":"How a value is written in the bubble, and what screen readers say: `(value) => value + ' €'`. Only in JavaScript."},
+        {"name":"nameStart","type":"string","about":"Name in the form of the lower end, when it is not `name`."},
+        {"name":"nameEnd","type":"string","about":"Name in the form of the upper end, when it is not `name`."},
+        {"name":"onInput","type":"CustomEvent<SliderDetail>","about":"The handle moves.","kind":"event"},
+        {"name":"onChange","type":"CustomEvent<SliderDetail>","about":"The handle has been released.","kind":"event"}
+      ]
+    },
+    "TimePicker": {
+      "about":"A clock to choose an hour and its minutes.","models":["v-model"],
+      "rows": [
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"value / defaultValue","type":"string","about":"Time in 24 hours: `18:45`."},
+        {"name":"minuteStep","type":"number","about":"Minutes between two choices.","default":"1"},
+        {"name":"is24h","type":"boolean","about":"Clock of 24 hours, without AM and PM."},
+        {"name":"mode","type":"\"dial\" | \"input\"","about":"Starts with the clock, or with two boxes to type in.","default":"\"dial\""},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\" | \"auto\"","about":"Time above the clock or beside it. `auto` depends on the room there is."},
+        {"name":"confirm","type":"boolean","about":"With buttons to cancel and to accept, which close the dialog that it is in."},
+        {"name":"onInput","type":"CustomEvent<TimePickerDetail>","about":"The hand of the clock moves.","kind":"event"},
+        {"name":"onChange","type":"CustomEvent<TimePickerDetail>","about":"The time has been chosen.","kind":"event"}
+      ]
+    },
+    "AppBar": {
+      "about":"The bar at the top of a screen. With a `SearchBar` inside and no title, it is a search bar.",
+      "rows": [
+        {"name":"title","type":"content","about":"Title of the screen, or its logo."},
+        {"name":"subtitle","type":"content","about":"Text under the title."},
+        {"name":"leading","type":"content","about":"The button before the title: back, or the menu."},
+        {"name":"trailing","type":"content","about":"The actions at the end."},
+        {"name":"variant","type":"\"small\" | \"medium\" | \"large\"","about":"With `medium` and `large` it is taller, and the title has a row of its own.","default":"\"small\""},
+        {"name":"centered","type":"boolean","about":"The title goes in the middle."},
+        {"name":"scrollBehavior","type":"\"elevate\" | \"transparent\" | \"float\" | \"hide\" | \"compress\"","about":"What it does as the page is scrolled: it takes a color (`elevate`), it has none until then (`transparent`), only its buttons take it (`float`), it leaves and comes back (`hide`) or it shrinks into a small one (`compress`)."},
+        {"name":"scrollTarget","type":"string","about":"`id` of what is scrolled. By default, the box around the bar that scrolls, or the page."}
+      ]
+    },
+    "Carousel": {
+      "about":"Pictures or cards that slide past.","models":["v-model","v-model:index"],
+      "rows": [
+        {"name":"controls","type":"boolean","about":"Adds a row below with a button to go back and another to go forward."},
+        {"name":"index / defaultIndex","type":"number","about":"Position of the item in front. Setting it slides there, and fires no event.","default":"0"},
+        {"name":"variant","type":"\"multi-browse\" | \"hero\" | \"hero-centered\" | \"uncontained\" | \"uncontained-multi-aspect\" | \"fullscreen\"","about":"How many items show at once and how large each one is.","default":"\"multi-browse\""},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"Slides to the sides or up and down. `vertical` is only for `fullscreen`.","default":"\"horizontal\""},
+        {"name":"loop","type":"boolean","about":"After the last one comes the first."},
+        {"name":"autoplayMs","type":"number","about":"Milliseconds between slides. Without it, it only moves when asked to."},
+        {"name":"itemWidth","type":"number","about":"Width to aim for in the large items, in pixels.","default":"280"},
+        {"name":"gap","type":"number","about":"Pixels between items. By default, 8, and 16 with `fullscreen`."},
+        {"name":"friction","type":"number","about":"How soon a flick stops: more is sooner.","default":"2.6"},
+        {"name":"wheel","type":"boolean","about":"It moves with the trackpad, and with the wheel and Shift. By default, it does."},
+        {"name":"onChange","type":"CustomEvent<CarouselDetail>","about":"Another item is in front.","kind":"event"}
+      ]
+    },
+    "Checkbox": {
+      "about":"Something that can be on or off, on its own. Its text goes inside.","models":["v-model"],
+      "rows": [
+        {"name":"indeterminate","type":"boolean","about":"Neither on nor off: only some of what it covers is."},
+        {"name":"error","type":"boolean","about":"Something is wrong with it."}
+      ]
+    },
+    "Combobox": {
+      "about":"A text field with a list to choose from.","models":["v-model","v-model:value","v-model:values"],
+      "rows": [
+        {"name":"options","type":"readonly Choice[]","about":"What can be chosen. `ComboboxOption` can also go inside."},
+        {"name":"clearable","type":"boolean","about":"With a button that empties the field."},
+        {"name":"label","type":"content","about":"Its name, which moves up to leave room for the text."},
+        {"name":"helper","type":"content","about":"Help under the field."},
+        {"name":"error","type":"content","about":"What is wrong with it. Without it, the browser says it when the form is sent."},
+        {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With a border or with color.","default":"\"outlined\""},
+        {"name":"leading","type":"content","about":"An icon or a button before the text."},
+        {"name":"trailing","type":"content","about":"An icon or a button after the text."},
+        {"name":"onChange","type":"CustomEvent<ComboboxDetail>","about":"The chosen options have changed.","kind":"event"},
+        {"name":"value / defaultValue","type":"string","about":"Value of the chosen option."},
+        {"name":"values / defaultValues","type":"readonly string[]","about":"Every chosen value, with `multiple`."},
+        {"name":"multiple","type":"boolean","about":"Several options can be chosen."},
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"onOpenChange","type":"CustomEvent<OpenDetail>","about":"The list has opened or closed.","kind":"event"},
+        {"name":"filterMode","type":"\"contains\" | \"starts-with\" | \"none\"","about":"What the list shows while typing. `none` leaves the filter to the page.","default":"\"contains\""},
+        {"name":"requireSelection","type":"boolean","about":"Only the options count: any other text is undone on leaving."},
+        {"name":"autoActivate","type":"boolean","about":"The first option that fits is ready for Enter while typing."},
+        {"name":"mobileSheet","type":"boolean","about":"Opens as a bottom sheet on phones."},
+        {"name":"loading","type":"boolean","about":"The options are on their way."}
+      ]
+    },
+    "ContextMenu": {
+      "about":"An area with a menu of its own: with the right button, with press and hold, or with Shift + F10.",
+      "rows": [
+        {"name":"menu","type":"content","about":"The items of the menu.","default":"*"},
+        {"name":"variant","type":"\"standard\" | \"vibrant\"","about":"With the third color of the theme."},
+        {"name":"padding","type":"number","about":"Pixels left up to the edges of the window. By default, 8."},
+        {"name":"onOpenChange","type":"CustomEvent<ContextMenuDetail>","about":"The menu is about to open, or it has closed: `detail` has `open`, and `target`, what has been pressed.","kind":"event"},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "DataTable": {
+      "about":"A table that sorts, searches, goes page by page, and lets the user choose rows and columns.","models":["v-model:state"],
+      "rows": [
+        {"name":"label","type":"string","about":"What the table is about, for screen readers.","default":"*"},
+        {"name":"columns","type":"readonly TableColumn<Row, ReactNode>[]","about":"Its columns, in order: `key`, `label` and, if needed, `numeric`, `sortable`, `hideable`, `value(row)` and `render(row)`.","default":"*"},
+        {"name":"rows","type":"readonly Row[]","about":"What it shows: an object for each row.","default":"*"},
+        {"name":"rowKey","type":"string","about":"What tells a row from the rest. By default, its `id`; without one, its position does."},
+        {"name":"searchable","type":"boolean","about":"Puts a search bar over it."},
+        {"name":"searchPlaceholder","type":"string","about":"Text of the empty search bar."},
+        {"name":"selectable","type":"boolean","about":"Puts a checkbox on each row, and one for all of them."},
+        {"name":"columnMenu","type":"boolean","about":"Puts a button with the list of columns, to put some away."},
+        {"name":"pageSize","type":"number","about":"Rows on each page. By default, the first of `pageSizes`, or all of them."},
+        {"name":"pageSizes","type":"readonly number[]","about":"Sizes of page to choose from: `[10, 25, 50]`."},
+        {"name":"total","type":"number","about":"How many rows there are on a server that searches, sorts and cuts them. The table then shows `rows` as they come."},
+        {"name":"loading","type":"boolean","about":"The rows are on their way. By default, with `total`, from what the user does until there are other `rows`."},
+        {"name":"locale","type":"string","about":"Language to sort by. By default, the one of the page."},
+        {"name":"empty","type":"content","about":"What it shows without any row. By default, a short text."},
+        {"name":"actions","type":"content","about":"What else goes over the table, at the end of the search bar."},
+        {"name":"state / defaultState","type":"Partial<DataTableState>","about":"How the table is, when the page keeps it: `query`, `sortKey`, `page`, `selected`… What is left out, the table keeps by itself."},
+        {"name":"onChange","type":"CustomEvent<DataTableDetail>","about":"The user has searched, sorted, chosen… `detail` is how the table is now, with the `reason`, `count` and `pageCount`.","kind":"event"}
+      ]
+    },
+    "DateField": {
+      "about":"A field to write a date in, or to choose it in the calendar that its button opens.","models":["v-model","v-model:value","v-model:valueStart","v-model:valueEnd"],
+      "rows": [
+        {"name":"clearable","type":"boolean","about":"With a button that empties the field."},
+        {"name":"label","type":"content","about":"Its name, which moves up to leave room for the text."},
+        {"name":"helper","type":"content","about":"Help under the field."},
+        {"name":"error","type":"content","about":"What is wrong with it. Without it, the browser says it when the form is sent."},
+        {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With a border or with color.","default":"\"outlined\""},
+        {"name":"leading","type":"content","about":"An icon or a button before the text."},
+        {"name":"trailing","type":"content","about":"An icon or a button after the text."},
+        {"name":"onChange","type":"CustomEvent<DateFieldDetail>","about":"There is another date, or none any more.","kind":"event"},
+        {"name":"value / defaultValue","type":"string","about":"`2026-03-15`, or `2026-03-15/2026-03-20` in a range. Empty while nothing is chosen."},
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"onOpenChange","type":"CustomEvent<OpenDetail>","about":"The calendar has opened or closed.","kind":"event"},
+        {"name":"valueStart / defaultValueStart","type":"string","about":"First day of a range."},
+        {"name":"valueEnd / defaultValueEnd","type":"string","about":"Last day of a range."},
+        {"name":"min","type":"string","about":"First day that can be chosen, as `2026-03-15`."},
+        {"name":"max","type":"string","about":"Last day that can be chosen."},
+        {"name":"mode","type":"\"range\" | \"single\"","about":"One day, or a range of days.","default":"\"single\""},
+        {"name":"locale","type":"string","about":"Language of the texts. By default, the one of the page."},
+        {"name":"firstDay","type":"number","about":"First day of the week, from 0 (Sunday) to 6. By default, the one of the language."},
+        {"name":"nameStart","type":"string","about":"Name in the form of the first day, when it is not `name`."},
+        {"name":"nameEnd","type":"string","about":"Name in the form of the last day, when it is not `name`."},
+        {"name":"isDateDisabled","type":"(date: Date) => boolean","about":"Returns `true` for the days that cannot be chosen."},
+        {"name":"confirm","type":"boolean","about":"With buttons to cancel and to accept: until then, the calendar changes nothing."}
+      ]
+    },
+    "Dialog": {
+      "about":"A question or a task over the page, which waits until it is done. `onClose` says that it has closed.","models":["v-model","v-model:open"],
+      "rows": [
+        {"name":"open","type":"boolean","about":"Whether it shows.","default":"*"},
+        {"name":"title","type":"content","about":"What it asks or says, in a few words."},
+        {"name":"icon","type":"content","about":"An icon over the title."},
+        {"name":"actions","type":"content","about":"Its buttons."},
+        {"name":"closedby","type":"\"none\" | \"any\" | \"closerequest\"","about":"What closes it besides its buttons: also a press outside, only the Escape key, or nothing.","default":"\"any\""},
+        {"name":"fullscreen","type":"boolean","about":"Takes the whole screen on a phone."},
+        {"name":"morphFrom","type":"string","about":"`id` of the button, the card or the FAB that it grows from when it opens, and goes back to."}
+      ]
+    },
+    "DrawerContainer": {
+      "about":"A screen with a drawer that sits beside the content where there is room, and over it where there is not.","models":["v-model","v-model:open"],
+      "rows": [
+        {"name":"drawer","type":"content","about":"The `NavDrawer`, without its `open`: the container is what opens it and closes it.","default":"*"},
+        {"name":"mode","type":"\"auto\" | \"side\" | \"push\" | \"over\"","about":"Beside the content, pushing it or over it. By default, `auto`, which chooses by the room there is."},
+        {"name":"breakpoint","type":"number","about":"Width from which `auto` puts it beside the content, in pixels. By default, 840."},
+        {"name":"open","type":"boolean","about":"Whether the drawer is open. Without it, it opens by itself where it does not cover the content."},
+        {"name":"onOpenChange","type":"CustomEvent<OpenDetail>","about":"The drawer has opened or closed: `detail` says whether it is `open`.","kind":"event"}
+      ]
+    },
+    "FabMenu": {
+      "about":"A floating button that opens a few actions.",
+      "rows": [
+        {"name":"trigger","type":"content","about":"The button that opens it: a `Fab`.","default":"*"},
+        {"name":"direction","type":"\"up\" | \"down\" | \"start\" | \"end\"","about":"Where the actions open.","default":"\"up\""},
+        {"name":"offset","type":"number","about":"Pixels between the button and the actions.","default":"8"},
+        {"name":"onOpenChange","type":"CustomEvent<OpenDetail>","about":"It opens, or it starts to close.","kind":"event"}
+      ]
+    },
+    "List": {
+      "about":"Rows of the same kind. With `selectable` they are to choose from.","models":["v-model","v-model:value","v-model:values"],
+      "rows": [
+        {"name":"label","type":"string","about":"What the rows are, for screen readers. It is needed when they can be chosen."},
+        {"name":"variant","type":"\"standard\" | \"segmented\"","about":"`segmented` gives each row a surface of its own."},
+        {"name":"selectable","type":"boolean","about":"Its rows can be chosen, with a click or with the keyboard."},
+        {"name":"multiple","type":"boolean","about":"Several can be chosen at once."},
+        {"name":"selectionRequired","type":"boolean","about":"With `multiple`, the last one cannot be left."},
+        {"name":"value / defaultValue","type":"string","about":"`value` of the chosen row."},
+        {"name":"values / defaultValues","type":"readonly string[]","about":"`value` of every chosen row, with `multiple`."},
+        {"name":"name","type":"string","about":"Name in the form, which receives the `value` of each chosen row."},
+        {"name":"check","type":"\"start\" | \"end\"","about":"A check in the chosen rows, before or after their content, so that color is not the only sign."},
+        {"name":"selectionTone","type":"\"primary\" | \"secondary\"","about":"Color of the chosen rows.","default":"\"secondary\""},
+        {"name":"arrows","type":"boolean","about":"For rows that do something: the arrows go from one to another, and the Tab key only stops once."},
+        {"name":"onChange","type":"CustomEvent<ListDetail>","about":"A row has been chosen or left: `detail` has `item`, `selected` and the `values` of every chosen row.","kind":"event"},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "MaskedField": {
+      "about":"A box for a text with a shape: a phone, a card, the plate of a car.","models":["v-model"],
+      "rows": [
+        {"name":"mask","type":"string","about":"The shape of the text, as in `createMask`: `00/00/0000`.","default":"*"},
+        {"name":"prefix","type":"string","about":"Short text that is always before what is written, like `$`."},
+        {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With a border or with color.","default":"\"outlined\""},
+        {"name":"label","type":"content","about":"Its name, which moves up to leave room for the text."},
+        {"name":"error","type":"content","about":"What is wrong with it. Without it, the browser says it when the form is sent."},
+        {"name":"leading","type":"content","about":"An icon or a button before the text."},
+        {"name":"trailing","type":"content","about":"An icon or a button after the text."},
+        {"name":"helper","type":"content","about":"Help under the field."},
+        {"name":"suffix","type":"string","about":"Short text that is always after what is written, like `kg`."},
+        {"name":"counter","type":"boolean","about":"Counts the letters, up to `maxLength` if there is one."}
+      ]
+    },
+    "Menu": {
+      "about":"Options that open from a button. It closes once one is chosen.",
+      "rows": [
+        {"name":"trigger","type":"content","about":"The button that opens it."},
+        {"name":"variant","type":"\"standard\" | \"vibrant\"","about":"With the third color of the theme."},
+        {"name":"placement","type":"\"start\" | \"end\" | \"bottom-start\" | \"bottom-end\" | \"bottom\" | \"top-start\" | \"top-end\" | \"top\"","about":"Where it opens, around its button. By default, `bottom-start`; inside another menu, `end`, next to its option."}
+      ]
+    },
+    "NativeSelect": {
+      "about":"A field to choose one of a few options, with the list of the browser.","models":["v-model"],
+      "rows": [
+        {"name":"options","type":"readonly Choice[]","about":"What can be chosen. `<option>` can also go inside."},
+        {"name":"label","type":"content","about":"Its name, which moves up to leave room for the text."},
+        {"name":"helper","type":"content","about":"Help under the field."},
+        {"name":"error","type":"content","about":"What is wrong with it. Without it, the browser says it when the form is sent."},
+        {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With a border or with color.","default":"\"outlined\""},
+        {"name":"leading","type":"content","about":"An icon or a button before the text."},
+        {"name":"trailing","type":"content","about":"An icon or a button after the text."}
+      ]
+    },
+    "NavBar": {
+      "about":"The main places of an app, at the bottom of a phone.",
+      "rows": [
+        {"name":"label","type":"string","about":"What it goes through, for screen readers.","default":"*"},
+        {"name":"scrollBehavior","type":"\"hide\"","about":"With `hide`, it leaves as the page is scrolled down and comes back as it is scrolled up."},
+        {"name":"scrollTarget","type":"string","about":"`id` of what is scrolled. By default, the box around the bar that scrolls, or the page."}
+      ]
+    },
+    "NavDrawer": {
+      "about":"Every place of an app in a panel at the side. With `open` it goes over the page, and `onClose` says that it has closed.","models":["v-model","v-model:open"],
+      "rows": [
+        {"name":"label","type":"string","about":"What it goes through, for screen readers.","default":"*"},
+        {"name":"header","type":"content","about":"What goes at the top."},
+        {"name":"edge","type":"\"start\" | \"end\"","about":"Side of the page.","default":"\"start\""},
+        {"name":"open","type":"boolean","about":"With it, the drawer opens over the page and closes. Without it, it is always part of the page."}
+      ]
+    },
+    "NavRail": {
+      "about":"The main places of an app, at the side of a wide screen. With `open` it goes over the page, and `onClose` says that it has closed.","models":["v-model","v-model:open"],
+      "rows": [
+        {"name":"label","type":"string","about":"What it goes through, for screen readers.","default":"*"},
+        {"name":"expanded","type":"boolean","about":"Wider, with the text beside each icon."},
+        {"name":"open","type":"boolean","about":"With it, the rail opens over the page, always wide, and closes. Without it, it is always part of the page."},
+        {"name":"centered","type":"boolean","about":"Puts the places in the middle of its height."},
+        {"name":"indicator","type":"\"hug\" | \"full\"","about":"While it is wide, the background of the current place goes around its text or from side to side.","default":"\"hug\""},
+        {"name":"edge","type":"\"start\" | \"end\"","about":"Side of the page.","default":"\"start\""}
+      ]
+    },
+    "NumberField": {
+      "about":"A field for a number, which it shows as the language writes it.","models":["v-model","v-model:value"],
+      "rows": [
+        {"name":"prefix","type":"string","about":"Short text that is always before the number."},
+        {"name":"suffix","type":"string","about":"Short text that is always after the number."},
+        {"name":"buttons","type":"boolean","about":"With a button to go down and another one to go up.","default":"\"true\""},
+        {"name":"label","type":"content","about":"Its name, which moves up to leave room for the text."},
+        {"name":"helper","type":"content","about":"Help under the field."},
+        {"name":"error","type":"content","about":"What is wrong with it. Without it, the browser says it when the form is sent."},
+        {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With a border or with color.","default":"\"outlined\""},
+        {"name":"leading","type":"content","about":"An icon or a button before the text."},
+        {"name":"trailing","type":"content","about":"An icon or a button after the text."},
+        {"name":"onChange","type":"CustomEvent<NumberFieldDetail>","about":"The number that the user stays with.","kind":"event"},
+        {"name":"onInput","type":"CustomEvent<NumberFieldDetail>","about":"Each number that the user goes through, also while writing it.","kind":"event"},
+        {"name":"value / defaultValue","type":"number","about":"The number, or `null` while there is none."},
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"min","type":"number","about":"The smallest number that is right."},
+        {"name":"max","type":"number","about":"The largest number that is right."},
+        {"name":"locale","type":"string","about":"Language of the number. By default, the one of the page."},
+        {"name":"step","type":"number | \"any\"","about":"Which numbers are right, counting from `min`: with `0.5`, only wholes and halves; with `any`, all of them. By default, `1`; with a `currency`, its smallest coin."},
+        {"name":"increment","type":"number","about":"How much each press adds or takes away. By default, `step`; without one, `1`."},
+        {"name":"currency","type":"string","about":"The number is money, in this currency: `EUR`."},
+        {"name":"unit","type":"string","about":"The number is a quantity of this unit, by its name in `Intl`: `kilogram`, `percent`."},
+        {"name":"formatOptions","type":"Intl.NumberFormatOptions","about":"Any other look, with the options of `Intl.NumberFormat`."}
+      ]
+    },
+    "OtpInput": {
+      "about":"One box for each character of a code that arrives by message, or of a PIN.","models":["v-model"],
+      "rows": [
+        {"name":"error","type":"boolean","about":"Something is wrong with it."},
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"value / defaultValue","type":"string","about":"What is written in the boxes."},
+        {"name":"length","type":"number","about":"How many characters, from 2 to 12.","default":"6"},
+        {"name":"type","type":"\"numeric\" | \"alphanumeric\"","about":"Only digits, or letters too.","default":"\"numeric\""},
+        {"name":"mask","type":"boolean","about":"Hides what is written, like a password."},
+        {"name":"label","type":"string","about":"Text for screen readers. By default, the one of the language in use."},
+        {"name":"onInput","type":"CustomEvent<OtpInputDetail>","about":"A character has been written or deleted.","kind":"event"},
+        {"name":"onChange","type":"CustomEvent<OtpInputDetail>","about":"The code is complete, or the user has left it with another value.","kind":"event"},
+        {"name":"onComplete","type":"CustomEvent<OtpInputDetail>","about":"Every box is full.","kind":"event"}
+      ]
+    },
+    "Paginator": {
+      "about":"Goes through a long list, page by page.","models":["v-model","v-model:page","v-model:pageSize"],
+      "rows": [
+        {"name":"count","type":"number","about":"How many things there are in all.","default":"*"},
+        {"name":"page / defaultPage","type":"number","about":"The page in view, from 1."},
+        {"name":"pageSize / defaultPageSize","type":"number","about":"Things on each page."},
+        {"name":"pageSizes","type":"readonly number[]","about":"Sizes of page to choose from: `[10, 25, 50]`."},
+        {"name":"numbers","type":"boolean","about":"Shows the numbers of the pages too, to jump to one. A phone has no room for them."},
+        {"name":"label","type":"string","about":"What it goes through, for screen readers. With it, it is one of the places to go to in the page."},
+        {"name":"onChange","type":"CustomEvent<PaginatorDetail>","about":"Another page, or another size: `detail` has `page`, `pageSize`, `count` and `pageCount`.","kind":"event"}
+      ]
+    },
+    "SearchView": {
+      "about":"A box to look for something, over the page, with the results under it. `onClose` says that it has closed.","models":["v-model","v-model:open","v-model:value"],
+      "rows": [
+        {"name":"open","type":"boolean","about":"Whether it shows.","default":"*"},
+        {"name":"label","type":"string","about":"Where it looks. It shows while nothing is written, and screen readers say it.","default":"*"},
+        {"name":"value / defaultValue","type":"string","about":"What is written."},
+        {"name":"filterMode","type":"\"contains\" | \"starts-with\" | \"none\"","about":"Which results stay while typing: the ones that have every word, or the ones that start with the text. With `none` they all stay, because the page brings the right ones.","default":"\"contains\""},
+        {"name":"variant","type":"\"contained\" | \"divided\"","about":"`divided` puts the box and the results on the same surface, with a line between them."},
+        {"name":"loading","type":"boolean","about":"The results are on their way."},
+        {"name":"leading","type":"content","about":"What goes before the text. By default, a button that closes it."},
+        {"name":"trailing","type":"content","about":"What goes after the text: a button to speak, for example."},
+        {"name":"recent","type":"content","about":"What was looked for before, which shows while nothing is written. Pressing a row writes it."},
+        {"name":"empty","type":"content","about":"What shows when nothing matches. By default, a short text."},
+        {"name":"closedby","type":"\"none\" | \"any\" | \"closerequest\"","about":"What closes it: also a press outside, only the Escape key, or nothing.","default":"\"any\""},
+        {"name":"morphFrom","type":"string","about":"`id` of the button that it grows from when it opens, and goes back to."},
+        {"name":"onInput","type":"CustomEvent<SearchViewInputDetail>","about":"The text has changed, even by one letter: `detail` has its `value`.","kind":"event"},
+        {"name":"onChange","type":"CustomEvent<SearchViewInputDetail>","about":"The text is settled: with Enter, on leaving the box, with a recent search or with the button that empties it.","kind":"event"},
+        {"name":"onSelect","type":"CustomEvent<SearchViewDetail>","about":"A result has been chosen: `detail` has `value`, `label` and `item`. With `preventDefault()` the view stays open.","kind":"event"}
+      ]
+    },
+    "Select": {
+      "about":"A field that opens a list to choose one option.","models":["v-model","v-model:value"],
+      "rows": [
+        {"name":"options","type":"readonly Choice[]","about":"What can be chosen. `SelectOption` can also go inside."},
+        {"name":"label","type":"content","about":"Its name, which moves up to leave room for the text."},
+        {"name":"helper","type":"content","about":"Help under the field."},
+        {"name":"error","type":"content","about":"What is wrong with it. Without it, the browser says it when the form is sent."},
+        {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With a border or with color.","default":"\"outlined\""},
+        {"name":"leading","type":"content","about":"An icon or a button before the text."},
+        {"name":"trailing","type":"content","about":"An icon or a button after the text."},
+        {"name":"onChange","type":"CustomEvent<SelectDetail>","about":"Another option has been chosen.","kind":"event"},
+        {"name":"value / defaultValue","type":"string","about":"Value of the chosen option."},
+        {"name":"name","type":"string","about":"Name of the value in the form."},
+        {"name":"disabled","type":"boolean","about":"It cannot be changed, and the form does not send it."},
+        {"name":"required","type":"boolean","about":"The form is not sent without a value."},
+        {"name":"placeholder","type":"string","about":"What it shows while nothing is chosen."},
+        {"name":"onOpenChange","type":"CustomEvent<OpenDetail>","about":"The list has opened or closed.","kind":"event"}
+      ]
+    },
+    "Sheet": {
+      "about":"A panel that comes from an edge of the screen. `onClose` says that it has closed.","models":["v-model","v-model:open"],
+      "rows": [
+        {"name":"open","type":"boolean","about":"Whether it shows.","default":"*"},
+        {"name":"title","type":"content","about":"Its title."},
+        {"name":"footer","type":"content","about":"Its buttons, which stay in place while the rest scrolls."},
+        {"name":"closeButton","type":"boolean","about":"With a button that closes it, next to its title. By default, the ones at a side and the `standard` ones have it."},
+        {"name":"edge","type":"\"start\" | \"end\" | \"bottom\" | \"top\"","about":"Side of the screen it comes from.","default":"\"bottom\""},
+        {"name":"variant","type":"\"standard\" | \"modal\"","about":"`standard` sits beside the page and does not cover it."},
+        {"name":"detached","type":"boolean","about":"Away from the edge, with every corner round."},
+        {"name":"detents","type":"readonly SheetDetent[]","about":"Heights where one from the bottom stops, from the lowest to the tallest: `half`, `full`, `40%`, `320px`."},
+        {"name":"detent","type":"SheetDetent","about":"The height it opens at. By default, the lowest."},
+        {"name":"hideable","type":"boolean","about":"With `detents`, it closes when it is dragged down. By default, it does."},
+        {"name":"onDetentChange","type":"CustomEvent<BottomSheetDetail>","about":"With `detents`, it has opened at a height or changed to another.","kind":"event"},
+        {"name":"resizable","type":"boolean","about":"One at the side can be made wider or narrower."},
+        {"name":"minWidth","type":"number","about":"Narrowest it gets with `resizable`, in pixels. By default, 260."},
+        {"name":"maxWidth","type":"number","about":"Widest it gets with `resizable`, in pixels. By default, 640."},
+        {"name":"onSizeChange","type":"CustomEvent<SideSheetDetail>","about":"With `resizable`, its width has changed.","kind":"event"},
+        {"name":"closedby","type":"\"none\" | \"any\" | \"closerequest\"","about":"What closes it besides its buttons: also a press outside, only the Escape key, or nothing. A `standard` one stays until the page closes it.","default":"\"any\""}
+      ]
+    },
+    "SlideGroup": {
+      "about":"A row that slides sideways, with an arrow at each end while there is more to see.",
+      "rows": [
+        {"name":"stepRatio","type":"number","about":"Part of what is in view that each arrow slides. By default, 0.75."}
+      ]
+    },
+    "SplitButton": {
+      "about":"A button with a second one beside it that opens more options.",
+      "rows": [
+        {"name":"menu","type":"content","about":"The items of its menu.","default":"*"},
+        {"name":"menuLabel","type":"string","about":"What the second button opens, for screen readers.","default":"*"},
+        {"name":"variant","type":"\"outlined\" | \"filled\" | \"tonal\" | \"elevated\"","about":"How much it stands out.","default":"\"filled\""},
+        {"name":"size","type":"\"xs\" | \"s\" | \"m\" | \"l\" | \"xl\"","about":"Height: 32, 40, 56, 96 or 136 px.","default":"\"s\""}
+      ]
+    },
+    "SplitPane": {
+      "about":"Two panes with a divider that can be dragged.","models":["v-model","v-model:value"],
+      "rows": [
+        {"name":"start","type":"content","about":"The first pane.","default":"*"},
+        {"name":"end","type":"content","about":"The second one.","default":"*"},
+        {"name":"label","type":"string","about":"What the divider does, for screen readers."},
+        {"name":"value / defaultValue","type":"number","about":"Part of the room that the first pane takes, in percent."},
+        {"name":"min","type":"number","about":"The least that the first pane can take, in percent."},
+        {"name":"max","type":"number","about":"The most that the first pane can take, in percent."},
+        {"name":"detents","type":"readonly number[]","about":"Places where the divider settles when it is let go near them, in percent: `[30, 50, 70]`."},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\" | \"auto\"","about":"One pane beside the other or, with `vertical`, over it. By default, `auto`: over it when it is narrower than `breakpoint`."},
+        {"name":"breakpoint","type":"number","about":"In pixels. By default, 600."},
+        {"name":"onSizeChange","type":"CustomEvent<SplitPaneDetail>","about":"The divider has moved: `detail` has `value`, and `moving` until it is let go.","kind":"event"}
+      ]
+    },
+    "SwipeReveal": {
+      "about":"A row that slides sideways to show its actions.",
+      "rows": [
+        {"name":"leading","type":"content","about":"The `SwipeAction` that show when it slides towards the end."},
+        {"name":"trailing","type":"content","about":"The `SwipeAction` that show when it slides towards the start."},
+        {"name":"dismissible","type":"\"leading\" | \"trailing\" | \"none\" | \"both\"","about":"Sides on which a long swipe takes the row away.","default":"\"none\""},
+        {"name":"overshoot","type":"number","about":"How far it goes past its actions, in pixels. By default, 12."},
+        {"name":"threshold","type":"number","about":"Part of the actions that has to show for the row to stay open when it is let go. By default, 0.5."},
+        {"name":"onReveal","type":"CustomEvent<SwipeRevealDetail>","about":"The actions of a side show, or they hide: `detail` has the `side`, or `null`.","kind":"event"},
+        {"name":"onAction","type":"CustomEvent<SwipeActionDetail>","about":"An action has been pressed: `detail` has `action`, `button` and `side`. With `preventDefault()` the row stays open.","kind":"event"},
+        {"name":"onDismiss","type":"CustomEvent<SwipeDismissDetail>","about":"The row goes away: `detail` has `side`, and `finished`, a promise for the moment to take it out of the page. With `preventDefault()` it stays.","kind":"event"}
+      ]
+    },
+    "TextField": {
+      "about":"A box to write in. With `multiline`, of several lines.","models":["v-model"],
+      "rows": [
+        {"name":"prefix","type":"string","about":"Short text that is always before what is written, like `$`."},
+        {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With a border or with color.","default":"\"outlined\""},
+        {"name":"label","type":"content","about":"Its name, which moves up to leave room for the text."},
+        {"name":"error","type":"content","about":"What is wrong with it. Without it, the browser says it when the form is sent."},
+        {"name":"leading","type":"content","about":"An icon or a button before the text."},
+        {"name":"trailing","type":"content","about":"An icon or a button after the text."},
+        {"name":"helper","type":"content","about":"Help under the field."},
+        {"name":"suffix","type":"string","about":"Short text that is always after what is written, like `kg`."},
+        {"name":"counter","type":"boolean","about":"Counts the letters, up to `maxLength` if there is one."},
+        {"name":"multiline","type":"boolean","about":"For a long text, in several lines."}
+      ]
+    },
+    "Toolbar": {
+      "about":"A bar with the actions of a screen.",
+      "rows": [
+        {"name":"label","type":"string","about":"What its actions are for, for screen readers.","default":"*"},
+        {"name":"variant","type":"\"standard\" | \"vibrant\"","about":"`vibrant` stands out more."},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"In a row or in a column."},
+        {"name":"docked","type":"boolean","about":"As wide as the page, at its edge, instead of floating."},
+        {"name":"collapsed","type":"boolean","about":"Lower, with only the icons."},
+        {"name":"flat","type":"boolean","about":"Without a shadow."},
+        {"name":"scrollExit","type":"boolean","about":"Leaves on scrolling down and comes back on scrolling up."},
+        {"name":"scrollTarget","type":"string","about":"`id` of what is scrolled. By default, the box around the toolbar that scrolls, or the page."},
+        {"name":"exitDirection","type":"\"start\" | \"end\" | \"bottom\" | \"top\"","about":"Side by which it leaves.","default":"\"bottom\""}
+      ]
+    },
+    "Tooltip": {
+      "about":"What a control does, on hover, on focus or on press and hold.",
+      "rows": [
+        {"name":"trigger","type":"content","about":"The control that it explains. Without it, the one right before, or the one of `for`."},
+        {"name":"title","type":"content","about":"A title over the text. With it, the tooltip is `rich`."},
+        {"name":"actions","type":"content","about":"One or two text buttons. With them, the tooltip is `rich`."},
+        {"name":"variant","type":"\"plain\" | \"rich\"","about":"`plain` gives a name in a word or two. `rich` explains, with room for a title, a sentence and buttons.","default":"\"plain\""},
+        {"name":"for","type":"string","about":"`id` of the control. By default, the element right before."},
+        {"name":"placement","type":"\"bottom-start\" | \"bottom-end\" | \"bottom\" | \"top-start\" | \"top-end\" | \"top\"","about":"Side of the control where it shows."},
+        {"name":"offset","type":"number","about":"Pixels to the control.","default":"4"},
+        {"name":"openDelayMs","type":"number","about":"Milliseconds until it opens on hover.","default":"350"},
+        {"name":"closeDelayMs","type":"number","about":"Milliseconds it stays once the pointer or the focus leave.","default":"1500"},
+        {"name":"persistent","type":"boolean","about":"It opens when its button is pressed, and stays until the answer or a press outside."}
+      ]
+    },
+    "Tree": {
+      "about":"Things inside other things, like folders and files.","models":["v-model","v-model:value"],
+      "rows": [
+        {"name":"label","type":"string","about":"What it goes through, for screen readers.","default":"*"},
+        {"name":"value / defaultValue","type":"string","about":"`value` of the chosen item."},
+        {"name":"onChange","type":"CustomEvent<TreeDetail>","about":"Another item has been chosen: `detail` has `value`, `label` and `item`.","kind":"event"},
+        {"name":"onOpenChange","type":"CustomEvent<TreeOpenDetail>","about":"A branch has opened or closed: `detail` also says whether it is `open`.","kind":"event"}
+      ]
+    },
+    "Tab": {
+      "about":"One of the tabs. An icon can go before its text.",
+      "rows": [
+        {"name":"value","type":"string","about":"The same as the one of its panel.","default":"*"}
+      ]
+    },
+    "TabList": {
+      "about":"The row of tabs, inside `Tabs`.",
+      "rows": [
+        {"name":"label","type":"string","about":"What the tabs go through, for screen readers.","default":"*"},
+        {"name":"variant","type":"\"primary\" | \"secondary\" | \"segmented\"","about":"With an icon on top, only with text, or in one piece like a pill.","default":"\"primary\""},
+        {"name":"scrollable","type":"boolean","about":"Slides sideways when the tabs do not fit."},
+        {"name":"activation","type":"\"manual\" | \"automatic\"","about":"The arrows open the tabs on the way (`automatic`, by default), or they only open with Enter or Space."}
+      ]
+    },
+    "TabPanel": {
+      "about":"What shows with the `Tab` of the same `value`.",
+      "rows": [
+        {"name":"value","type":"string","about":"The same as the one of its panel.","default":"*"}
+      ]
+    },
+    "Tabs": {
+      "about":"Ties each `Tab` of a `TabList` to the `TabPanel` with the same `value`. It draws nothing on its own.","models":["v-model"],
+      "rows": [
+        {"name":"children","type":"content","about":"A `TabList` and the panels."},
+        {"name":"onValueChange","type":"(value: string) => void","about":"Another tab is active: it gives the `value` of its panel.","kind":"event"},
+        {"name":"value / defaultValue","type":"string","about":"The active tab, when the page keeps it."}
+      ]
+    },
+    "Icon": {
+      "about":"An icon, drawn right in the page.",
+      "rows": [
+        {"name":"name","type":"string","about":"Name of a registered icon."},
+        {"name":"path","type":"string","about":"The drawing itself, for a 24 × 24 box. It needs no registration, and only that icon travels."},
+        {"name":"size","type":"number","about":"Pixels on each side. By default, 24."},
+        {"name":"label","type":"string","about":"Text for screen readers. Without it the icon is only decoration."},
+        {"name":"flipRtl","type":"boolean","about":"Looks the other way in languages that are written from right to left."}
+      ]
+    },
+    "Shape": {
+      "about":"One of the 35 expressive shapes. What is inside is cut out with it.",
+      "rows": [
+        {"name":"shape","type":"\"square\" | \"circle\" | \"slanted\" | \"arch\" | \"fan\" | \"arrow\" | \"semicircle\" | \"oval\" | \"pill\" | \"triangle\" | \"diamond\" | \"clamshell\" | \"pentagon\" | \"gem\" | \"sunny\" | \"very-sunny\" | \"cookie-4\" | \"cookie-6\" | \"cookie-7\" | \"cookie-9\" | \"cookie-12\" | \"ghostish\" | \"clover-4\" | \"clover-8\" | \"burst\" | \"soft-burst\" | \"boom\" | \"soft-boom\" | \"flower\" | \"puffy\" | \"puffy-diamond\" | \"pixel-circle\" | \"pixel-triangle\" | \"bun\" | \"heart\"","about":"Name of the shape.","default":"\"soft-burst\""},
+        {"name":"size","type":"string","about":"Any CSS length."},
+        {"name":"spin","type":"boolean","about":"Turns slowly."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "Button": {
+      "about":"A button, or a link that looks like one.",
+      "rows": [
+        {"name":"variant","type":"\"error\" | \"text\" | \"outlined\" | \"filled\" | \"tonal\" | \"elevated\"","about":"How much it stands out.","default":"\"filled\""},
+        {"name":"size","type":"\"xs\" | \"s\" | \"m\" | \"l\" | \"xl\"","about":"Height: 32, 40, 56, 96 or 136 px.","default":"\"s\""},
+        {"name":"shape","type":"\"square\" | \"round\"","about":"Corners at rest."},
+        {"name":"pressed","type":"boolean","about":"With it, the button stays pressed or released, and says so."},
+        {"name":"loading","type":"boolean","about":"Something is on its way: it shows the loading indicator and takes no more clicks."},
+        {"name":"href","type":"string","about":"Makes it a link."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be pressed."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "IconButton": {
+      "about":"A button with only an icon inside.",
+      "rows": [
+        {"name":"label","type":"string","about":"What it does, for screen readers.","default":"*"},
+        {"name":"variant","type":"\"standard\" | \"error\" | \"outlined\" | \"filled\" | \"tonal\"","about":"How much it stands out. By default, `standard`, without a background."},
+        {"name":"size","type":"\"xs\" | \"s\" | \"m\" | \"l\" | \"xl\"","about":"Height: 32, 40, 56, 96 or 136 px.","default":"\"s\""},
+        {"name":"width","type":"\"narrow\" | \"wide\"","about":"Narrower or wider than it is tall."},
+        {"name":"shape","type":"\"square\" | \"round\"","about":"Corners at rest."},
+        {"name":"pressed","type":"boolean","about":"With it, the button stays pressed or released, and says so."},
+        {"name":"loading","type":"boolean","about":"Something is on its way: it shows the loading indicator and takes no more clicks."},
+        {"name":"href","type":"string","about":"Makes it a link."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be pressed."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "Fab": {
+      "about":"The floating button of a screen. With text inside, it is the wide one.",
+      "rows": [
+        {"name":"icon","type":"content","about":"Its icon. The text goes inside, and may be missing."},
+        {"name":"label","type":"string","about":"What it does, for screen readers. It is needed when there is no text."},
+        {"name":"variant","type":"\"primary\" | \"secondary\" | \"tertiary\" | \"primary-container\" | \"secondary-container\" | \"tertiary-container\"","about":"Its color, soft or solid.","default":"\"primary-container\""},
+        {"name":"size","type":"\"s\" | \"m\" | \"l\"","about":"Height: 56, 80 or 96 px.","default":"\"s\""},
+        {"name":"lowered","type":"boolean","about":"Closer to the page, with less shadow."},
+        {"name":"collapsed","type":"boolean","about":"Hides the text and leaves the icon."},
+        {"name":"href","type":"string","about":"Makes it a link."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be pressed."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "FabMenuItem": {
+      "about":"One of the actions of a `FabMenu`.",
+      "rows": [
+        {"name":"href","type":"string","about":"Makes it a link."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be pressed."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "ToolbarGroup": {
+      "about":"Actions of a `Toolbar` that go together.",
+      "rows": [
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "Card": {
+      "about":"A box with everything about one thing.",
+      "rows": [
+        {"name":"variant","type":"\"outlined\" | \"filled\" | \"elevated\"","about":"With a shadow, with color or with a border.","default":"\"elevated\""},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"`horizontal` puts the picture beside the text."},
+        {"name":"interactive","type":"boolean","about":"It answers to the pointer. A card that is a link or a button, or that has a `CardAction`, does it on its own."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "CardMedia": {
+      "about":"The picture of a card, from edge to edge. Without `src`, it holds whatever goes inside.",
+      "rows": [
+        {"name":"src","type":"string","about":"Address of the picture. Without it, it holds whatever goes inside."},
+        {"name":"alt","type":"string","about":"What the picture shows. Empty if it is only decoration."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "CardBody": {
+      "about":"The text of a card.",
+      "rows": [
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "CardActions": {
+      "about":"The buttons of a card.",
+      "rows": [
+        {"name":"end","type":"boolean","about":"At the end of the row."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "CardAction": {
+      "about":"Covers a card, so that all of it is a button or a link.",
+      "rows": [
+        {"name":"label","type":"string","about":"What it does or where it goes, for screen readers.","default":"*"},
+        {"name":"pressed","type":"boolean","about":"With it, the card can be chosen, and says whether it is."},
+        {"name":"href","type":"string","about":"Makes it a link."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be pressed."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "Chip": {
+      "about":"A small option: a filter, a suggestion or something that was added.",
+      "rows": [
+        {"name":"leading","type":"content","about":"An icon or a photo before the text."},
+        {"name":"value","type":"string","about":"What it stands for in a `ChipSet`. By default, its text."},
+        {"name":"selected","type":"boolean","about":"With it, the chip can be chosen, and says whether it is."},
+        {"name":"variant","type":"\"filled\" | \"tonal\"","about":"With color instead of a border."},
+        {"name":"elevated","type":"boolean","about":"With a shadow."},
+        {"name":"removable","type":"boolean","about":"Adds a cross that takes it away. A `ChipSet` hears it as `onRemove`."},
+        {"name":"onRemove","type":"(event: Event) => void","about":"The cross has been pressed. It also adds it.","kind":"event"},
+        {"name":"removeLabel","type":"string","about":"What the cross does, for screen readers."},
+        {"name":"href","type":"string","about":"Makes it a link."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be pressed."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "Badge": {
+      "about":"A notice over an icon or a photo. It is not read aloud: whatever it says also has to be in the text of the control.",
+      "rows": [
+        {"name":"content","type":"content","about":"What it says: a number or a very short text. Without it, and without `dot`, nothing shows."},
+        {"name":"position","type":"\"bottom-start\" | \"bottom-end\" | \"top-start\" | \"top-end\"","about":"Corner where it goes, around what is inside.","default":"\"top-end\""},
+        {"name":"dot","type":"boolean","about":"Only a dot, without text."},
+        {"name":"size","type":"\"l\"","about":"`l` is 20 px tall instead of 16."},
+        {"name":"outlined","type":"boolean","about":"With a ring of the color of the page around it."}
+      ]
+    },
+    "Avatar": {
+      "about":"The photo or the initials of someone.",
+      "rows": [
+        {"name":"src","type":"string","about":"Address of the photo. Without it, it shows what goes inside: initials or an icon."},
+        {"name":"alt","type":"string","about":"Name of the person."},
+        {"name":"size","type":"\"s\" | \"l\"","about":"32 px with `s` or 56 with `l`. By default, 40."},
+        {"name":"shape","type":"\"square\"","about":"A square with round corners instead of a circle."},
+        {"name":"variant","type":"\"secondary\" | \"tertiary\" | \"surface\"","about":"Color behind the initials or the icon. By default, the main one of the theme."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "AvatarGroup": {
+      "about":"Several avatars, each one over part of the one before.",
+      "rows": [
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "Callout": {
+      "about":"A notice inside the page, next to what it is about.",
+      "rows": [
+        {"name":"variant","type":"\"primary\" | \"secondary\" | \"tertiary\" | \"error\" | \"success\" | \"warning\" | \"info\"","about":"Its color, by what it says."},
+        {"name":"icon","type":"content","about":"An icon beside the text."},
+        {"name":"title","type":"content","about":"What happens, in a few words. The rest goes inside."},
+        {"name":"actions","type":"content","about":"Buttons with what can be done about it."},
+        {"name":"close","type":"content","about":"An `IconButton` to close it, at the other end."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "Skeleton": {
+      "about":"Holds the place of something that is still loading.",
+      "rows": [
+        {"name":"shape","type":"\"circle\" | \"rect\"","about":"`circle` for a photo, `rect` for a picture. By default, a line."},
+        {"name":"animation","type":"\"none\" | \"pulse\"","about":"How it moves. By default, a light that crosses it."},
+        {"name":"loaded","type":"boolean","about":"What was missing has arrived: it fades out."}
+      ]
+    },
+    "Divider": {
+      "about":"A thin line between two things.",
+      "rows": [
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"Upright, between things in a row."},
+        {"name":"inset","type":"boolean | \"start\"","about":"Leaves 16 px on both sides, or only at the `start`."}
+      ]
+    },
+    "Accordion": {
+      "about":"A title that opens and closes its text. Several with the same `name` only leave one open.",
+      "rows": [
+        {"name":"summary","type":"content","about":"What always shows.","default":"*"},
+        {"name":"disabled","type":"boolean","about":"It looks off and does not open."}
+      ]
+    },
+    "ListItem": {
+      "about":"A row of a list. Its title goes inside.",
+      "rows": [
+        {"name":"value","type":"string","about":"What it stands for in a `List` to choose from. By default, its title."},
+        {"name":"selected","type":"boolean","about":"It is the chosen one. In a list that chooses, its `value` or its `values` say so."},
+        {"name":"interactive","type":"boolean","about":"Makes it a button. A link is so already."},
+        {"name":"href","type":"string","about":"Makes it a link."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be pressed."},
+        {"name":"leading","type":"content","about":"An icon, an avatar or a photo before the text."},
+        {"name":"overline","type":"content","about":"Small text over the title."},
+        {"name":"supporting","type":"content","about":"Text under the title."},
+        {"name":"trailing","type":"content","about":"What goes at the end: a date, an icon or a control."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "ListExpand": {
+      "about":"A row that opens more rows under it. Several with the same `name` only leave one open.",
+      "rows": [
+        {"name":"summary","type":"content","about":"Title of the row that always shows.","default":"*"},
+        {"name":"leading","type":"content","about":"An icon, an avatar or a photo before the text."},
+        {"name":"overline","type":"content","about":"Small text over the title."},
+        {"name":"supporting","type":"content","about":"Text under the title."},
+        {"name":"trailing","type":"content","about":"What goes at the end: a date, an icon or a control."}
+      ]
+    },
+    "SwipeAction": {
+      "about":"One of the actions of a `SwipeReveal`.",
+      "rows": [
+        {"name":"action","type":"string","about":"What it is called in `onAction`. By default, its text."},
+        {"name":"destructive","type":"boolean","about":"It deletes something: it is red, and the row goes away."},
+        {"name":"dismiss","type":"boolean","about":"The row goes away too, without the red: to archive, for example."}
+      ]
+    },
+    "ListItemMedia": {
+      "about":"The photo of a row.",
+      "rows": [
+        {"name":"src","type":"string","about":"Address of the picture. Without it, it holds whatever goes inside."},
+        {"name":"alt","type":"string","about":"What the picture shows. Empty if it is only decoration."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "CarouselItem": {
+      "about":"One of the things that slide past in a `Carousel`.",
+      "rows": [
+        {"name":"aspect","type":"\"16:9\" | \"9:16\" | \"1:1\" | \"3:4\"","about":"Ratio of its picture, with the variant `uncontained-multi-aspect`."},
+        {"name":"interactive","type":"boolean","about":"Makes it a button. A link is so already."},
+        {"name":"href","type":"string","about":"Makes it a link."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be pressed."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "CarouselMedia": {
+      "about":"The picture of a `CarouselItem`.",
+      "rows": [
+        {"name":"src","type":"string","about":"Address of the picture. Without it, it holds whatever goes inside."},
+        {"name":"alt","type":"string","about":"What the picture shows. Empty if it is only decoration."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "CarouselCaption": {
+      "about":"The text over the picture of a `CarouselItem`.",
+      "rows": [
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "Table": {
+      "about":"A table that slides sideways when it does not fit. `<thead>` and `<tbody>` go inside.",
+      "rows": [
+        {"name":"label","type":"string","about":"What the table is about, for screen readers.","default":"*"},
+        {"name":"striped","type":"boolean","about":"Every other row with a little color."},
+        {"name":"spacing","type":"\"compact\" | \"spacious\"","about":"Rows closer together or further apart."}
+      ]
+    },
+    "EmptyState": {
+      "about":"What shows where there is nothing yet.",
+      "rows": [
+        {"name":"icon","type":"content","about":"An icon or a picture over the text."},
+        {"name":"title","type":"content","about":"What is missing, in a few words. What can be done about it goes inside."},
+        {"name":"actions","type":"content","about":"Its buttons."}
+      ]
+    },
+    "NavRailSection": {
+      "about":"Title of a group of places. It only shows while the rail is wide.",
+      "rows": [
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "NavItem": {
+      "about":"A place in a `NavBar` or a `NavRail`. Its name goes inside.",
+      "rows": [
+        {"name":"icon","type":"content","about":"Its icon.","default":"*"},
+        {"name":"badge","type":"content","about":"A number or a very short text over the icon. `true` is only a dot."},
+        {"name":"current","type":"boolean","about":"It is where the user is."},
+        {"name":"href","type":"string","about":"Makes it a link."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be pressed."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "NavDrawerItem": {
+      "about":"A place in a `NavDrawer`. Its name goes inside.",
+      "rows": [
+        {"name":"icon","type":"content","about":"Its icon."},
+        {"name":"trailing","type":"content","about":"What goes at the end: a number or a short text."},
+        {"name":"current","type":"boolean","about":"It is where the user is."},
+        {"name":"href","type":"string","about":"Makes it a link."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be pressed."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "NavDrawerGroup": {
+      "about":"Places of a `NavDrawer` that open and close together.",
+      "rows": [
+        {"name":"summary","type":"content","about":"What always shows.","default":"*"}
+      ]
+    },
+    "Breadcrumb": {
+      "about":"The way to where the user is.",
+      "rows": [
+        {"name":"label","type":"string","about":"What it is, for screen readers. By default, the word of the language in use."}
+      ]
+    },
+    "BreadcrumbItem": {
+      "about":"One of the steps of the way.",
+      "rows": [
+        {"name":"href","type":"string","about":"Where it goes. The last one, where the user is, has none."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "TreeItem": {
+      "about":"One of the things of a `Tree`. The ones of its branch go inside.",
+      "rows": [
+        {"name":"label","type":"content","about":"What it says: a text, or a link. The items of its branch go inside.","default":"*"},
+        {"name":"leading","type":"content","about":"An icon before the text."},
+        {"name":"trailing","type":"content","about":"What goes at the end: a number or a button."},
+        {"name":"value","type":"string","about":"What it stands for in the `Tree`. By default, its text."},
+        {"name":"open","type":"boolean","about":"Whether its branch is open. From then on the user opens it and closes it, as with `<details>`. An item without others inside that has it is a branch too: its items can come when it opens."},
+        {"name":"disabled","type":"boolean","about":"It shows, but does not answer."}
+      ]
+    },
+    "Stepper": {
+      "about":"The steps of something long, and which ones are done.",
+      "rows": [
+        {"name":"label","type":"string","about":"What its steps are for, for screen readers."},
+        {"name":"steps","type":"readonly (string | { label: string; error?: boolean; })[]","about":"Name of each step. One with `error` shows that something is wrong with it.","default":"*"},
+        {"name":"current","type":"number","about":"Position of the one the user is in, from 0. The ones before are done.","default":"*"},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"In a row or in a column."},
+        {"name":"onChange","type":"CustomEvent<StepperDetail>","about":"With it, each step is a button, and this says which one has been pressed.","kind":"event"}
+      ]
+    },
+    "Radio": {
+      "about":"One option of several. The ones that go together have the same `name`. Its text goes inside.","models":["v-model"],
+      "rows": [
+        {"name":"error","type":"boolean","about":"Something is wrong with it."}
+      ]
+    },
+    "Switch": {
+      "about":"Turns one thing on or off, right away. Its text goes inside.","models":["v-model"],
+      "rows": [
+        {"name":"icons","type":"\"selected\" | \"both\"","about":"Icons in the handle: a check when it is on, or also a cross when it is off."},
+        {"name":"end","type":"boolean","about":"The text goes first, and the switch at the end of the row."},
+        {"name":"error","type":"boolean","about":"Something is wrong with it."}
+      ]
+    },
+    "Fieldset": {
+      "about":"Controls that answer the same question.",
+      "rows": [
+        {"name":"legend","type":"content","about":"What the group asks for.","default":"*"}
+      ]
+    },
+    "SearchBar": {
+      "about":"A box to look for something.","models":["v-model"],
+      "rows": [
+        {"name":"label","type":"string","about":"What it looks for, for screen readers. By default, its `placeholder`."},
+        {"name":"placeholder","type":"string","about":"What shows while nothing is written."},
+        {"name":"leading","type":"content","about":"An icon or a button before the text. It draws a magnifying glass if you say nothing, and nothing with `false`."},
+        {"name":"trailing","type":"content","about":"A button or a photo after the text."},
+        {"name":"interactive","type":"boolean","about":"It is a button with the text of `placeholder`, which opens a `SearchView`."}
+      ]
+    },
+    "ComboboxOption": {
+      "about":"One of the options of a `Combobox`.",
+      "rows": [
+        {"name":"value","type":"string","about":"What the form sends. By default, its text."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be chosen."}
+      ]
+    },
+    "SelectOption": {
+      "about":"One of the options of a `Select`.",
+      "rows": [
+        {"name":"value","type":"string","about":"What the form sends. By default, its text."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be chosen."}
+      ]
+    },
+    "MenuItem": {
+      "about":"One of the options of a `Menu`.",
+      "rows": [
+        {"name":"leading","type":"content","about":"An icon before the text."},
+        {"name":"supporting","type":"content","about":"Smaller text under the main one."},
+        {"name":"trailing","type":"content","about":"What goes at the end: a key or an icon."},
+        {"name":"checked","type":"boolean","about":"With it, the item can be on or off, and the menu stays open."},
+        {"name":"keepOpen","type":"boolean","about":"The menu stays open when it is chosen."},
+        {"name":"href","type":"string","about":"Makes it a link."},
+        {"name":"disabled","type":"boolean","about":"It shows, but cannot be pressed."},
+        {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
+      ]
+    },
+    "MenuGroup": {
+      "about":"Options that go together, on a surface of their own.",
+      "rows": [
+        {"name":"label","type":"string","about":"Title of the group."}
+      ]
+    },
+    "MenuDivider": {
+      "about":"A line between two options.",
+      "rows": []
+    }
+  }
+}

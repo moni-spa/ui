@@ -1,0 +1,331 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+/* Values with a type: that way they can move from one to another */
+@property --mn-density {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* How far the ripple has grown, from 0 to 1 */
+@property --_ripple-grow {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --_ripple-hover {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --_ripple-press {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+/* The corners of what has a ripple. While a variable of an element moves, Safari does not move its corners, its
+   padding nor its size, unless they come from variables that move as well */
+@property --_corner {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_corner-above {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_corner-below {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer mn.tokens {
+  /* Light or dark: what each person chose in their system, unless the page or a part of it says so */
+  :root,
+  [data-mn-scheme='auto'] {
+    color-scheme: light dark;
+  }
+
+  [data-mn-scheme='light'] {
+    color-scheme: light;
+  }
+
+  [data-mn-scheme='dark'] {
+    color-scheme: dark;
+  }
+
+  :root {
+    /* How close together everything is: from 0, the usual, to -3 */
+    --mn-density: 0;
+    --mn-density-step: 4px;
+
+    /* How a ripple leaves: it fades, and only then is it small again. Each component adds it to its transitions */
+    --_ripple-time: --_ripple-press 300ms linear, --_ripple-grow 0s linear 300ms;
+
+    /* What stays in sight while the page scrolls. What opens over it is in the top layer of the browser */
+    --mn-z-sticky: 10;
+    --mn-z-nav: 15;
+    --mn-z-fab: 20;
+
+    /* The scrollbar, and what is written on a veil */
+    --mn-scrollbar-thumb: color-mix(in srgb, var(--mn-color-outline) 42%, transparent);
+    --mn-scrollbar-track: transparent;
+    --mn-color-on-scrim: #ffffff;
+
+    /* Corners */
+    --mn-shape-none: 0px;
+    --mn-shape-xs: 4px;
+    --mn-shape-sm: 8px;
+    --mn-shape-md: 12px;
+    --mn-shape-lg: 16px;
+    --mn-shape-lg-inc: 20px;
+    --mn-shape-xl: 28px;
+    --mn-shape-xl-inc: 32px;
+    --mn-shape-xxl: 48px;
+    --mn-shape-full: 9999px;
+
+    /* Only at one side (start and end follow the direction, below) */
+    --mn-shape-xs-top: 4px 4px 0 0;
+    --mn-shape-lg-top: 16px 16px 0 0;
+    --mn-shape-lg-start: 16px 0 0 16px;
+    --mn-shape-lg-end: 0 16px 16px 0;
+    --mn-shape-xl-top: 28px 28px 0 0;
+
+    /* The curve of the corners, where the browser can change it: round or squircle */
+    --mn-corner-family: round;
+
+    /* How much each state paints */
+    --mn-state-hover: 8%;
+    --mn-state-focus: 10%;
+    --mn-state-press: 10%;
+    --mn-state-drag: 16%;
+    --mn-state-disabled-container: 12%;
+    --mn-state-disabled-content: 38%;
+
+    /* The focus ring */
+    --mn-focus-width: 3px;
+    --mn-focus-offset: 2px;
+    --mn-focus-color: var(--mn-color-secondary);
+
+    /* Shadows */
+    --mn-shadow-key: hsl(from var(--mn-color-shadow) h s l / 30%);
+    --mn-shadow-ambient: hsl(from var(--mn-color-shadow) h s l / 15%);
+    --mn-elevation-0: none;
+    --mn-elevation-1:
+      0 1px 2px 0 var(--mn-shadow-key),
+      0 1px 3px 1px var(--mn-shadow-ambient);
+    --mn-elevation-2:
+      0 1px 2px 0 var(--mn-shadow-key),
+      0 2px 6px 2px var(--mn-shadow-ambient);
+    --mn-elevation-3:
+      0 1px 3px 0 var(--mn-shadow-key),
+      0 4px 8px 3px var(--mn-shadow-ambient);
+    --mn-elevation-4:
+      0 2px 3px 0 var(--mn-shadow-key),
+      0 6px 10px 4px var(--mn-shadow-ambient);
+    --mn-elevation-5:
+      0 4px 4px 0 var(--mn-shadow-key),
+      0 8px 12px 6px var(--mn-shadow-ambient);
+
+    /* Space, from 4 to 4px, with 2 and 6 for what is small */
+    --mn-space-0: 0px;
+    --mn-space-0-5: 2px;
+    --mn-space-1: 4px;
+    --mn-space-1-5: 6px;
+    --mn-space-2: 8px;
+    --mn-space-3: 12px;
+    --mn-space-4: 16px;
+    --mn-space-5: 20px;
+    --mn-space-6: 24px;
+    --mn-space-8: 32px;
+    --mn-space-10: 40px;
+    --mn-space-12: 48px;
+    --mn-space-16: 64px;
+
+    /* The least that a finger needs */
+    --mn-touch-target: 48px;
+
+    /* The notch and the bar of the system. Start and end follow the direction */
+    --mn-safe-top: env(safe-area-inset-top, 0px);
+    --mn-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --mn-safe-left: env(safe-area-inset-left, 0px);
+    --mn-safe-right: env(safe-area-inset-right, 0px);
+    --mn-safe-inline-start: var(--mn-safe-left);
+    --mn-safe-inline-end: var(--mn-safe-right);
+  }
+
+  /* Where the direction changes, also back to left to right inside a page that goes the other way */
+  [dir]:dir(ltr) {
+    --mn-safe-inline-start: var(--mn-safe-left);
+    --mn-safe-inline-end: var(--mn-safe-right);
+    --mn-shape-lg-start: 16px 0 0 16px;
+    --mn-shape-lg-end: 0 16px 16px 0;
+  }
+  [dir]:dir(rtl) {
+    --mn-safe-inline-start: var(--mn-safe-right);
+    --mn-safe-inline-end: var(--mn-safe-left);
+    --mn-shape-lg-start: 0 16px 16px 0;
+    --mn-shape-lg-end: 16px 0 0 16px;
+  }
+
+  /* How close together is everything inside */
+  [data-mn-density='0'] {
+    --mn-density: 0;
+  }
+  [data-mn-density='-1'] {
+    --mn-density: -1;
+  }
+  [data-mn-density='-2'] {
+    --mn-density: -2;
+  }
+  [data-mn-density='-3'] {
+    --mn-density: -3;
+  }
+
+  /* A palette from one color without a script: `--mn-seed: #006874` with `data-mn-seed-tint`. Without the exact
+     contrast of the ones that @moni-labs/ui-theme makes */
+  @supports (color: oklch(from red l c h)) {
+    [data-mn-seed-tint] {
+      --_s: var(--mn-seed, #6750a4);
+      --mn-color-primary: light-dark(
+        oklch(from var(--_s) 0.48 min(c, 0.22) h),
+        oklch(from var(--_s) 0.82 min(c, 0.14) h)
+      );
+      --mn-color-on-primary: light-dark(
+        oklch(from var(--_s) 0.99 0.01 h),
+        oklch(from var(--_s) 0.26 min(c, 0.14) h)
+      );
+      --mn-color-primary-container: light-dark(
+        oklch(from var(--_s) 0.92 min(c, 0.08) h),
+        oklch(from var(--_s) 0.36 min(c, 0.16) h)
+      );
+      --mn-color-on-primary-container: light-dark(
+        oklch(from var(--_s) 0.28 min(c, 0.15) h),
+        oklch(from var(--_s) 0.92 min(c, 0.08) h)
+      );
+      --mn-color-secondary: light-dark(
+        oklch(from var(--_s) 0.50 min(c, 0.06) calc(h + 25)),
+        oklch(from var(--_s) 0.82 min(c, 0.05) calc(h + 25))
+      );
+      --mn-color-on-secondary: light-dark(
+        oklch(from var(--_s) 0.99 0.01 calc(h + 25)),
+        oklch(from var(--_s) 0.25 min(c, 0.06) calc(h + 25))
+      );
+      --mn-color-secondary-container: light-dark(
+        oklch(from var(--_s) 0.91 min(c, 0.04) calc(h + 25)),
+        oklch(from var(--_s) 0.35 min(c, 0.05) calc(h + 25))
+      );
+      --mn-color-on-secondary-container: light-dark(
+        oklch(from var(--_s) 0.26 min(c, 0.05) calc(h + 25)),
+        oklch(from var(--_s) 0.91 min(c, 0.04) calc(h + 25))
+      );
+      --mn-color-tertiary: light-dark(
+        oklch(from var(--_s) 0.48 min(c, 0.14) calc(h + 75)),
+        oklch(from var(--_s) 0.82 min(c, 0.11) calc(h + 75))
+      );
+      --mn-color-on-tertiary: light-dark(
+        oklch(from var(--_s) 0.99 0.01 calc(h + 75)),
+        oklch(from var(--_s) 0.25 min(c, 0.12) calc(h + 75))
+      );
+      --mn-color-tertiary-container: light-dark(
+        oklch(from var(--_s) 0.90 min(c, 0.09) calc(h + 75)),
+        oklch(from var(--_s) 0.38 min(c, 0.12) calc(h + 75))
+      );
+      --mn-color-on-tertiary-container: light-dark(
+        oklch(from var(--_s) 0.28 min(c, 0.11) calc(h + 75)),
+        oklch(from var(--_s) 0.92 min(c, 0.08) calc(h + 75))
+      );
+      --mn-color-primary-dim: light-dark(
+        oklch(from var(--_s) 0.41 min(c, 0.22) h),
+        oklch(from var(--_s) 0.74 min(c, 0.16) h)
+      );
+      --mn-color-secondary-dim: light-dark(
+        oklch(from var(--_s) 0.43 min(c, 0.06) calc(h + 25)),
+        oklch(from var(--_s) 0.74 min(c, 0.05) calc(h + 25))
+      );
+      --mn-color-tertiary-dim: light-dark(
+        oklch(from var(--_s) 0.41 min(c, 0.14) calc(h + 75)),
+        oklch(from var(--_s) 0.74 min(c, 0.12) calc(h + 75))
+      );
+      --mn-color-primary-fixed: oklch(from var(--_s) 0.90 min(c, 0.09) h);
+      --mn-color-primary-fixed-dim: oklch(from var(--_s) 0.82 min(c, 0.14) h);
+      --mn-color-on-primary-fixed: oklch(from var(--_s) 0.24 min(c, 0.14) h);
+      --mn-color-on-primary-fixed-variant: oklch(from var(--_s) 0.38 min(c, 0.16) h);
+      --mn-color-secondary-fixed: oklch(from var(--_s) 0.90 min(c, 0.05) calc(h + 25));
+      --mn-color-secondary-fixed-dim: oklch(from var(--_s) 0.82 min(c, 0.05) calc(h + 25));
+      --mn-color-on-secondary-fixed: oklch(from var(--_s) 0.24 min(c, 0.06) calc(h + 25));
+      --mn-color-on-secondary-fixed-variant: oklch(from var(--_s) 0.38 min(c, 0.06) calc(h + 25));
+      --mn-color-tertiary-fixed: oklch(from var(--_s) 0.90 min(c, 0.09) calc(h + 75));
+      --mn-color-tertiary-fixed-dim: oklch(from var(--_s) 0.82 min(c, 0.11) calc(h + 75));
+      --mn-color-on-tertiary-fixed: oklch(from var(--_s) 0.24 min(c, 0.11) calc(h + 75));
+      --mn-color-on-tertiary-fixed-variant: oklch(from var(--_s) 0.38 min(c, 0.12) calc(h + 75));
+      --mn-color-surface: light-dark(
+        oklch(from var(--_s) 0.985 0.008 h),
+        oklch(from var(--_s) 0.18 0.014 h)
+      );
+      --mn-color-surface-dim: light-dark(
+        oklch(from var(--_s) 0.895 0.016 h),
+        oklch(from var(--_s) 0.16 0.014 h)
+      );
+      --mn-color-surface-bright: light-dark(
+        oklch(from var(--_s) 0.99 0.006 h),
+        oklch(from var(--_s) 0.31 0.018 h)
+      );
+      --mn-color-surface-container-lowest: light-dark(
+        oklch(from var(--_s) 1 0 h),
+        oklch(from var(--_s) 0.14 0.012 h)
+      );
+      --mn-color-on-surface: light-dark(
+        oklch(from var(--_s) 0.21 0.012 h),
+        oklch(from var(--_s) 0.92 0.010 h)
+      );
+      --mn-color-on-surface-variant: light-dark(
+        oklch(from var(--_s) 0.41 0.020 h),
+        oklch(from var(--_s) 0.80 0.016 h)
+      );
+      --mn-color-outline: light-dark(
+        oklch(from var(--_s) 0.54 0.018 h),
+        oklch(from var(--_s) 0.64 0.016 h)
+      );
+      --mn-color-outline-variant: light-dark(
+        oklch(from var(--_s) 0.82 0.014 h),
+        oklch(from var(--_s) 0.38 0.016 h)
+      );
+      --mn-color-inverse-surface: light-dark(
+        oklch(from var(--_s) 0.28 0.015 h),
+        oklch(from var(--_s) 0.92 0.010 h)
+      );
+      --mn-color-inverse-on-surface: light-dark(
+        oklch(from var(--_s) 0.96 0.008 h),
+        oklch(from var(--_s) 0.24 0.014 h)
+      );
+      --mn-color-inverse-primary: light-dark(
+        oklch(from var(--_s) 0.82 min(c, 0.14) h),
+        oklch(from var(--_s) 0.48 min(c, 0.22) h)
+      );
+      --mn-color-surface-container-low: light-dark(
+        oklch(from var(--_s) 0.965 0.011 h),
+        oklch(from var(--_s) 0.22 0.015 h)
+      );
+      --mn-color-surface-container: light-dark(
+        oklch(from var(--_s) 0.945 0.014 h),
+        oklch(from var(--_s) 0.25 0.016 h)
+      );
+      --mn-color-surface-container-high: light-dark(
+        oklch(from var(--_s) 0.925 0.016 h),
+        oklch(from var(--_s) 0.29 0.018 h)
+      );
+      --mn-color-surface-container-highest: light-dark(
+        oklch(from var(--_s) 0.905 0.018 h),
+        oklch(from var(--_s) 0.33 0.020 h)
+      );
+    }
+  }
+}

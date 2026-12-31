@@ -1,0 +1,16 @@
+name: Idea
+description: Something you miss
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to do
+      description: The need, before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How you would like it to be
+      description: A sample of the code, or a link to the Material Design guide.

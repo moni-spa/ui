@@ -1,0 +1,520 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.components {
+  /* ==========================================================================
+   * BUTTON: five sizes and six looks. Its corners change while it is pressed, and when it is chosen
+   * ========================================================================== */
+  .mn-button {
+    --_h: max(32px, calc(40px + var(--mn-density) * var(--mn-density-step)));
+    --_px: 16px;
+    --_gap: 8px;
+    --_icon: 20px;
+    --_radius: calc(var(--_h) / 2);
+    --_radius-square: var(--mn-shape-md);
+    --_radius-pressed: var(--mn-shape-sm);
+    --_bw: 0px;
+    --_bg: var(--mn-color-primary);
+    --_fg: var(--mn-color-on-primary);
+    --_border: transparent;
+    --_shadow: var(--mn-elevation-0);
+
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--_gap);
+    min-block-size: var(--_h);
+    padding-inline: max(0px, calc(var(--_px) - var(--_bw) + var(--_gx, 0px) / 2));
+    padding-block: 0;
+    border: var(--_bw) solid var(--_border);
+    border-radius: var(--_radius);
+    background-color: var(--_bg);
+    color: var(--_fg);
+    box-shadow: var(--_shadow);
+    font-family: var(--mn-font-plain);
+    font-size: var(--mn-type-label-large-size);
+    line-height: var(--mn-type-label-large-line-height);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    font-weight: var(--mn-type-label-large-weight);
+    text-decoration: none;
+    white-space: nowrap;
+    max-inline-size: 100%;
+    cursor: pointer;
+    user-select: none;
+    vertical-align: middle;
+
+    transition:
+      border-radius var(--mn-motion-spatial-fast),
+      background-color var(--mn-motion-spatial-fast-clamped),
+      color var(--mn-motion-spatial-fast-clamped),
+      box-shadow var(--mn-motion-effects-fast),
+      padding var(--mn-motion-spatial-fast),
+      inline-size var(--mn-motion-spatial-fast),
+      block-size var(--mn-motion-spatial-fast),
+      flex-grow var(--mn-motion-spatial-fast);
+  }
+
+  /* At least 48px to press, whatever the density */
+  .mn-button::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    left: 50%;
+    min-inline-size: var(--mn-touch-target);
+    min-block-size: var(--mn-touch-target);
+    inline-size: 100%;
+    block-size: 100%;
+    translate: -50% -50%;
+  }
+
+  .mn-button svg {
+    inline-size: var(--_icon);
+    block-size: var(--_icon);
+    flex-shrink: 0;
+  }
+
+  .mn-button:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+
+  /* Square, and the change from one shape to the other when it is chosen */
+  .mn-button[data-mn-shape='square'] {
+    border-radius: var(--_radius-square);
+  }
+
+  .mn-button:is([aria-pressed='true'], [aria-checked='true']):not([data-mn-shape='square']) {
+    border-radius: var(--_radius-square);
+  }
+
+  .mn-button[data-mn-shape='square']:is([aria-pressed='true'], [aria-checked='true']) {
+    border-radius: var(--_radius);
+  }
+
+  /* After the square and the pressed ones, whose corners change on a press as well */
+  .mn-button:not(:disabled, [aria-disabled='true']):active {
+    border-radius: var(--_radius-pressed);
+  }
+
+  /* ==========================================================================
+   * COLORS. Filled is the one above. A split button gives its own to both halves.
+   * ========================================================================== */
+  /* A filled button that can stay pressed is quiet until it is */
+  .mn-button:is(:not([data-mn-variant], .mn-icon-button), [data-mn-variant='filled']):is([aria-pressed='false'], [aria-checked='false']):not(:disabled, [aria-disabled='true']) {
+    --_bg: var(--mn-color-surface-container);
+    --_fg: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-button:is([data-mn-variant='tonal'], :where(.mn-split-button)[data-mn-variant='tonal'] > *) {
+    --_bg: var(--mn-color-secondary-container);
+    --_fg: var(--mn-color-on-secondary-container);
+    &:is([aria-pressed='true'], [aria-checked='true']):not(:disabled, [aria-disabled='true']) {
+      --_bg: var(--mn-color-secondary);
+      --_fg: var(--mn-color-on-secondary);
+    }
+  }
+
+  .mn-button:is([data-mn-variant='elevated'], :where(.mn-split-button)[data-mn-variant='elevated'] > *) {
+    --_bg: var(--mn-color-surface-container-low);
+    --_fg: var(--mn-color-primary);
+    --_shadow: var(--mn-elevation-1);
+    &:not(:disabled, [aria-disabled='true']):hover {
+      --_shadow: var(--mn-elevation-2);
+    }
+    &:not(:disabled, [aria-disabled='true']):active {
+      --_shadow: var(--mn-elevation-1);
+    }
+    &:is([aria-pressed='true'], [aria-checked='true']):not(:disabled, [aria-disabled='true']) {
+      --_bg: var(--mn-color-primary);
+      --_fg: var(--mn-color-on-primary);
+    }
+  }
+
+  .mn-button:is([data-mn-variant='outlined'], :where(.mn-split-button)[data-mn-variant='outlined'] > *) {
+    --_bw: var(--_ow, 1px);
+    --_bg: transparent;
+    --_off: transparent;
+    --_fg: var(--mn-color-on-surface-variant);
+    --_border: var(--mn-color-outline-variant);
+    &:is([aria-pressed='true'], [aria-checked='true']):not(:disabled, [aria-disabled='true']) {
+      --_bg: var(--mn-color-inverse-surface);
+      --_fg: var(--mn-color-inverse-on-surface);
+      --_border: transparent;
+    }
+  }
+
+  .mn-button[data-mn-variant='text'] {
+    --_px: 12px;
+    --_bg: transparent;
+    --_off: transparent;
+    --_fg: var(--mn-color-primary);
+    &:is([aria-pressed='true'], [aria-checked='true']):not(:disabled, [aria-disabled='true']) {
+      --_bg: var(--mn-color-secondary-container);
+      --_fg: var(--mn-color-on-secondary-container);
+    }
+  }
+
+  .mn-button[data-mn-variant='error'] {
+    --_bg: var(--mn-color-error);
+    --_fg: var(--mn-color-on-error);
+    &:focus-visible {
+      outline-color: var(--mn-color-error);
+    }
+  }
+
+  /* ==========================================================================
+   * SIZES: 32, 40, 56, 96 and 136. The one of 40 is above. The buttons of a group and of a
+   * split button take the size of what they are in, unless they say their own.
+   * --_wn and --_ww: the narrow and the wide icon button. --_ow: the border of the outlined one.
+   * ========================================================================== */
+  .mn-button:is([data-mn-size='xs'], :where(.mn-button-group, .mn-split-button)[data-mn-size='xs'] > :where(:not([data-mn-size]))) {
+    --_h: max(28px, calc(32px + var(--mn-density) * 2px));
+    --_px: 12px;
+    --_gap: 4px;
+    --_icon: 20px;
+    --_wn: 28px;
+    --_ww: 40px;
+  }
+
+  .mn-button:is([data-mn-size='m'], :where(.mn-button-group, .mn-split-button)[data-mn-size='m'] > :where(:not([data-mn-size]))) {
+    --_h: max(48px, calc(56px + var(--mn-density) * var(--mn-density-step)));
+    --_px: 24px;
+    --_icon: 24px;
+    --_wn: 48px;
+    --_ww: 72px;
+    --_radius-square: var(--mn-shape-lg);
+    --_radius-pressed: var(--mn-shape-md);
+    font-size: var(--mn-type-title-medium-size);
+    line-height: var(--mn-type-title-medium-line-height);
+    letter-spacing: var(--mn-type-title-medium-tracking);
+    font-weight: var(--mn-type-title-medium-weight);
+  }
+
+  .mn-button:is([data-mn-size='l'], :where(.mn-button-group, .mn-split-button)[data-mn-size='l'] > :where(:not([data-mn-size]))) {
+    --_h: 96px;
+    --_px: min(48px, 8vw);
+    --_gap: 12px;
+    --_icon: 32px;
+    --_wn: 64px;
+    --_ww: 128px;
+    --_ow: 2px;
+    --_radius-square: var(--mn-shape-xl);
+    --_radius-pressed: var(--mn-shape-lg);
+    font-family: var(--mn-font-brand);
+    font-size: var(--mn-type-headline-small-size);
+    line-height: var(--mn-type-headline-small-line-height);
+    letter-spacing: var(--mn-type-headline-small-tracking);
+    font-weight: var(--mn-type-headline-small-weight);
+  }
+
+  .mn-button:is([data-mn-size='xl'], :where(.mn-button-group, .mn-split-button)[data-mn-size='xl'] > :where(:not([data-mn-size]))) {
+    --_h: 136px;
+    --_px: min(64px, 7vw);
+    --_gap: 16px;
+    --_icon: 40px;
+    --_wn: 104px;
+    --_ww: 184px;
+    --_ow: 3px;
+    --_radius-square: var(--mn-shape-xl);
+    --_radius-pressed: var(--mn-shape-lg);
+    font-family: var(--mn-font-brand);
+    font-size: clamp(1.5rem, 6vw, var(--mn-type-headline-large-size));
+    line-height: var(--mn-type-headline-large-line-height);
+    font-weight: var(--mn-type-headline-large-weight);
+  }
+
+  /* ==========================================================================
+   * ICON BUTTON: the same button with only an icon, in three widths
+   * ========================================================================== */
+  .mn-icon-button {
+    --_px: 0px;
+    --_icon: 24px;
+    --_w: var(--_h);
+    --_wn: 32px;
+    --_ww: 52px;
+    inline-size: calc(var(--_w) + var(--_gx, 0px));
+    padding-inline: 0;
+  }
+
+  .mn-icon-button[data-mn-width='narrow'] {
+    --_w: var(--_wn);
+  }
+
+  .mn-icon-button[data-mn-width='wide'] {
+    --_w: var(--_ww);
+  }
+
+  /* Without a color it has no background */
+  .mn-icon-button:is([data-mn-variant='standard'], :not([data-mn-variant], .mn-split-button > *)) {
+    --_bg: transparent;
+    --_off: transparent;
+    --_fg: var(--mn-color-on-surface-variant);
+    &:is([aria-pressed='true'], [aria-checked='true']):not(:disabled, [aria-disabled='true']) {
+      --_fg: var(--mn-color-primary);
+    }
+  }
+
+  /* ==========================================================================
+   * BUSY AND OFF. After the colors, so that they win over all of them
+   * ========================================================================== */
+  /* It shows the loading indicator in the place of its icon: see generated/loading.css, which goes in progress.css */
+  .mn-button[aria-busy='true'] {
+    cursor: progress;
+    pointer-events: none;
+  }
+
+  /* --_off: what has no background does not get one for being off */
+  .mn-button:is(:disabled, [aria-disabled='true']) {
+    --_bg: var(--_off, color-mix(in srgb, var(--mn-color-on-surface) 10%, transparent));
+    --_fg: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-content), transparent);
+    --_border: color-mix(in srgb, var(--mn-color-on-surface) 12%, transparent);
+    --_shadow: var(--mn-elevation-0);
+    cursor: not-allowed;
+  }
+
+  /* ==========================================================================
+   * BUTTON GROUP: separate buttons that make room for the pressed one, or joined with 2px between them
+   * ========================================================================== */
+  .mn-button-group {
+    --_gap: 12px;
+    --_gp: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--_gap);
+    max-inline-size: calc(100% + 12px);
+    padding: 8px 6px;
+    margin: -8px -6px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    vertical-align: middle;
+  }
+
+  /* Room between the buttons, so that each keeps its 48px to press, and what one grows without JavaScript */
+  .mn-button-group[data-mn-size='xs'] { --_gap: 18px; --_gp: 4px; }
+  .mn-button-group[data-mn-size='m'] { --_gap: 8px; --_gp: 9px; }
+  .mn-button-group[data-mn-size='l'] { --_gap: 8px; --_gp: 16px; }
+  .mn-button-group[data-mn-size='xl'] { --_gap: 8px; --_gp: 20px; }
+
+  .mn-button-group > .mn-button {
+    flex-shrink: 0;
+  }
+
+  /* All of them share the width of what they are in */
+  .mn-button-group[data-mn-resizing='flexible'] {
+    display: flex;
+    inline-size: calc(100% + 12px);
+  }
+
+  .mn-button-group[data-mn-resizing='flexible'] > .mn-button {
+    flex: 1 1 0;
+    min-inline-size: 48px;
+    padding-inline: calc(12px + var(--_gx, 0px) / 2);
+  }
+
+  /* --_gx and --_gy: what a pressed button takes, and what the ones beside it give. The behavior sets the exact 15%;
+     without JavaScript it is a measure of each size */
+  @media (prefers-reduced-motion: no-preference) {
+    .mn-button-group:not([data-mn-variant='connected'], [data-mn-orientation='vertical']) {
+      & > .mn-button:not(:only-child, :disabled, [aria-disabled='true']):active {
+        --_gx: calc(var(--_gp) * 2);
+      }
+      & > .mn-button:has(+ .mn-button:not(:last-child, :disabled, [aria-disabled='true']):active),
+      & > .mn-button:not(:first-child, :disabled, [aria-disabled='true']):active + .mn-button {
+        --_gx: calc(var(--_gp) * -1);
+      }
+      & > .mn-button:has(+ .mn-button:last-child:not(:disabled, [aria-disabled='true']):active),
+      & > .mn-button:first-child:not(:disabled, [aria-disabled='true']):active + .mn-button {
+        --_gx: calc(var(--_gp) * -2);
+      }
+    }
+  }
+
+  /* Joined: 2px between them, and round corners at both ends */
+  .mn-button-group[data-mn-variant='connected'] {
+    --_gap: 2px;
+    --_ir: var(--mn-shape-sm);
+    --_irp: var(--mn-shape-xs);
+  }
+
+  .mn-button-group[data-mn-variant='connected'][data-mn-size='xs'] { --_ir: var(--mn-shape-xs); --_irp: var(--mn-shape-xs); }
+  .mn-button-group[data-mn-variant='connected'][data-mn-size='l'] { --_ir: var(--mn-shape-lg); --_irp: var(--mn-shape-md); }
+  .mn-button-group[data-mn-variant='connected'][data-mn-size='xl'] { --_ir: var(--mn-shape-lg-inc); --_irp: var(--mn-shape-lg); }
+
+  .mn-button-group > .mn-button:focus-within,
+  .mn-split-button > .mn-button:focus-within {
+    z-index: 1;
+  }
+
+  .mn-button-group[data-mn-variant='connected'] > .mn-button {
+    --_or: calc(var(--_h) / 2);
+    --_ri: var(--_ir);
+    min-inline-size: var(--mn-touch-target);
+    border-start-start-radius: var(--_rss, var(--_ri));
+    border-start-end-radius: var(--_rse, var(--_ri));
+    border-end-end-radius: var(--_ree, var(--_ri));
+    border-end-start-radius: var(--_res, var(--_ri));
+  }
+
+  .mn-button-group[data-mn-variant='connected'] > .mn-button:not(:disabled, [aria-disabled='true']):active {
+    --_ri: var(--_irp);
+    border-start-start-radius: var(--_rss, var(--_ri));
+    border-start-end-radius: var(--_rse, var(--_ri));
+    border-end-end-radius: var(--_ree, var(--_ri));
+    border-end-start-radius: var(--_res, var(--_ri));
+  }
+
+  .mn-button-group[data-mn-variant='connected'][data-mn-shape='square'] > .mn-button {
+    --_or: var(--_ir);
+  }
+
+  .mn-button-group[data-mn-variant='connected'] > .mn-button:nth-child(1 of .mn-button:not([hidden])),
+  .mn-button-group[data-mn-variant='connected'] > .mn-button:only-child {
+    --_rss: var(--_or);
+    --_res: var(--_or);
+  }
+
+  .mn-button-group[data-mn-variant='connected'] > .mn-button:nth-last-child(1 of .mn-button:not([hidden])),
+  .mn-button-group[data-mn-variant='connected'] > .mn-button:only-child {
+    --_rse: var(--_or);
+    --_ree: var(--_or);
+  }
+
+  /* One over the other */
+  .mn-button-group[data-mn-orientation='vertical'] {
+    flex-direction: column;
+    align-items: stretch;
+    & > .mn-button {
+      block-size: calc(var(--_h) + var(--_gy, 0px));
+      min-block-size: 0;
+    }
+    &[data-mn-variant='connected'] > .mn-button {
+      &:nth-child(1 of .mn-button:not([hidden])) { --_rss: var(--_or); --_rse: var(--_or); --_ree: var(--_ri); --_res: var(--_ri); }
+      &:nth-last-child(1 of .mn-button:not([hidden])) { --_rss: var(--_ri); --_rse: var(--_ri); --_ree: var(--_or); --_res: var(--_or); }
+      &:only-child { --_rss: var(--_or); --_rse: var(--_or); --_ree: var(--_or); --_res: var(--_or); }
+    }
+  }
+
+  /* The chosen one keeps the color that its look has for it */
+  .mn-button-group[data-mn-variant='connected'] > .mn-button:is([aria-pressed='true'], [aria-checked='true']) {
+    border-radius: calc(var(--_h) / 2);
+  }
+
+  /* ==========================================================================
+   * SPLIT BUTTON: an action and its menu, 2px apart. Each size has its measures
+   * ========================================================================== */
+  .mn-split-button {
+    --_si: var(--mn-shape-xs);
+    --_sia: var(--mn-shape-md);
+    --_so: -1px;
+    --_sw: var(--mn-touch-target);
+    --_sicon: 22px;
+    --_sp: 13px;
+    --_slp: 16px;
+    --_slp-end: 12px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    max-inline-size: 100%;
+    vertical-align: middle;
+
+    &[data-mn-size='xs'] { --_sia: var(--mn-shape-sm); --_sp: 13px; --_slp: 12px; --_slp-end: 10px; }
+    &[data-mn-size='m'] { --_so: -2px; --_sw: 56px; --_sicon: 26px; --_sp: 15px; --_slp: 24px; --_slp-end: 24px; }
+    &[data-mn-size='l'] { --_si: var(--mn-shape-sm); --_sia: var(--mn-shape-lg-inc); --_so: -3px; --_sw: 96px; --_sicon: 38px; --_sp: 29px; --_slp: min(48px, 8vw); --_slp-end: min(48px, 8vw); }
+    &[data-mn-size='xl'] { --_si: var(--mn-shape-md); --_sia: var(--mn-shape-lg-inc); --_so: -6px; --_sw: 136px; --_sicon: 50px; --_sp: 43px; --_slp: min(64px, 7vw); --_slp-end: min(64px, 7vw); }
+
+    & > .mn-button:first-child {
+      border-start-end-radius: var(--_si);
+      border-end-end-radius: var(--_si);
+      padding-inline-end: max(0px, calc(var(--_slp-end) - var(--_bw)));
+      /* An icon on its own keeps the room of a half with text, so it stays centered (72px wide at `m`) */
+      &.mn-icon-button {
+        inline-size: auto;
+        padding-inline-start: max(0px, calc(var(--_slp) - var(--_bw)));
+      }
+      &:not(:disabled, [aria-disabled='true']):is(:hover, :focus-visible, :active) {
+        border-start-end-radius: var(--_sia);
+        border-end-end-radius: var(--_sia);
+      }
+      &:not(:disabled, [aria-disabled='true']):active {
+        border-start-start-radius: var(--_radius);
+        border-end-start-radius: var(--_radius);
+      }
+    }
+
+    & > .mn-button:last-child {
+      border-start-start-radius: var(--_si);
+      border-end-start-radius: var(--_si);
+      padding-inline-start: max(0px, calc(var(--_sp) + var(--_so) - var(--_bw)));
+      padding-inline-end: max(0px, calc(var(--_sp) - var(--_so) - var(--_bw)));
+      min-inline-size: max(var(--_sw), var(--_h));
+      &:not(:disabled, [aria-disabled='true'], [aria-expanded='true']):is(:hover, :focus-visible, :active) {
+        border-start-start-radius: var(--_sia);
+        border-end-start-radius: var(--_sia);
+      }
+      &:not(:disabled, [aria-disabled='true']):active {
+        border-start-end-radius: var(--_radius);
+        border-end-end-radius: var(--_radius);
+      }
+      & svg {
+        inline-size: var(--_sicon);
+        block-size: var(--_sicon);
+        /* The arrow turns without a bounce */
+        transition: rotate var(--mn-duration-short4) var(--mn-easing-standard);
+      }
+      &[aria-expanded='true'] {
+        border-radius: var(--_radius);
+        padding-inline: max(0px, calc(var(--_sp) - var(--_bw)));
+        & svg {
+          rotate: 180deg;
+        }
+      }
+      &[aria-expanded='true']:not(:disabled, [aria-disabled='true']) {
+        --_ripple-hover: var(--mn-state-focus);
+        &:active {
+          border-radius: var(--_radius);
+        }
+      }
+    }
+  }
+
+  @media print {
+    .mn-split-button > .mn-button:last-child {
+      display: none;
+    }
+  }
+
+  @supports (corner-shape: squircle) {
+    .mn-button {
+      corner-shape: var(--mn-corner-family);
+      &::before {
+        corner-shape: inherit;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mn-split-button > .mn-button:last-child svg {
+      transition-duration: 1ms;
+    }
+  }
+
+  /* High contrast */
+  @media (forced-colors: active) {
+    .mn-button {
+      border: 1px solid ButtonText;
+      box-shadow: none;
+    }
+    .mn-button:is([aria-pressed='true'], [aria-checked='true']):not(:disabled, [aria-disabled='true']) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+    }
+    .mn-button:is(:disabled, [aria-disabled='true']) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}

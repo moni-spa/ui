@@ -1,0 +1,185 @@
+/* The room that each tag of `@moni-labs/ui-elements` takes before its code arrives, so that nothing moves when it does */
+@layer mn.base {
+  mn-shape:not(:defined),
+  mn-loading-indicator:not(:defined) {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+  }
+
+  /* On the line of text it stands on its shape, not on its edge */
+  mn-loading-indicator:not(:defined)::before {
+    content: '';
+    block-size: 38px;
+  }
+
+  mn-icon:not(:defined) {
+    display: inline-flex;
+    inline-size: 24px;
+    block-size: 24px;
+  }
+
+  mn-progress:not(:defined) {
+    display: block;
+    block-size: 4px;
+    border-radius: 9999px;
+    background-color: var(--mn-color-secondary-container);
+
+    &[thick] { block-size: 8px; }
+    &[wavy] { block-size: 10px; background: none; }
+    &[wavy][thick] { block-size: 14px; }
+    &[show-value]:not([variant='circular']) { margin-block-end: 18px; }
+
+    &[variant='circular'] {
+      display: inline-block;
+      inline-size: 40px;
+      block-size: 40px;
+      background: none;
+    }
+    &[variant='circular'][thick] { inline-size: 44px; block-size: 44px; }
+    &[variant='circular'][wavy] { inline-size: 48px; block-size: 48px; }
+    &[variant='circular'][wavy][thick] { inline-size: 52px; block-size: 52px; }
+    &[variant='circular'][show-value] { inline-size: 56px; block-size: 56px; }
+    &[variant='circular'][show-value][thick] { inline-size: 64px; block-size: 64px; }
+  }
+
+  /* In a button they stand where its icon would be */
+  .mn-button > :is(mn-progress[variant='circular'], mn-loading-indicator):not(:defined) {
+    inline-size: var(--_icon);
+    block-size: var(--_icon);
+
+    &::before { content: none; }
+  }
+
+  mn-seekbar:not(:defined) {
+    display: block;
+    block-size: 48px;
+  }
+
+  mn-switch:not(:defined) {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 48px;
+
+    &::before {
+      content: '';
+      inline-size: 52px;
+      block-size: 32px;
+      border-radius: 9999px;
+      background-color: var(--mn-color-surface-container-highest);
+    }
+  }
+
+  mn-slider:not(:defined) {
+    --_thick: 48px;
+
+    display: inline-flex;
+    vertical-align: top;
+    inline-size: 100%;
+    block-size: var(--_thick);
+
+    &[size='m'] { --_thick: 52px; }
+    &[size='l'] { --_thick: 68px; }
+    &[size='xl'] { --_thick: 108px; }
+    &[orientation='vertical'] {
+      vertical-align: baseline;
+      inline-size: var(--_thick);
+      block-size: 220px;
+    }
+  }
+
+  mn-scroll-field:not(:defined) {
+    display: inline-grid;
+    inline-size: 100px;
+    block-size: 120px;
+  }
+
+  mn-combobox:not(:defined),
+  mn-number-field:not(:defined),
+  mn-select:not(:defined) {
+    display: block;
+
+    /* Without a field written in the page, there is only what goes in the list */
+    &:not(:has(.mn-field)) {
+      min-block-size: 56px;
+
+      &[helper] { min-block-size: 74px; }
+      & > * { display: none; }
+    }
+  }
+
+  /* The box, and the line with the format */
+  mn-date-field:not(:defined) {
+    display: block;
+    min-block-size: 74px;
+  }
+
+  mn-otp-input:not(:defined) {
+    display: inline-flex;
+    vertical-align: top;
+    inline-size: 328px;
+    max-inline-size: 100%;
+    block-size: 56px;
+
+    &[length='4'] { inline-size: 216px; }
+  }
+
+  mn-date-picker:not(:defined) {
+    display: block;
+    inline-size: min(360px, 100%);
+    block-size: 404px;
+
+    &[confirm] { block-size: 452px; }
+    &[variant='docked'] { block-size: 412px; }
+    &[variant='docked'][confirm] { block-size: 460px; }
+  }
+
+  mn-time-picker:not(:defined) {
+    display: inline-flex;
+    vertical-align: top;
+    inline-size: 304px;
+    max-inline-size: 100%;
+    block-size: 472px;
+
+    &[orientation='horizontal'] { inline-size: 572px; block-size: 376px; }
+    &[mode='input'] { inline-size: 304px; block-size: 200px; }
+  }
+
+  mn-carousel:not(:defined) {
+    display: block;
+    block-size: 220px;
+    overflow: hidden;
+  }
+
+  mn-tabs:not(:defined) {
+    display: flex;
+    min-block-size: 48px;
+  }
+
+  mn-button-group:not(:defined) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    &[variant='connected'] { gap: 2px; }
+  }
+
+  mn-chip-set:not(:defined) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  mn-data-table:not(:defined) {
+    display: block;
+  }
+
+  /* What shows only when it is asked for */
+  mn-command-palette:not(:defined),
+  mn-tooltip:not(:defined) {
+    display: none;
+  }
+}

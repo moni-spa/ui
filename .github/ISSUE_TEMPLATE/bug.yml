@@ -1,0 +1,45 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: And what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How to see it
+      description: The shortest code that shows it, or a link.
+      render: html
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - "@moni-labs/ui"
+        - "@moni-labs/ui-elements"
+        - "@moni-labs/ui-react"
+        - "@moni-labs/ui-vue"
+        - "@moni-labs/ui-theme"
+        - "@moni-labs/ui-icons"
+        - "@moni-labs/ui-cli"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: Safari 18 on iOS

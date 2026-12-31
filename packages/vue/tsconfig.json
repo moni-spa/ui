@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@moni-labs/ui": ["../core/src/index.ts"],
+      "@moni-labs/ui-elements": ["../elements/src/index.ts"],
+      "@moni-labs/ui-elements/frameworks": ["../elements/src/frameworks/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

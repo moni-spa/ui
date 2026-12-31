@@ -1,0 +1,167 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.utilities {
+  /**
+   * More utility classes: room at each side, borders of one side, scrolling, position, and opacity. They are not part of
+   * the full stylesheet: load `@moni-labs/ui/styles/utilities` after it.
+   */
+
+  /* Padding: both sides, above and below, and only one of them. `mn-p-*` is in the full stylesheet */
+  .mn-px-0 { padding-inline: 0; }
+  .mn-px-1 { padding-inline: var(--mn-space-1); }
+  .mn-px-2 { padding-inline: var(--mn-space-2); }
+  .mn-px-3 { padding-inline: var(--mn-space-3); }
+  .mn-px-4 { padding-inline: var(--mn-space-4); }
+  .mn-px-5 { padding-inline: var(--mn-space-5); }
+  .mn-px-6 { padding-inline: var(--mn-space-6); }
+  .mn-px-8 { padding-inline: var(--mn-space-8); }
+  .mn-py-0 { padding-block: 0; }
+  .mn-py-1 { padding-block: var(--mn-space-1); }
+  .mn-py-2 { padding-block: var(--mn-space-2); }
+  .mn-py-3 { padding-block: var(--mn-space-3); }
+  .mn-py-4 { padding-block: var(--mn-space-4); }
+  .mn-py-5 { padding-block: var(--mn-space-5); }
+  .mn-py-6 { padding-block: var(--mn-space-6); }
+  .mn-py-8 { padding-block: var(--mn-space-8); }
+  .mn-pt-0 { padding-block-start: 0; }
+  .mn-pt-1 { padding-block-start: var(--mn-space-1); }
+  .mn-pt-2 { padding-block-start: var(--mn-space-2); }
+  .mn-pt-3 { padding-block-start: var(--mn-space-3); }
+  .mn-pt-4 { padding-block-start: var(--mn-space-4); }
+  .mn-pt-5 { padding-block-start: var(--mn-space-5); }
+  .mn-pt-6 { padding-block-start: var(--mn-space-6); }
+  .mn-pt-8 { padding-block-start: var(--mn-space-8); }
+  .mn-pb-0 { padding-block-end: 0; }
+  .mn-pb-1 { padding-block-end: var(--mn-space-1); }
+  .mn-pb-2 { padding-block-end: var(--mn-space-2); }
+  .mn-pb-3 { padding-block-end: var(--mn-space-3); }
+  .mn-pb-4 { padding-block-end: var(--mn-space-4); }
+  .mn-pb-5 { padding-block-end: var(--mn-space-5); }
+  .mn-pb-6 { padding-block-end: var(--mn-space-6); }
+  .mn-pb-8 { padding-block-end: var(--mn-space-8); }
+  .mn-ps-0 { padding-inline-start: 0; }
+  .mn-ps-1 { padding-inline-start: var(--mn-space-1); }
+  .mn-ps-2 { padding-inline-start: var(--mn-space-2); }
+  .mn-ps-3 { padding-inline-start: var(--mn-space-3); }
+  .mn-ps-4 { padding-inline-start: var(--mn-space-4); }
+  .mn-ps-5 { padding-inline-start: var(--mn-space-5); }
+  .mn-ps-6 { padding-inline-start: var(--mn-space-6); }
+  .mn-ps-8 { padding-inline-start: var(--mn-space-8); }
+  .mn-pe-0 { padding-inline-end: 0; }
+  .mn-pe-1 { padding-inline-end: var(--mn-space-1); }
+  .mn-pe-2 { padding-inline-end: var(--mn-space-2); }
+  .mn-pe-3 { padding-inline-end: var(--mn-space-3); }
+  .mn-pe-4 { padding-inline-end: var(--mn-space-4); }
+  .mn-pe-5 { padding-inline-end: var(--mn-space-5); }
+  .mn-pe-6 { padding-inline-end: var(--mn-space-6); }
+  .mn-pe-8 { padding-inline-end: var(--mn-space-8); }
+
+  /* Margin. `auto` takes the room that is left */
+  .mn-m-1 { margin: var(--mn-space-1); }
+  .mn-m-2 { margin: var(--mn-space-2); }
+  .mn-m-3 { margin: var(--mn-space-3); }
+  .mn-m-4 { margin: var(--mn-space-4); }
+  .mn-m-5 { margin: var(--mn-space-5); }
+  .mn-m-6 { margin: var(--mn-space-6); }
+  .mn-m-8 { margin: var(--mn-space-8); }
+  .mn-m-auto { margin: auto; }
+  .mn-mx-0 { margin-inline: 0; }
+  .mn-mx-1 { margin-inline: var(--mn-space-1); }
+  .mn-mx-2 { margin-inline: var(--mn-space-2); }
+  .mn-mx-3 { margin-inline: var(--mn-space-3); }
+  .mn-mx-4 { margin-inline: var(--mn-space-4); }
+  .mn-mx-5 { margin-inline: var(--mn-space-5); }
+  .mn-mx-6 { margin-inline: var(--mn-space-6); }
+  .mn-mx-8 { margin-inline: var(--mn-space-8); }
+  .mn-mx-auto { margin-inline: auto; }
+  .mn-my-0 { margin-block: 0; }
+  .mn-my-1 { margin-block: var(--mn-space-1); }
+  .mn-my-2 { margin-block: var(--mn-space-2); }
+  .mn-my-3 { margin-block: var(--mn-space-3); }
+  .mn-my-4 { margin-block: var(--mn-space-4); }
+  .mn-my-5 { margin-block: var(--mn-space-5); }
+  .mn-my-6 { margin-block: var(--mn-space-6); }
+  .mn-my-8 { margin-block: var(--mn-space-8); }
+  .mn-my-auto { margin-block: auto; }
+  .mn-mt-0 { margin-block-start: 0; }
+  .mn-mt-1 { margin-block-start: var(--mn-space-1); }
+  .mn-mt-2 { margin-block-start: var(--mn-space-2); }
+  .mn-mt-3 { margin-block-start: var(--mn-space-3); }
+  .mn-mt-4 { margin-block-start: var(--mn-space-4); }
+  .mn-mt-5 { margin-block-start: var(--mn-space-5); }
+  .mn-mt-6 { margin-block-start: var(--mn-space-6); }
+  .mn-mt-8 { margin-block-start: var(--mn-space-8); }
+  .mn-mt-auto { margin-block-start: auto; }
+  .mn-mb-0 { margin-block-end: 0; }
+  .mn-mb-1 { margin-block-end: var(--mn-space-1); }
+  .mn-mb-2 { margin-block-end: var(--mn-space-2); }
+  .mn-mb-3 { margin-block-end: var(--mn-space-3); }
+  .mn-mb-4 { margin-block-end: var(--mn-space-4); }
+  .mn-mb-5 { margin-block-end: var(--mn-space-5); }
+  .mn-mb-6 { margin-block-end: var(--mn-space-6); }
+  .mn-mb-8 { margin-block-end: var(--mn-space-8); }
+  .mn-mb-auto { margin-block-end: auto; }
+  .mn-ms-0 { margin-inline-start: 0; }
+  .mn-ms-1 { margin-inline-start: var(--mn-space-1); }
+  .mn-ms-2 { margin-inline-start: var(--mn-space-2); }
+  .mn-ms-3 { margin-inline-start: var(--mn-space-3); }
+  .mn-ms-4 { margin-inline-start: var(--mn-space-4); }
+  .mn-ms-5 { margin-inline-start: var(--mn-space-5); }
+  .mn-ms-6 { margin-inline-start: var(--mn-space-6); }
+  .mn-ms-8 { margin-inline-start: var(--mn-space-8); }
+  .mn-ms-auto { margin-inline-start: auto; }
+  .mn-me-0 { margin-inline-end: 0; }
+  .mn-me-1 { margin-inline-end: var(--mn-space-1); }
+  .mn-me-2 { margin-inline-end: var(--mn-space-2); }
+  .mn-me-3 { margin-inline-end: var(--mn-space-3); }
+  .mn-me-4 { margin-inline-end: var(--mn-space-4); }
+  .mn-me-5 { margin-inline-end: var(--mn-space-5); }
+  .mn-me-6 { margin-inline-end: var(--mn-space-6); }
+  .mn-me-8 { margin-inline-end: var(--mn-space-8); }
+  .mn-me-auto { margin-inline-end: auto; }
+
+  /* Borders */
+  .mn-border-strong { border: 1px solid var(--mn-color-outline); }
+  .mn-border-t { border-block-start: 1px solid var(--mn-color-outline-variant); }
+  .mn-border-b { border-block-end: 1px solid var(--mn-color-outline-variant); }
+  .mn-border-s { border-inline-start: 1px solid var(--mn-color-outline-variant); }
+  .mn-border-e { border-inline-end: 1px solid var(--mn-color-outline-variant); }
+
+  /* Scrolling and what overflows */
+  .mn-scroll-y { overflow-y: auto; overscroll-behavior-y: contain; }
+  .mn-scroll-x { overflow-x: auto; overscroll-behavior-x: contain; }
+  .mn-no-scrollbar { scrollbar-width: none; }
+  .mn-overflow-hidden { overflow: hidden; }
+  .mn-overflow-clip { overflow: clip; }
+  .mn-overscroll-contain { overscroll-behavior: contain; }
+
+  /* Position and size */
+  .mn-relative { position: relative; }
+  .mn-absolute { position: absolute; }
+  .mn-sticky { position: sticky; inset-block-start: 0; }
+  .mn-fixed { position: fixed; }
+  .mn-inset-0 { inset: 0; }
+  .mn-z-sticky { z-index: var(--mn-z-sticky); }
+  .mn-z-nav { z-index: var(--mn-z-nav); }
+  .mn-z-fab { z-index: var(--mn-z-fab); }
+  .mn-h-full { block-size: 100%; }
+  .mn-min-h-screen { min-block-size: 100dvh; }
+
+  /* Opacity and pointer */
+  .mn-opacity-0 { opacity: 0; }
+  .mn-opacity-38 { opacity: 0.38; }
+  .mn-opacity-60 { opacity: 0.6; }
+  .mn-opacity-100 { opacity: 1; }
+  .mn-pointer { cursor: pointer; }
+  .mn-no-select { user-select: none; }
+  .mn-no-pointer { pointer-events: none; }
+
+  @media (forced-colors: active) {
+    .mn-border-t,
+    .mn-border-b,
+    .mn-border-s,
+    .mn-border-e {
+      border-color: CanvasText;
+    }
+  }
+}

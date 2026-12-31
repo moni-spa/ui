@@ -1,0 +1,54 @@
+{
+  "name": "@moni-labs/ui-react",
+  "version": "1.0.0",
+  "description": "Material Design 3 Expressive for React: every component with its types, ready for server rendering and server components.",
+  "keywords": [
+    "material-design",
+    "material-3",
+    "material-3-expressive",
+    "design-system",
+    "ui",
+    "react",
+    "react-components",
+    "next",
+    "server-components"
+  ],
+  "license": "MIT",
+  "author": "SebaBT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moni-spa/ui.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/moni-spa/ui#readme",
+  "bugs": "https://github.com/moni-spa/ui/issues",
+  "type": "module",
+  "sideEffects": false,
+  "dependencies": {
+    "@moni-labs/ui": "workspace:*",
+    "@moni-labs/ui-elements": "workspace:*"
+  },
+  "peerDependencies": {
+    "@types/react": ">=18",
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

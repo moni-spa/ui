@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es" data-mn-motion="expressive">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Correo · Demo de Moni UI</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%236750A4'/></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./assets/moni-ui.min.css" />
+    <link rel="stylesheet" href="./assets/utilities.min.css" />
+    <style>
+      :root {
+        --mn-font-brand: 'Plus Jakarta Sans', 'Google Sans Flex', 'Roboto Flex', system-ui, -apple-system, sans-serif;
+        --mn-font-plain: 'Plus Jakarta Sans', 'Google Sans Flex', 'Roboto Flex', system-ui, -apple-system, sans-serif;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; overflow-x: clip; }
+      body {
+        min-block-size: 100dvh;
+        background: var(--mn-color-surface-container-lowest);
+        color: var(--mn-color-on-surface);
+        font-family: var(--mn-font-plain);
+        -webkit-font-smoothing: antialiased;
+      }
+      .sd-topbar {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--mn-color-surface-container-low) 92%, transparent);
+        backdrop-filter: blur(12px);
+        border-block-end: 1px solid var(--mn-color-outline-variant);
+      }
+      .sd-topbar-inner {
+        max-inline-size: 1120px;
+        margin-inline: auto;
+        padding: 10px clamp(12px, 3vw, 24px);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 16px;
+      }
+      .sd-topbar-left, .sd-switcher, .sd-topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .sd-divider {
+        inline-size: 1px;
+        block-size: 20px;
+        background: var(--mn-color-outline-variant);
+      }
+      .sd-main {
+        max-inline-size: 1120px;
+        margin-inline: auto;
+        padding: clamp(16px, 3vw, 28px) clamp(12px, 3vw, 24px) clamp(28px, 5vw, 48px);
+        inline-size: 100%;
+      }
+      .doc-demo-card {
+        inline-size: 100%;
+        min-inline-size: 0;
+        border-radius: 24px;
+      }
+      .doc-pill-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        background: var(--mn-color-secondary-container);
+        color: var(--mn-color-on-secondary-container);
+        font-weight: 600;
+      }
+      @media (max-width: 560px) {
+        .sd-brand, .sd-divider { display: none; }
+        .sd-switcher { order: 3; inline-size: 100%; }
+      }
+    </style>
+  </head>
+  <body data-demo="inbox">
+    <header id="standalone-header" class="sd-topbar"></header>
+    <main id="standalone-main" class="sd-main"></main>
+    <script type="module" src="./assets/demo-standalone.js"></script>
+  </body>
+</html>

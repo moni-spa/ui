@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="es" data-mn-motion="expressive">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Moni UI — Captura aislada de componentes</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%236750A4'/></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./assets/moni-ui.min.css" />
+    <style>
+      :root {
+        --mn-font-brand: 'Plus Jakarta Sans', 'Google Sans Flex', 'Roboto Flex', system-ui, -apple-system, sans-serif;
+        --mn-font-plain: 'Plus Jakarta Sans', 'Google Sans Flex', 'Roboto Flex', system-ui, -apple-system, sans-serif;
+      }
+
+      /* Escenario de captura: SOLO el componente, sin chrome de docs/workbench. */
+      html,
+      body {
+        margin: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: hidden;
+        background: var(--mn-color-surface);
+      }
+
+      #cap-stage {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: var(--mn-color-surface);
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      #cap-camera {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        inline-size: 1920px;
+        block-size: 1080px;
+        transform-origin: 0 0;
+      }
+
+      #cap-specimen {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Layout helpers of the specimens only (not part of the library). */
+      #cap-content {
+        display: block;
+      }
+
+      /* Modo manual: ?preview=1 escala el mundo 1920×1080 a la ventana actual. */
+      html.cap-preview body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      html.cap-preview #cap-stage {
+        position: relative;
+        inset: auto;
+        flex: 0 0 auto;
+        inline-size: 1920px;
+        block-size: 1080px;
+      }
+      /* Measuring guard: one to one coordinates (1920×1080 from 0,0) during measureRect(). */
+      html.cap-measuring #cap-stage {
+        position: fixed !important;
+        inset: 0 auto auto 0 !important;
+        inline-size: 1920px !important;
+        block-size: 1080px !important;
+        scale: none !important;
+        transform: none !important;
+      }
+
+      /* ===================== HUD flotante (solo ?preview=1) ===================== */
+      .cap-preview-hud {
+        position: fixed;
+        inset-block-start: 12px;
+        inset-inline-start: 50%;
+        transform: translateX(-50%);
+        z-index: 100;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 6px;
+        max-inline-size: calc(100vw - 24px);
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 5px 8px;
+        border-radius: var(--mn-shape-full);
+        border: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 85%, transparent);
+        background: color-mix(in srgb, var(--mn-color-surface-container-high) 90%, transparent);
+        color: var(--mn-color-on-surface);
+        box-shadow: var(--mn-elevation-3);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        font: 500 12px/1 var(--mn-font-plain);
+        white-space: nowrap;
+      }
+      .cap-preview-hud::-webkit-scrollbar {
+        display: none;
+      }
+      .cap-hud-sep {
+        flex: 0 0 auto;
+        inline-size: 1px;
+        block-size: 18px;
+        background: color-mix(in srgb, var(--mn-color-outline-variant) 80%, transparent);
+      }
+      .cap-hud-link,
+      .cap-hud-btn,
+      .cap-hud-select {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        block-size: 28px;
+        padding: 0 10px;
+        border-radius: var(--mn-shape-full);
+        border: 1px solid transparent;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-size: 11.5px;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+          background-color var(--mn-motion-effects-fast),
+          border-color var(--mn-motion-effects-fast),
+          color var(--mn-motion-effects-fast);
+      }
+      .cap-hud-link:hover,
+      .cap-hud-btn:hover,
+      .cap-hud-select:hover {
+        background: color-mix(in srgb, var(--mn-color-on-surface) 8%, transparent);
+      }
+      .cap-hud-link {
+        color: var(--mn-color-primary);
+        font-weight: 600;
+      }
+      .cap-hud-link-surface {
+        padding-inline: 8px;
+        color: var(--mn-color-on-surface-variant);
+        font-weight: 500;
+      }
+      .cap-hud-link-surface:hover {
+        color: var(--mn-color-primary);
+      }
+      .cap-hud-select {
+        padding-inline: 10px 24px;
+        border-color: color-mix(in srgb, var(--mn-color-outline-variant) 90%, transparent);
+        background: var(--mn-color-surface-container-low);
+        max-inline-size: 220px;
+      }
+      .cap-hud-select option {
+        background: var(--mn-color-surface-container-high);
+        color: var(--mn-color-on-surface);
+      }
+      .cap-hud-seg {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        border-radius: var(--mn-shape-full);
+        background: var(--mn-color-surface-container-low);
+        border: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 80%, transparent);
+      }
+      .cap-hud-seg .cap-hud-btn {
+        block-size: 24px;
+        padding-inline: 9px;
+      }
+      .cap-hud-btn[aria-pressed='true'] {
+        background: var(--mn-color-secondary-container);
+        color: var(--mn-color-on-secondary-container);
+        font-weight: 600;
+      }
+      .cap-hud-scheme {
+        border-color: color-mix(in srgb, var(--mn-color-outline-variant) 90%, transparent);
+        background: var(--mn-color-surface-container-low);
+      }
+      .cap-hud-link:focus-visible,
+      .cap-hud-btn:focus-visible,
+      .cap-hud-select:focus-visible {
+        outline: 2px solid var(--mn-color-primary);
+        outline-offset: 1px;
+      }
+
+      /* ===================== Overlay de layout (xray / reglas) ===================== */
+      .cap-lay {
+        position: absolute;
+        inset: 0;
+        inline-size: 1920px;
+        block-size: 1080px;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 10;
+        font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+      }
+      .cap-lay[hidden] {
+        display: none;
+      }
+      .cap-lay-svg {
+        position: absolute;
+        inset: 0;
+        display: block;
+        inline-size: 1920px;
+        block-size: 1080px;
+      }
+      .cap-lay-labels {
+        position: absolute;
+        inset: 0;
+      }
+      .cap-lay-chip {
+        position: absolute;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        block-size: 20px;
+        padding: 0 7px 0 6px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-inline-start: 3px solid #fff;
+        border-radius: 5px;
+        background: rgba(9, 11, 16, 0.93);
+        color: #f4f4f5;
+        font: 600 10.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        box-sizing: border-box;
+      }
+      .cap-lay-chip .idx {
+        font-weight: 800;
+      }
+      .cap-lay-chip .nm {
+        color: #f4f4f5;
+        font-weight: 600;
+      }
+      .cap-lay-chip .dim {
+        color: #cbd5e1;
+      }
+      .cap-lay-chip .pos {
+        color: #94a3b8;
+      }
+      .cap-lay-chip .ok {
+        color: #4ade80;
+        font-weight: 800;
+      }
+      .cap-lay-chip-axis {
+        block-size: 17px;
+        padding: 0 6px;
+        border-inline-start-color: #ffe600;
+        color: #ffe600;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+      .cap-lay-chip-gap {
+        block-size: 17px;
+        padding: 0 6px;
+        color: #f8fafc;
+        font-size: 10px;
+      }
+      .cap-lay-hud {
+        position: absolute;
+        max-inline-size: 560px;
+        padding: 11px 13px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 12px;
+        background: rgba(11, 13, 18, 0.93);
+        color: #f3f4f6;
+        font: 500 10.5px/1.45 ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        box-sizing: border-box;
+      }
+      .cap-lay-hud-2col {
+        max-inline-size: 880px;
+      }
+      .cap-lay-hud-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-block-end: 8px;
+        white-space: nowrap;
+      }
+      .cap-lay-tag {
+        padding: 2px 7px;
+        border-radius: 5px;
+        background: #ffe600;
+        color: #0b0d12;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+      .cap-lay-tag-xray {
+        background: #ff3d9a;
+        color: #1a0612;
+      }
+      .cap-lay-tag-reglas {
+        background: #38bdf8;
+        color: #06141c;
+      }
+      .cap-lay-id {
+        color: #fff;
+        font: 700 13px/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        letter-spacing: -0.01em;
+      }
+      .cap-lay-zoom {
+        margin-inline-start: auto;
+        padding-inline-start: 10px;
+        color: #a8b0be;
+        font-size: 9.5px;
+      }
+      .cap-lay-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        padding-block-end: 7px;
+        margin-block-end: 6px;
+        border-block-end: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .cap-lay-sum {
+        white-space: nowrap;
+        color: #e5e7eb;
+      }
+      .cap-lay-sum .k {
+        color: #9ca3af;
+      }
+      .cap-lay-sum .sep,
+      .cap-lay-sum .muted {
+        color: #6b7280;
+      }
+      .cap-lay-sum b {
+        color: #fff;
+        font-weight: 700;
+      }
+      .cap-lay-sum .ok {
+        color: #4ade80;
+        font-weight: 700;
+      }
+      .cap-lay-sum .warn {
+        color: #fbbf24;
+        font-weight: 700;
+      }
+      .cap-lay-table {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .cap-lay-table-2 {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .cap-lay-col {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        inline-size: 382px;
+      }
+      .cap-lay-row {
+        display: grid;
+        grid-template-columns: 26px 130px 60px minmax(0, 1fr);
+        gap: 5px;
+        align-items: center;
+        block-size: 18px;
+        white-space: nowrap;
+      }
+      .cap-lay-table-2 .cap-lay-row {
+        grid-template-columns: 26px 128px 60px minmax(0, 1fr);
+      }
+      .cap-lay-headrow {
+        block-size: 17px;
+        margin-block-end: 1px;
+        border-block-end: 1px solid rgba(255, 255, 255, 0.08);
+        color: #8b93a1;
+        font-size: 9.5px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .cap-lay-row .idx {
+        font-weight: 800;
+      }
+      .cap-lay-row .nmcell {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .cap-lay-row .sw {
+        flex: 0 0 auto;
+        inline-size: 7px;
+        block-size: 7px;
+        border-radius: 2px;
+      }
+      .cap-lay-row .nm {
+        color: #f1f5f9;
+        font-weight: 600;
+      }
+      .cap-lay-row .tx {
+        color: #9ca3af;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .cap-lay-row .sz {
+        color: #e2e8f0;
+      }
+      .cap-lay-row .delta,
+      .cap-lay-row .pos {
+        color: #94a3b8;
+      }
+      .cap-lay-row .delta b,
+      .cap-lay-row .pos b {
+        color: #f8fafc;
+        font-weight: 700;
+      }
+      .cap-lay-row .delta b.ok {
+        color: #4ade80;
+      }
+      .cap-lay-empty {
+        padding-block: 2px;
+        color: #9ca3af;
+      }
+      .cap-lay-note {
+        color: #7c8595;
+        font-size: 9.5px;
+        line-height: 1.35;
+        white-space: normal;
+      }
+      .cap-lay-legend {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-block-start: 7px;
+        padding-block-start: 6px;
+        border-block-start: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .cap-lay-swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        color: #cbd5e1;
+        font-size: 9.5px;
+      }
+      .cap-lay-swatch {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .cap-lay-swatch i {
+        display: inline-block;
+        inline-size: 8px;
+        block-size: 8px;
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="cap-stage">
+      <div id="cap-camera"><div id="cap-specimen"></div></div>
+    </div>
+    <script type="module" src="./assets/capture.js"></script>
+  </body>
+</html>

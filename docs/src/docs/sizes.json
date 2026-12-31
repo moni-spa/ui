@@ -1,0 +1,621 @@
+{
+  "css": [
+    {
+      "id": "css",
+      "es": "Todo",
+      "en": "Everything",
+      "raw": 330.82,
+      "gzip": 57.27,
+      "brotli": 45.12,
+      "budget": 46,
+      "file": "moni-ui.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-base",
+      "es": "Colores, letra, espacios y movimiento",
+      "en": "Colors, type, spacing, and motion",
+      "raw": 59.36,
+      "gzip": 10.77,
+      "brotli": 9.12,
+      "budget": 9.2,
+      "file": "base.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-tokens",
+      "es": "Solo los valores: colores, letra, formas y movimiento",
+      "en": "Only the values: colors, type, shapes, and motion",
+      "raw": 30.54,
+      "gzip": 5.27,
+      "brotli": 4.38,
+      "budget": 4.8,
+      "file": "tokens.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-shapes",
+      "es": "Las 35 formas",
+      "en": "The 35 shapes",
+      "raw": 34.18,
+      "gzip": 9.81,
+      "brotli": 7.96,
+      "budget": 8.8,
+      "file": "shapes.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-button",
+      "es": "Botones, grupos y botón dividido",
+      "en": "Buttons, groups, and split button",
+      "raw": 13.08,
+      "gzip": 2.72,
+      "brotli": 2.32,
+      "budget": 3,
+      "file": "components/button.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-fab",
+      "es": "Botón flotante y barras de herramientas",
+      "en": "Floating button and toolbars",
+      "raw": 11.46,
+      "gzip": 2.47,
+      "brotli": 2.15,
+      "budget": 2.5,
+      "file": "components/fab-toolbar.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-containment",
+      "es": "Tarjetas, listas, tablas, avatares e insignias",
+      "en": "Cards, lists, tables, avatars, and badges",
+      "raw": 29.1,
+      "gzip": 5.48,
+      "brotli": 4.84,
+      "budget": 5.2,
+      "file": "components/containment.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-overlays",
+      "es": "Diálogos, hojas, menús, tooltips y avisos",
+      "en": "Dialogs, sheets, menus, tooltips, and snackbars",
+      "raw": 26.85,
+      "gzip": 4.77,
+      "brotli": 4.22,
+      "budget": 4.3,
+      "file": "components/overlays.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-navigation",
+      "es": "Barra superior, pestañas y navegación",
+      "en": "App bar, tabs, and navigation",
+      "raw": 31.77,
+      "gzip": 5.08,
+      "brotli": 4.49,
+      "budget": 4.9,
+      "file": "components/navigation.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-controls",
+      "es": "Casillas, interruptores, sliders y chips",
+      "en": "Checkboxes, switches, sliders, and chips",
+      "raw": 26.74,
+      "gzip": 4.63,
+      "brotli": 4.1,
+      "budget": 4.4,
+      "file": "components/controls.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-field",
+      "es": "Campos de texto y código de verificación",
+      "en": "Text fields and verification code",
+      "raw": 17.61,
+      "gzip": 3.48,
+      "brotli": 3.07,
+      "budget": 3.5,
+      "file": "components/field.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-select",
+      "es": "Select y combobox",
+      "en": "Select and combobox",
+      "raw": 3.69,
+      "gzip": 1.24,
+      "brotli": 1.03,
+      "budget": 1.2,
+      "file": "components/select.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-search",
+      "es": "Barra y vista de búsqueda",
+      "en": "Search bar and search view",
+      "raw": 7.13,
+      "gzip": 1.76,
+      "brotli": 1.5,
+      "budget": 1.6,
+      "file": "components/search.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-progress",
+      "es": "Progreso e indicador de carga",
+      "en": "Progress and loading indicator",
+      "raw": 19.48,
+      "gzip": 4.83,
+      "brotli": 4.02,
+      "budget": 4.2,
+      "file": "components/progress.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-pickers",
+      "es": "Calendario, reloj y rueda de valores",
+      "en": "Calendar, clock, and scroll field",
+      "raw": 27.09,
+      "gzip": 4.63,
+      "brotli": 4.11,
+      "budget": 4.5,
+      "file": "components/pickers.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-carousel",
+      "es": "Carrusel",
+      "en": "Carousel",
+      "raw": 4.62,
+      "gzip": 1.45,
+      "brotli": 1.22,
+      "budget": 1.4,
+      "file": "components/carousel.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-seekbar",
+      "es": "Barra de reproducción",
+      "en": "Seekbar",
+      "raw": 3.42,
+      "gzip": 1.08,
+      "brotli": 0.91,
+      "budget": 1,
+      "file": "components/seekbar.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-extras",
+      "es": "Pasos, árbol, migas, paginador y esqueletos",
+      "en": "Steps, tree, breadcrumbs, paginator, and skeletons",
+      "raw": 10.8,
+      "gzip": 2.49,
+      "brotli": 2.16,
+      "budget": 2.2,
+      "file": "components/extras.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-prose",
+      "es": "Artículos",
+      "en": "Articles",
+      "raw": 3.05,
+      "gzip": 0.85,
+      "brotli": 0.72,
+      "budget": 0.8,
+      "file": "components/prose.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-elements",
+      "es": "El sitio de cada etiqueta hasta que llega su código",
+      "en": "The place of each tag until its code arrives",
+      "raw": 2.98,
+      "gzip": 0.88,
+      "brotli": 0.73,
+      "budget": 0.8,
+      "file": "components/elements.min.css",
+      "separate": false
+    },
+    {
+      "id": "css-media",
+      "es": "Fotos y efecto cristal",
+      "en": "Photos and glass effect",
+      "raw": 2.18,
+      "gzip": 0.78,
+      "brotli": 0.67,
+      "budget": 0.7,
+      "file": "components/media.min.css",
+      "separate": true
+    },
+    {
+      "id": "css-grid",
+      "es": "Rejilla de 12 columnas",
+      "en": "12-column grid",
+      "raw": 4.37,
+      "gzip": 0.67,
+      "brotli": 0.49,
+      "budget": 0.5,
+      "file": "components/grid-12.min.css",
+      "separate": true
+    },
+    {
+      "id": "css-utilities",
+      "es": "Utilidades de color, forma y espacio",
+      "en": "Utilities for color, shape, and spacing",
+      "raw": 5.74,
+      "gzip": 1.11,
+      "brotli": 0.77,
+      "budget": 1,
+      "file": "components/utilities.min.css",
+      "separate": true
+    }
+  ],
+  "js": [
+    {
+      "id": "enhance-all",
+      "es": "enhanceAll(): todos los componentes",
+      "en": "enhanceAll(): every component",
+      "raw": 215.4,
+      "gzip": 75.96,
+      "brotli": 65.35,
+      "budget": 70
+    },
+    {
+      "id": "tabs",
+      "es": "Pestañas",
+      "en": "Tabs",
+      "raw": 6.11,
+      "gzip": 2.6,
+      "brotli": 2.32,
+      "budget": 2.4
+    },
+    {
+      "id": "menu",
+      "es": "Menú",
+      "en": "Menu",
+      "raw": 12.99,
+      "gzip": 5.15,
+      "brotli": 4.68,
+      "budget": 4.8
+    },
+    {
+      "id": "split-button",
+      "es": "Botón dividido",
+      "en": "Split button",
+      "raw": 13.63,
+      "gzip": 5.31,
+      "brotli": 4.82,
+      "budget": 5
+    },
+    {
+      "id": "fab-menu",
+      "es": "Menú flotante",
+      "en": "FAB menu",
+      "raw": 10.59,
+      "gzip": 4.25,
+      "brotli": 3.84,
+      "budget": 4
+    },
+    {
+      "id": "button-group",
+      "es": "Grupo de botones",
+      "en": "Button group",
+      "raw": 9.26,
+      "gzip": 3.82,
+      "brotli": 3.42,
+      "budget": 4.7
+    },
+    {
+      "id": "chip-set",
+      "es": "Grupo de chips",
+      "en": "Chip set",
+      "raw": 8.98,
+      "gzip": 3.71,
+      "brotli": 3.33,
+      "budget": 3.4
+    },
+    {
+      "id": "list",
+      "es": "Lista para elegir",
+      "en": "List to choose from",
+      "raw": 8.84,
+      "gzip": 3.63,
+      "brotli": 3.25,
+      "budget": 3.4
+    },
+    {
+      "id": "tooltip",
+      "es": "Tooltip",
+      "en": "Tooltip",
+      "raw": 8.96,
+      "gzip": 3.47,
+      "brotli": 3.14,
+      "budget": 3.2
+    },
+    {
+      "id": "slider",
+      "es": "Slider",
+      "en": "Slider",
+      "raw": 12.25,
+      "gzip": 5.21,
+      "brotli": 4.69,
+      "budget": 4.9
+    },
+    {
+      "id": "combobox",
+      "es": "Combobox",
+      "en": "Combobox",
+      "raw": 15.98,
+      "gzip": 6.49,
+      "brotli": 5.89,
+      "budget": 6
+    },
+    {
+      "id": "search-view",
+      "es": "Vista de búsqueda",
+      "en": "Search view",
+      "raw": 9.05,
+      "gzip": 3.92,
+      "brotli": 3.5,
+      "budget": 3.6
+    },
+    {
+      "id": "number-field",
+      "es": "Campo numérico",
+      "en": "Number field",
+      "raw": 18.27,
+      "gzip": 7.48,
+      "brotli": 6.82,
+      "budget": 7.1
+    },
+    {
+      "id": "date-field",
+      "es": "Campo de fecha",
+      "en": "Date field",
+      "raw": 35.05,
+      "gzip": 14.18,
+      "brotli": 12.89,
+      "budget": 13
+    },
+    {
+      "id": "date-picker",
+      "es": "Selector de fecha",
+      "en": "Date picker",
+      "raw": 15.95,
+      "gzip": 7.08,
+      "brotli": 6.34,
+      "budget": 6.6
+    },
+    {
+      "id": "time-picker",
+      "es": "Selector de hora",
+      "en": "Time picker",
+      "raw": 12.19,
+      "gzip": 5.38,
+      "brotli": 4.85,
+      "budget": 5.1
+    },
+    {
+      "id": "scroll-field",
+      "es": "Rueda de valores",
+      "en": "Scroll field",
+      "raw": 8.69,
+      "gzip": 3.82,
+      "brotli": 3.46,
+      "budget": 3.6
+    },
+    {
+      "id": "carousel",
+      "es": "Carrusel",
+      "en": "Carousel",
+      "raw": 17.4,
+      "gzip": 7.38,
+      "brotli": 6.66,
+      "budget": 6.8
+    },
+    {
+      "id": "swipe-reveal",
+      "es": "Filas que se deslizan",
+      "en": "Swipe to reveal",
+      "raw": 11.84,
+      "gzip": 5.11,
+      "brotli": 4.58,
+      "budget": 4.8
+    },
+    {
+      "id": "data-table",
+      "es": "Tabla de datos",
+      "en": "Data table",
+      "raw": 30,
+      "gzip": 11.83,
+      "brotli": 10.81,
+      "budget": 11.1
+    },
+    {
+      "id": "paginator",
+      "es": "Paginador",
+      "en": "Paginator",
+      "raw": 6,
+      "gzip": 2.79,
+      "brotli": 2.48,
+      "budget": 2.6
+    },
+    {
+      "id": "tree",
+      "es": "Árbol",
+      "en": "Tree",
+      "raw": 4.77,
+      "gzip": 2.14,
+      "brotli": 1.92,
+      "budget": 2
+    },
+    {
+      "id": "select",
+      "es": "Select",
+      "en": "Select",
+      "raw": 12.96,
+      "gzip": 5.21,
+      "brotli": 4.71,
+      "budget": 4.8
+    },
+    {
+      "id": "otp-input",
+      "es": "Código de verificación",
+      "en": "Verification code",
+      "raw": 7.09,
+      "gzip": 3.2,
+      "brotli": 2.85,
+      "budget": 3
+    },
+    {
+      "id": "command-palette",
+      "es": "Paleta de comandos",
+      "en": "Command palette",
+      "raw": 10.67,
+      "gzip": 4.38,
+      "brotli": 3.91,
+      "budget": 4
+    },
+    {
+      "id": "bottom-sheet",
+      "es": "Hoja inferior",
+      "en": "Bottom sheet",
+      "raw": 8.57,
+      "gzip": 3.92,
+      "brotli": 3.5,
+      "budget": 3.6
+    },
+    {
+      "id": "side-sheet",
+      "es": "Hoja lateral",
+      "en": "Side sheet",
+      "raw": 9.19,
+      "gzip": 4.05,
+      "brotli": 3.6,
+      "budget": 3.7
+    },
+    {
+      "id": "morph",
+      "es": "Diálogo que nace de su botón",
+      "en": "Dialog that grows from its button",
+      "raw": 9.71,
+      "gzip": 4.03,
+      "brotli": 3.62,
+      "budget": 3.8
+    },
+    {
+      "id": "snackbar",
+      "es": "Snackbar",
+      "en": "Snackbar",
+      "raw": 7.04,
+      "gzip": 3.16,
+      "brotli": 2.79,
+      "budget": 3
+    },
+    {
+      "id": "seekbar",
+      "es": "Barra de reproducción",
+      "en": "Seekbar",
+      "raw": 8.68,
+      "gzip": 3.87,
+      "brotli": 3.46,
+      "budget": 3.6
+    },
+    {
+      "id": "progress",
+      "es": "Progreso, plano u ondulado",
+      "en": "Progress, flat or wavy",
+      "raw": 13.39,
+      "gzip": 5.61,
+      "brotli": 5.05,
+      "budget": 5.5
+    },
+    {
+      "id": "forms",
+      "es": "Formularios",
+      "en": "Forms",
+      "raw": 18.18,
+      "gzip": 7.33,
+      "brotli": 6.53,
+      "budget": 6.8
+    },
+    {
+      "id": "mask",
+      "es": "Campo con máscara",
+      "en": "Masked field",
+      "raw": 4.34,
+      "gzip": 2.14,
+      "brotli": 1.94,
+      "budget": 2
+    },
+    {
+      "id": "icons",
+      "es": "Iconos incluidos",
+      "en": "Built-in icons",
+      "raw": 3.81,
+      "gzip": 1.96,
+      "brotli": 1.7,
+      "budget": 1.8
+    },
+    {
+      "id": "springs",
+      "es": "Resortes",
+      "en": "Springs",
+      "raw": 3.16,
+      "gzip": 1.32,
+      "brotli": 1.22,
+      "budget": 1.4
+    },
+    {
+      "id": "element",
+      "es": "Un web component: <mn-switch>",
+      "en": "One web component: <mn-switch>",
+      "raw": 7.83,
+      "gzip": 2.96,
+      "brotli": 2.64,
+      "budget": 2.7
+    },
+    {
+      "id": "elements",
+      "es": "Todos los web components",
+      "en": "Every web component",
+      "raw": 262.66,
+      "gzip": 92.56,
+      "brotli": 78.03,
+      "budget": 83.5
+    },
+    {
+      "id": "theme",
+      "es": "Temas a partir de un color",
+      "en": "Themes from a color",
+      "raw": 102.48,
+      "gzip": 25.14,
+      "brotli": 21.32,
+      "budget": 22.5
+    }
+  ],
+  "start": [
+    {
+      "id": "autoload",
+      "es": "@moni-labs/ui/autoload",
+      "en": "@moni-labs/ui/autoload",
+      "raw": 25.2,
+      "gzip": 9.98,
+      "brotli": 9,
+      "budget": 9
+    },
+    {
+      "id": "cdn",
+      "es": "Sin empaquetador: clases, etiquetas y avisos",
+      "en": "Without a bundler: classes, tags, and notices",
+      "raw": 44.01,
+      "gzip": 16.93,
+      "brotli": 14.64,
+      "budget": 15
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es" data-mn-scheme="auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Moni UI — Ejemplo con Native Import Map</title>
+    <link rel="stylesheet" href="../packages/core/dist/styles/moni-ui.min.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "@moni-labs/ui": "../packages/core/dist/index.js",
+          "@moni-labs/ui/internal": "../packages/core/dist/internal.js",
+          "@moni-labs/ui-elements": "../packages/elements/dist/index.js"
+        }
+      }
+    </script>
+  </head>
+  <body style="margin:0;padding:24px">
+    <main class="mn-container" style="display:flex;flex-direction:column;gap:20px">
+      <h1 class="mn-headline-medium">Import map + @moni-labs/ui-elements + máscara</h1>
+
+      <form id="demo-form" class="mn-card" data-mn-variant="filled" style="gap:16px">
+        <div class="mn-field" data-mn-variant="outlined">
+          <div class="mn-field-box">
+            <input id="phone" class="mn-field-input" placeholder=" " />
+            <label class="mn-field-label" for="phone">Teléfono (máscara 0-deps)</label>
+          </div>
+          <div class="mn-field-supporting">
+            Formato automático 000-0000 o 000-000-0000
+          </div>
+        </div>
+
+        <div class="mn-row" style="align-items:center;gap:16px">
+          <mn-switch name="terms" required aria-label="Aceptar términos"></mn-switch>
+          <span>Aceptar términos (&lt;mn-switch required&gt;)</span>
+        </div>
+
+        <mn-slider name="volume" min="0" max="100" value="60" size="m"></mn-slider>
+
+        <div class="mn-row">
+          <button type="submit" class="mn-button" data-mn-variant="filled">Enviar</button>
+          <button type="reset" class="mn-button" data-mn-variant="outlined">Reiniciar</button>
+        </div>
+      </form>
+    </main>
+
+    <script type="module">
+      import { enhanceAll, enhanceMaskedField, showSnackbar } from '@moni-labs/ui';
+      import { defineElements } from '@moni-labs/ui-elements';
+
+      defineElements();
+      enhanceAll(document.body);
+      enhanceMaskedField(document.getElementById('phone'), { mask: '000-0000||000-000-0000' });
+
+      document.getElementById('demo-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        showSnackbar('Formulario validado correctamente', { closeButton: true });
+      });
+    </script>
+  </body>
+</html>

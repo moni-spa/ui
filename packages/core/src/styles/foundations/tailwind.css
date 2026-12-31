@@ -1,0 +1,185 @@
+/**
+ * The values of the library as classes of Tailwind CSS 4: `bg-primary`, `text-title-large`, `rounded-mn-lg`…
+ *
+ *   @layer theme, base, mn, components, utilities;
+ *   @import 'tailwindcss';
+ *   @import '@moni-labs/ui/styles';
+ *   @import '@moni-labs/ui/styles/tailwind';
+ *
+ * The first line lets your classes win over a component, and the components over the reset of Tailwind. Nothing of
+ * Tailwind changes: what it already has (`rounded-lg`, `md:`, `font-mono`…) stays as it was.
+ */
+@theme inline {
+  /* Colors. They change on their own in dark mode */
+  --color-primary: var(--mn-color-primary);
+  --color-primary-dim: var(--mn-color-primary-dim);
+  --color-on-primary: var(--mn-color-on-primary);
+  --color-primary-container: var(--mn-color-primary-container);
+  --color-on-primary-container: var(--mn-color-on-primary-container);
+  --color-primary-fixed: var(--mn-color-primary-fixed);
+  --color-primary-fixed-dim: var(--mn-color-primary-fixed-dim);
+  --color-on-primary-fixed: var(--mn-color-on-primary-fixed);
+  --color-on-primary-fixed-variant: var(--mn-color-on-primary-fixed-variant);
+
+  --color-secondary: var(--mn-color-secondary);
+  --color-secondary-dim: var(--mn-color-secondary-dim);
+  --color-on-secondary: var(--mn-color-on-secondary);
+  --color-secondary-container: var(--mn-color-secondary-container);
+  --color-on-secondary-container: var(--mn-color-on-secondary-container);
+  --color-secondary-fixed: var(--mn-color-secondary-fixed);
+  --color-secondary-fixed-dim: var(--mn-color-secondary-fixed-dim);
+  --color-on-secondary-fixed: var(--mn-color-on-secondary-fixed);
+  --color-on-secondary-fixed-variant: var(--mn-color-on-secondary-fixed-variant);
+
+  --color-tertiary: var(--mn-color-tertiary);
+  --color-tertiary-dim: var(--mn-color-tertiary-dim);
+  --color-on-tertiary: var(--mn-color-on-tertiary);
+  --color-tertiary-container: var(--mn-color-tertiary-container);
+  --color-on-tertiary-container: var(--mn-color-on-tertiary-container);
+  --color-tertiary-fixed: var(--mn-color-tertiary-fixed);
+  --color-tertiary-fixed-dim: var(--mn-color-tertiary-fixed-dim);
+  --color-on-tertiary-fixed: var(--mn-color-on-tertiary-fixed);
+  --color-on-tertiary-fixed-variant: var(--mn-color-on-tertiary-fixed-variant);
+
+  --color-error: var(--mn-color-error);
+  --color-error-dim: var(--mn-color-error-dim);
+  --color-on-error: var(--mn-color-on-error);
+  --color-error-container: var(--mn-color-error-container);
+  --color-on-error-container: var(--mn-color-on-error-container);
+
+  --color-surface: var(--mn-color-surface);
+  --color-surface-dim: var(--mn-color-surface-dim);
+  --color-surface-bright: var(--mn-color-surface-bright);
+  --color-surface-container-lowest: var(--mn-color-surface-container-lowest);
+  --color-surface-container-low: var(--mn-color-surface-container-low);
+  --color-surface-container: var(--mn-color-surface-container);
+  --color-surface-container-high: var(--mn-color-surface-container-high);
+  --color-surface-container-highest: var(--mn-color-surface-container-highest);
+  --color-on-surface: var(--mn-color-on-surface);
+  --color-on-surface-variant: var(--mn-color-on-surface-variant);
+  --color-outline: var(--mn-color-outline);
+  --color-outline-variant: var(--mn-color-outline-variant);
+  --color-inverse-surface: var(--mn-color-inverse-surface);
+  --color-inverse-on-surface: var(--mn-color-inverse-on-surface);
+  --color-inverse-primary: var(--mn-color-inverse-primary);
+  --color-scrim: var(--mn-color-scrim);
+  --color-shadow: var(--mn-color-shadow);
+
+  --color-success: var(--mn-color-success);
+  --color-on-success: var(--mn-color-on-success);
+  --color-success-container: var(--mn-color-success-container);
+  --color-on-success-container: var(--mn-color-on-success-container);
+
+  --color-warning: var(--mn-color-warning);
+  --color-on-warning: var(--mn-color-on-warning);
+  --color-warning-container: var(--mn-color-warning-container);
+  --color-on-warning-container: var(--mn-color-on-warning-container);
+
+  --color-info: var(--mn-color-info);
+  --color-on-info: var(--mn-color-on-info);
+  --color-info-container: var(--mn-color-info-container);
+  --color-on-info-container: var(--mn-color-on-info-container);
+
+  /* From this width up: the windows of Material. In rem, as the ones of Tailwind, which sorts them by size */
+  --breakpoint-medium: 37.5rem;
+  --breakpoint-expanded: 52.5rem;
+  --breakpoint-large: 75rem;
+  --breakpoint-extra-large: 100rem;
+
+  /* Letter */
+  --font-brand: var(--mn-font-brand);
+  --font-plain: var(--mn-font-plain);
+  --text-display-large: var(--mn-type-display-large-size);
+  --text-display-large--line-height: var(--mn-type-display-large-line-height);
+  --text-display-large--letter-spacing: var(--mn-type-display-large-tracking);
+  --text-display-large--font-weight: var(--mn-type-display-large-weight);
+  --text-display-medium: var(--mn-type-display-medium-size);
+  --text-display-medium--line-height: var(--mn-type-display-medium-line-height);
+  --text-display-medium--letter-spacing: var(--mn-type-display-medium-tracking);
+  --text-display-medium--font-weight: var(--mn-type-display-medium-weight);
+  --text-display-small: var(--mn-type-display-small-size);
+  --text-display-small--line-height: var(--mn-type-display-small-line-height);
+  --text-display-small--letter-spacing: var(--mn-type-display-small-tracking);
+  --text-display-small--font-weight: var(--mn-type-display-small-weight);
+  --text-headline-large: var(--mn-type-headline-large-size);
+  --text-headline-large--line-height: var(--mn-type-headline-large-line-height);
+  --text-headline-large--letter-spacing: var(--mn-type-headline-large-tracking);
+  --text-headline-large--font-weight: var(--mn-type-headline-large-weight);
+  --text-headline-medium: var(--mn-type-headline-medium-size);
+  --text-headline-medium--line-height: var(--mn-type-headline-medium-line-height);
+  --text-headline-medium--letter-spacing: var(--mn-type-headline-medium-tracking);
+  --text-headline-medium--font-weight: var(--mn-type-headline-medium-weight);
+  --text-headline-small: var(--mn-type-headline-small-size);
+  --text-headline-small--line-height: var(--mn-type-headline-small-line-height);
+  --text-headline-small--letter-spacing: var(--mn-type-headline-small-tracking);
+  --text-headline-small--font-weight: var(--mn-type-headline-small-weight);
+  --text-title-large: var(--mn-type-title-large-size);
+  --text-title-large--line-height: var(--mn-type-title-large-line-height);
+  --text-title-large--letter-spacing: var(--mn-type-title-large-tracking);
+  --text-title-large--font-weight: var(--mn-type-title-large-weight);
+  --text-title-medium: var(--mn-type-title-medium-size);
+  --text-title-medium--line-height: var(--mn-type-title-medium-line-height);
+  --text-title-medium--letter-spacing: var(--mn-type-title-medium-tracking);
+  --text-title-medium--font-weight: var(--mn-type-title-medium-weight);
+  --text-title-small: var(--mn-type-title-small-size);
+  --text-title-small--line-height: var(--mn-type-title-small-line-height);
+  --text-title-small--letter-spacing: var(--mn-type-title-small-tracking);
+  --text-title-small--font-weight: var(--mn-type-title-small-weight);
+  --text-body-large: var(--mn-type-body-large-size);
+  --text-body-large--line-height: var(--mn-type-body-large-line-height);
+  --text-body-large--letter-spacing: var(--mn-type-body-large-tracking);
+  --text-body-large--font-weight: var(--mn-type-body-large-weight);
+  --text-body-medium: var(--mn-type-body-medium-size);
+  --text-body-medium--line-height: var(--mn-type-body-medium-line-height);
+  --text-body-medium--letter-spacing: var(--mn-type-body-medium-tracking);
+  --text-body-medium--font-weight: var(--mn-type-body-medium-weight);
+  --text-body-small: var(--mn-type-body-small-size);
+  --text-body-small--line-height: var(--mn-type-body-small-line-height);
+  --text-body-small--letter-spacing: var(--mn-type-body-small-tracking);
+  --text-body-small--font-weight: var(--mn-type-body-small-weight);
+  --text-label-large: var(--mn-type-label-large-size);
+  --text-label-large--line-height: var(--mn-type-label-large-line-height);
+  --text-label-large--letter-spacing: var(--mn-type-label-large-tracking);
+  --text-label-large--font-weight: var(--mn-type-label-large-weight);
+  --text-label-medium: var(--mn-type-label-medium-size);
+  --text-label-medium--line-height: var(--mn-type-label-medium-line-height);
+  --text-label-medium--letter-spacing: var(--mn-type-label-medium-tracking);
+  --text-label-medium--font-weight: var(--mn-type-label-medium-weight);
+  --text-label-small: var(--mn-type-label-small-size);
+  --text-label-small--line-height: var(--mn-type-label-small-line-height);
+  --text-label-small--letter-spacing: var(--mn-type-label-small-tracking);
+  --text-label-small--font-weight: var(--mn-type-label-small-weight);
+
+  /* Corners */
+  --radius-mn-none: var(--mn-shape-none);
+  --radius-mn-xs: var(--mn-shape-xs);
+  --radius-mn-sm: var(--mn-shape-sm);
+  --radius-mn-md: var(--mn-shape-md);
+  --radius-mn-lg: var(--mn-shape-lg);
+  --radius-mn-lg-inc: var(--mn-shape-lg-inc);
+  --radius-mn-xl: var(--mn-shape-xl);
+  --radius-mn-xl-inc: var(--mn-shape-xl-inc);
+  --radius-mn-xxl: var(--mn-shape-xxl);
+  --radius-mn-full: var(--mn-shape-full);
+
+  /* Shadows */
+  --shadow-mn-1: var(--mn-elevation-1);
+  --shadow-mn-2: var(--mn-elevation-2);
+  --shadow-mn-3: var(--mn-elevation-3);
+  --shadow-mn-4: var(--mn-elevation-4);
+  --shadow-mn-5: var(--mn-elevation-5);
+
+  /* Movement. Each curve goes with its duration: `duration-mn-spatial-fast ease-mn-spatial-fast` */
+  --ease-mn-spatial-fast: var(--mn-motion-spatial-fast-easing);
+  --ease-mn-spatial-default: var(--mn-motion-spatial-default-easing);
+  --ease-mn-spatial-slow: var(--mn-motion-spatial-slow-easing);
+  --ease-mn-effects-fast: var(--mn-motion-effects-fast-easing);
+  --ease-mn-effects-default: var(--mn-motion-effects-default-easing);
+  --ease-mn-effects-slow: var(--mn-motion-effects-slow-easing);
+  --transition-duration-mn-spatial-fast: var(--mn-motion-spatial-fast-duration);
+  --transition-duration-mn-spatial-default: var(--mn-motion-spatial-default-duration);
+  --transition-duration-mn-spatial-slow: var(--mn-motion-spatial-slow-duration);
+  --transition-duration-mn-effects-fast: var(--mn-motion-effects-fast-duration);
+  --transition-duration-mn-effects-default: var(--mn-motion-effects-default-duration);
+  --transition-duration-mn-effects-slow: var(--mn-motion-effects-slow-duration);
+}

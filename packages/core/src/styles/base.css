@@ -1,0 +1,7 @@
+/* What every page needs: the values, the page itself, the letter, the surfaces and the layouts */
+@import './foundations/layers.css';
+@import './foundations/reset.css';
+@import './tokens.css';
+@import './foundations/typography.css';
+@import './foundations/surfaces.css';
+@import './foundations/layout.css';

@@ -1,0 +1,1140 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.components {
+  /* ==========================================================================
+   * CHECKBOX AND RADIO: the controls of the browser, with 48px to press
+   * ========================================================================== */
+  .mn-checkbox,
+  .mn-radio {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px; /* more than the halo and the focus ring take */
+    min-inline-size: var(--mn-touch-target);
+    min-block-size: var(--mn-touch-target);
+    cursor: pointer;
+    user-select: none;
+    font-size: var(--mn-type-body-large-size);
+    letter-spacing: var(--mn-type-body-large-tracking);
+    color: var(--mn-color-on-surface);
+  }
+
+  /* On its own, in the middle of the 48px; with text, both start together */
+  :is(.mn-checkbox, .mn-radio):has(> :not(input)) {
+    justify-content: flex-start;
+  }
+
+  /* --_ink: border, fill and dot; --_mark: check and dash; --_layer and --_ripple: what the pointer and a press
+     paint */
+  :is(.mn-checkbox, .mn-radio) > input {
+    --_ink: var(--mn-color-on-surface-variant);
+    --_mark: var(--mn-color-on-primary);
+    --_layer: var(--mn-color-on-surface);
+    --_ripple: var(--mn-color-primary);
+    --_state: 0%;
+
+    appearance: none;
+    position: relative;
+    margin: 0;
+    inline-size: 20px;
+    block-size: 20px;
+    flex-shrink: 0;
+    border: 2px solid var(--_ink);
+    border-radius: 50%;
+    background-color: transparent;
+    cursor: inherit;
+    transition:
+      background-color var(--mn-motion-effects-fast),
+      border-color var(--mn-motion-effects-fast);
+  }
+
+  :is(.mn-checkbox, .mn-radio) > input:where(:hover, :active) {
+    --_ink: var(--mn-color-on-surface);
+    --_state: var(--mn-state-hover);
+  }
+
+  :is(.mn-checkbox, .mn-radio) > input:where(:active) {
+    --_state: var(--mn-state-press);
+  }
+
+  :is(.mn-checkbox, .mn-radio) > input:where(:checked, [type='checkbox']:indeterminate) {
+    --_ink: var(--mn-color-primary);
+    --_layer: var(--mn-color-primary);
+    --_ripple: var(--mn-color-on-surface);
+  }
+
+  :is(.mn-checkbox, .mn-radio) > input:where(:user-invalid, [aria-invalid='true'], [data-mn-error] > *) {
+    --_ink: var(--mn-color-error);
+    --_mark: var(--mn-color-on-error);
+    --_layer: var(--mn-color-error);
+    --_ripple: var(--mn-color-error);
+  }
+
+  :is(.mn-checkbox, .mn-radio) > input:where(:disabled, [aria-disabled='true'], [aria-disabled='true'] > *) {
+    --_ink: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-content), transparent);
+    --_mark: var(--mn-color-surface);
+    --_state: 0%;
+  }
+
+  .mn-checkbox > input {
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: 2px;
+  }
+
+  .mn-checkbox > input:is(:checked, :indeterminate) {
+    border-width: 0;
+    background-color: var(--_ink);
+  }
+
+  /* A corner turned 45 degrees. With physical borders, the check is the same from right to left */
+  .mn-checkbox > input:checked:not(:indeterminate)::before {
+    content: '';
+    position: absolute;
+    top: 1.6px;
+    left: 6px;
+    inline-size: 6px;
+    block-size: 11.4px;
+    border: solid var(--_mark);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+
+  .mn-checkbox > input:indeterminate::before {
+    content: '';
+    position: absolute;
+    inset: 8px 3px;
+    background-color: var(--_mark);
+  }
+
+  .mn-radio > input::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background-color: var(--_ink);
+    scale: 0;
+    transition: scale var(--mn-motion-spatial-fast);
+  }
+
+  .mn-radio > input:checked::before {
+    scale: 1;
+  }
+
+  /* A halo of 40px */
+  :is(.mn-checkbox, .mn-radio) > input::after {
+    --_ripple-press: inherit;
+    --_ripple-grow: inherit;
+
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 50%;
+    translate: -50% -50%;
+    background:
+      radial-gradient(
+        circle,
+        color-mix(in srgb, var(--_ripple) var(--_ripple-press), transparent) calc(15% + 100% * var(--_ripple-grow)),
+        transparent calc(21% + 140% * var(--_ripple-grow))
+      )
+      color-mix(in srgb, var(--_layer) var(--_state), transparent);
+    pointer-events: none;
+    transition:
+      background-color var(--mn-motion-effects-fast),
+      var(--_ripple-time);
+  }
+
+  /* The ring goes around the halo of a checkbox, and around the circle of a radio */
+  .mn-checkbox > input:focus-visible {
+    outline: none;
+  }
+
+  .mn-checkbox > input:focus-visible::after,
+  .mn-radio > input:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+
+  :is(.mn-checkbox, .mn-radio):is([aria-disabled='true'], :has(> input:is(:disabled, [aria-disabled='true']))) {
+    cursor: not-allowed;
+    color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-content), transparent);
+  }
+
+  /* ==========================================================================
+   * SWITCH: a track of 52 × 32px, with a handle that grows from 16 to 24, and to 28px while it is pressed
+   * ========================================================================== */
+  .mn-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: var(--mn-touch-target);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .mn-switch[data-mn-label='end'] {
+    flex-direction: row-reverse;
+  }
+
+  /* --_center: middle of the handle, measured from the inside of the 2px border */
+  .mn-switch > input[type='checkbox'] {
+    --_size: 16px;
+    --_center: 14px;
+    --_handle: var(--mn-color-outline);
+    --_icon: var(--mn-color-surface-container-highest);
+    --_layer: var(--mn-color-on-surface);
+    --_state: 0%;
+
+    appearance: none;
+    position: relative;
+    margin: 0;
+    inline-size: 52px;
+    block-size: 32px;
+    flex-shrink: 0;
+    border-radius: var(--mn-shape-full);
+    border: 2px solid var(--mn-color-outline);
+    background-color: var(--mn-color-surface-container-highest);
+    cursor: inherit;
+    transition:
+      background-color var(--mn-motion-effects-fast),
+      border-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-switch[data-mn-error] > input[type='checkbox'] {
+    border-color: var(--mn-color-error);
+  }
+
+  .mn-switch[data-mn-icons='both'] > input[type='checkbox'] {
+    --_size: 24px;
+  }
+
+  .mn-switch > input[type='checkbox']:checked {
+    --_size: 24px;
+    --_center: 34px;
+    --_handle: var(--mn-color-on-primary);
+    --_icon: var(--mn-color-on-primary-container);
+    --_layer: var(--mn-color-primary);
+    background-color: var(--mn-color-primary);
+    border-color: var(--mn-color-primary);
+  }
+
+  /* The handle, with its halo of 40px drawn as a shadow */
+  .mn-switch > input[type='checkbox']::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(var(--_center) - var(--_size) / 2);
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    border-radius: 50%;
+    background-color: var(--_handle);
+    box-shadow: 0 0 0 calc(20px - var(--_size) / 2) color-mix(in srgb, var(--_layer) var(--_state), transparent);
+    translate: 0 -50%;
+    transition:
+      inset-inline-start var(--mn-motion-spatial-fast),
+      inline-size var(--mn-motion-spatial-fast),
+      block-size var(--mn-motion-spatial-fast),
+      background-color var(--mn-motion-effects-fast),
+      box-shadow var(--mn-motion-effects-fast);
+  }
+
+  /* 48px to press, around the 48 × 28 inside its border */
+  .mn-switch > input[type='checkbox']::after {
+    content: '';
+    position: absolute;
+    inset: calc((28px - var(--mn-touch-target)) / 2) -2px;
+  }
+
+  /* With data-mn-icons="selected" it shows a check while it is on, and with "both" also a cross while it is off */
+  .mn-switch[data-mn-icons] > input[type='checkbox']::after {
+    inset-block: 50% auto;
+    inset-inline: calc(var(--_center) - 8px) auto;
+    inline-size: 16px;
+    block-size: 16px;
+    translate: 0 -50%;
+    clip-path: polygon(37.5% 67.4%, 20.1% 50%, 14.2% 55.9%, 37.5% 79.2%, 87.5% 29.2%, 81.6% 23.3%);
+    pointer-events: none;
+    transition:
+      inset-inline-start var(--mn-motion-spatial-fast),
+      background-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-switch[data-mn-icons='both'] > input[type='checkbox']:not(:checked)::after {
+    clip-path: polygon(79.2% 26.7%, 73.3% 20.8%, 50% 44.1%, 26.7% 20.8%, 20.8% 26.7%, 44.1% 50%, 20.8% 73.3%, 26.7% 79.2%, 50% 55.9%, 73.3% 79.2%, 79.2% 73.3%, 55.9% 50%);
+  }
+
+  .mn-switch[data-mn-icons='both'] > input[type='checkbox']::after,
+  .mn-switch[data-mn-icons] > input[type='checkbox']:checked::after {
+    background-color: var(--_icon);
+  }
+
+  .mn-switch:not([aria-disabled='true']) > input[type='checkbox']:not(:disabled, [aria-disabled='true']):is(:hover, :active) {
+    --_handle: var(--mn-color-on-surface-variant);
+    --_state: var(--mn-state-hover);
+  }
+
+  .mn-switch:not([aria-disabled='true']) > input[type='checkbox']:checked:not(:disabled, [aria-disabled='true']):is(:hover, :active) {
+    --_handle: var(--mn-color-primary-container);
+    --_icon: var(--mn-color-primary);
+  }
+
+  .mn-switch:not([aria-disabled='true']) > input[type='checkbox']:not(:disabled, [aria-disabled='true']):active {
+    --_size: 28px;
+    --_state: var(--mn-state-press);
+  }
+
+  .mn-switch > input[type='checkbox']:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+
+  .mn-switch:is([aria-disabled='true'], :has(> input:is(:disabled, [aria-disabled='true']))) {
+    cursor: not-allowed;
+    color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-content), transparent);
+  }
+
+  .mn-switch:is([aria-disabled='true']) > input[type='checkbox'],
+  .mn-switch > input[type='checkbox']:is(:disabled, [aria-disabled='true']) {
+    --_handle: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-content), transparent);
+    --_icon: color-mix(in srgb, var(--mn-color-surface-container-highest) var(--mn-state-disabled-content), transparent);
+    background-color: color-mix(in srgb, var(--mn-color-surface-container-highest) var(--mn-state-disabled-container), transparent);
+    border-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-container), transparent);
+  }
+
+  .mn-switch:is([aria-disabled='true']) > input[type='checkbox']:checked,
+  .mn-switch > input[type='checkbox']:is(:disabled, [aria-disabled='true']):checked {
+    --_handle: var(--mn-color-surface);
+    --_icon: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-content), transparent);
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-container), transparent);
+    border-color: transparent;
+  }
+
+  /* ==========================================================================
+   * SLIDER: from 16 to 96px thick, with a tall handle and a gap around it
+   * ========================================================================== */
+  .mn-slider {
+    --_track-h: 16px;
+    --_handle-h: 44px;
+    --_handle-w: 4px;
+    --_gap: 8px;
+    --_track-radius: var(--mn-shape-sm);
+    --_icon-size: 0px;
+    --_icon-pad: 0px;
+    --_pct: 50%;
+    --_tx: -50%;
+    --_accent: var(--mn-color-primary);
+    --_on-accent: var(--mn-color-on-primary);
+    --_rest: var(--mn-color-secondary-container);
+    --_on-rest: var(--mn-color-on-secondary-container);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: max(var(--mn-touch-target), var(--_handle-h));
+    user-select: none;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .mn-slider:dir(rtl) {
+    --_tx: 50%;
+  }
+
+  .mn-slider[data-mn-color='secondary'] { --_accent: var(--mn-color-secondary); --_on-accent: var(--mn-color-on-secondary); }
+  .mn-slider[data-mn-color='tertiary'] { --_accent: var(--mn-color-tertiary); --_on-accent: var(--mn-color-on-tertiary); }
+  .mn-slider:is([data-mn-color='error'], [data-mn-error]) { --_accent: var(--mn-color-error); --_on-accent: var(--mn-color-on-error); }
+
+  .mn-slider[data-mn-size='s'] {
+    --_track-h: 24px;
+  }
+  .mn-slider[data-mn-size='m'] {
+    --_track-h: 40px;
+    --_handle-h: 52px;
+    --_track-radius: var(--mn-shape-md);
+    --_icon-size: 24px;
+    --_icon-pad: 6px;
+  }
+  .mn-slider[data-mn-size='l'] {
+    --_track-h: 56px;
+    --_handle-h: 68px;
+    --_track-radius: var(--mn-shape-lg);
+    --_icon-size: 24px;
+    --_icon-pad: 6px;
+  }
+  .mn-slider[data-mn-size='xl'] {
+    --_track-h: 96px;
+    --_handle-h: 108px;
+    --_track-radius: var(--mn-shape-xl);
+    --_icon-size: 32px;
+    --_icon-pad: 8px;
+  }
+
+  .mn-slider:is([aria-disabled='true'], :has(> input[type='range']:disabled)) {
+    --_accent: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-content), transparent);
+    --_on-accent: var(--mn-color-inverse-on-surface);
+    --_rest: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-container), transparent);
+    --_on-rest: var(--_accent);
+    cursor: not-allowed;
+  }
+
+  .mn-slider:is([aria-disabled='true'], :has(> input[type='range']:disabled)) > * {
+    pointer-events: none;
+  }
+
+  /* The handle is thinner while it moves, and its value shows */
+  .mn-slider:is([data-mn-dragging], :has(> :is(input[type='range'], .mn-slider-thumb):is(:active, :focus-visible), > .mn-slider-thumb[data-mn-dragging])) {
+    --_gap: 7px;
+  }
+
+  .mn-slider-track {
+    position: relative;
+    inline-size: 100%;
+    block-size: var(--_track-h);
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .mn-slider-active {
+    position: relative;
+    block-size: 100%;
+    inline-size: max(0px, calc(var(--_pct) - var(--_gap)));
+    background-color: var(--_accent);
+    border-radius: 2px;
+    border-start-start-radius: var(--_track-radius);
+    border-end-start-radius: var(--_track-radius);
+    overflow: hidden;
+  }
+
+  .mn-slider-inactive {
+    flex: 1 1 0;
+    margin-inline-start: calc(var(--_gap) * 2);
+    block-size: 100%;
+    background-color: var(--_rest);
+    border-radius: 2px;
+    border-start-end-radius: var(--_track-radius);
+    border-end-end-radius: var(--_track-radius);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* A 4px dot, 4px away from the end of the track. The marks of the steps and the icon take its place. */
+  .mn-slider-inactive::after,
+  .mn-slider:where(:not([data-mn-ticks])) .mn-slider-segment:where(:not([data-mn-part='active'], [data-mn-empty]))::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 2px;
+    inline-size: 8px;
+    block-size: 8px;
+    translate: 0 -50%;
+    background: radial-gradient(circle, var(--_on-rest) 2px, transparent 2.1px);
+  }
+
+  .mn-slider[data-mn-icon] :is(.mn-slider-inactive, .mn-slider-segment)::after {
+    display: none;
+  }
+
+  /* Icon inside the track, in the sizes where it fits. The script says on which part it goes. */
+  .mn-slider-icon {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--_icon-pad);
+    translate: 0 -50%;
+    inline-size: var(--_icon-size);
+    block-size: var(--_icon-size);
+    overflow: hidden;
+    color: var(--_on-accent);
+    pointer-events: none;
+  }
+
+  .mn-slider-icon > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .mn-slider[data-mn-icon='inactive'] > .mn-slider-icon {
+    inset-inline-start: calc(var(--_pct) + var(--_gap) + var(--_icon-pad));
+    color: var(--_on-rest);
+  }
+
+  .mn-slider[data-mn-icon='hidden'] > .mn-slider-icon {
+    visibility: hidden;
+  }
+
+  .mn-slider:is([aria-disabled='true'], :has(> input[type='range']:disabled)) > .mn-slider-icon {
+    color: var(--_on-rest);
+  }
+
+  .mn-slider-handle {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: clamp(2px, var(--_pct), calc(100% - 2px));
+    inline-size: var(--_handle-w);
+    block-size: var(--_handle-h);
+    border-radius: var(--mn-shape-full);
+    background-color: var(--_accent);
+    translate: var(--_tx) -50%;
+    pointer-events: none;
+    transition: inline-size var(--mn-motion-spatial-fast);
+  }
+
+  .mn-slider:is([data-mn-dragging], :has(> input[type='range']:is(:active, :focus-visible))) .mn-slider-handle {
+    inline-size: 2px;
+  }
+
+  .mn-slider:has(> input[type='range']:focus-visible) .mn-slider-handle {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+
+  /* The value: 48×44px, 4px over the handle */
+  .mn-slider-bubble {
+    position: absolute;
+    inset-block-end: calc(50% + var(--_handle-h) / 2 + 4px);
+    inset-inline-start: clamp(24px, var(--_pct), calc(100% - 24px));
+    translate: var(--_tx) 4px;
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 48px;
+    min-block-size: 44px;
+    padding: 12px 16px;
+    border-radius: var(--mn-shape-full);
+    background-color: var(--mn-color-inverse-surface);
+    color: var(--mn-color-inverse-on-surface);
+    font-size: var(--mn-type-label-large-size);
+    line-height: var(--mn-type-label-large-line-height);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    font-weight: var(--mn-type-label-large-weight);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    opacity: 0;
+    scale: 0.85;
+    pointer-events: none;
+    transition:
+      opacity var(--mn-motion-effects-fast),
+      scale var(--mn-motion-spatial-fast),
+      translate var(--mn-motion-spatial-fast);
+  }
+
+  .mn-slider:is([data-mn-dragging], :has(> input[type='range']:is(:active, :focus-visible))) .mn-slider-bubble,
+  .mn-slider-thumb:is(:active, [data-mn-dragging], :focus-visible) .mn-slider-bubble {
+    opacity: 1;
+    scale: 1;
+    translate: var(--_tx) 0;
+  }
+
+  .mn-slider > input[type='range'] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* Before its script arrives there is nothing drawn: the control shows as the browser paints it */
+  .mn-slider:not(:has(> .mn-slider-track)) > input[type='range'] {
+    position: static;
+    opacity: 1;
+    accent-color: var(--_accent);
+  }
+
+  /*
+   * Handles of its own, for what the native control cannot do. The script says where each part starts and ends,
+   * always from the start of the track.
+   */
+  .mn-slider-rail {
+    position: relative;
+    inline-size: 100%;
+    block-size: var(--_track-h);
+    pointer-events: none;
+  }
+
+  .mn-slider-segment {
+    position: absolute;
+    inset-block: 0;
+    border-radius: 2px;
+    background-color: var(--_rest);
+    overflow: hidden;
+  }
+
+  .mn-slider-segment[data-mn-part='before'] {
+    inset-inline-start: 0;
+    inline-size: max(0px, var(--_before, 0px));
+  }
+
+  .mn-slider-segment[data-mn-part='active'] {
+    inset-inline-start: var(--_active-start, 0px);
+    inline-size: var(--_active-width, 50%);
+    background-color: var(--_accent);
+  }
+
+  .mn-slider-segment[data-mn-part='after'] {
+    inset-inline: var(--_after, 50%) 0;
+    border-start-end-radius: var(--_track-radius);
+    border-end-end-radius: var(--_track-radius);
+  }
+
+  .mn-slider-segment[data-mn-part='before'],
+  .mn-slider[data-mn-mode='standard'] .mn-slider-segment[data-mn-part='active'] {
+    border-start-start-radius: var(--_track-radius);
+    border-end-start-radius: var(--_track-radius);
+  }
+
+  .mn-slider-segment[data-mn-part='before']::after {
+    inset-inline: 2px auto;
+  }
+
+  /* One layer draws every mark over the empty parts and another over the full one, each cut to its own: none of them
+   * shows in the gap around a handle. Written from the left and from the top; the other directions mirror it. */
+  .mn-slider-ticks {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    padding-inline: 6px;
+    overflow: visible;
+    color: var(--_on-rest);
+    clip-path: polygon(evenodd,
+      0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+      var(--_before) 0, var(--_before) 100%, var(--_after) 100%, var(--_after) 0, var(--_before) 0);
+  }
+
+  .mn-slider-ticks[data-mn-active] {
+    color: var(--_on-accent);
+    clip-path: inset(0 calc(100% - var(--_active-start) - var(--_active-width)) 0 var(--_active-start));
+  }
+
+  .mn-slider:dir(rtl) .mn-slider-ticks {
+    scale: -1 1;
+  }
+
+  .mn-slider-thumb {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--_pos, 50%);
+    inline-size: 16px;
+    block-size: max(48px, var(--_handle-h));
+    translate: var(--_tx) -50%;
+    display: grid;
+    place-items: center;
+    cursor: grab;
+    outline: none;
+  }
+
+  /* 48px to press, around a thin handle */
+  .mn-slider-thumb::after {
+    content: '';
+    position: absolute;
+    inset: -2px -16px;
+  }
+
+  .mn-slider-thumb::before {
+    content: '';
+    inline-size: var(--_handle-w);
+    block-size: var(--_handle-h);
+    border-radius: var(--mn-shape-full);
+    background-color: var(--_accent);
+    transition: inline-size var(--mn-motion-spatial-fast);
+  }
+
+  .mn-slider-thumb:is(:active, [data-mn-dragging], :focus-visible)::before {
+    inline-size: 2px;
+  }
+
+  /* With both handles in the same place, a line tells them apart */
+  .mn-slider-thumb[data-mn-overlap]::before {
+    outline: 1px solid var(--_on-accent);
+  }
+
+  .mn-slider-thumb:focus-visible::before {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: 3px;
+  }
+
+  .mn-slider-thumb > .mn-slider-bubble {
+    inset-inline-start: 50%;
+  }
+
+  /* The icon is only for the ones that fill from the edge */
+  .mn-slider:is([data-mn-mode='range'], [data-mn-mode='centered']) {
+    --_icon-size: 0px;
+  }
+
+  /* Upright, with the lowest value at the bottom */
+  .mn-slider[data-mn-orientation='vertical'] {
+    inline-size: max(var(--mn-touch-target), var(--_handle-h));
+    block-size: 220px;
+    justify-content: center;
+    touch-action: pan-x pinch-zoom;
+
+    & .mn-slider-rail {
+      inline-size: var(--_track-h);
+      block-size: 100%;
+    }
+
+    & .mn-slider-segment {
+      inset-inline: 0;
+      inline-size: auto;
+      border-radius: 2px;
+    }
+
+    & .mn-slider-segment[data-mn-part='before'] {
+      inset-block: auto 0;
+      block-size: max(0px, var(--_before, 0px));
+    }
+
+    & .mn-slider-segment[data-mn-part='active'] {
+      inset-block: auto var(--_active-start, 0px);
+      block-size: var(--_active-width, 50%);
+    }
+
+    & .mn-slider-segment[data-mn-part='after'] {
+      inset-block: 0 var(--_after, 50%);
+      border-radius: var(--_track-radius) var(--_track-radius) 2px 2px;
+    }
+
+    & .mn-slider-segment[data-mn-part='before'],
+    &[data-mn-mode='standard'] .mn-slider-segment[data-mn-part='active'] {
+      border-radius: 2px 2px var(--_track-radius) var(--_track-radius);
+    }
+
+    & .mn-slider-segment::after {
+      inset: 2px 0 auto;
+      margin-inline: auto;
+      translate: none;
+    }
+
+    & .mn-slider-segment[data-mn-part='before']::after {
+      inset-block: auto 2px;
+    }
+
+    & .mn-slider-ticks {
+      padding: 6px 0;
+      scale: 1 -1;
+      clip-path: polygon(evenodd,
+        0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+        0 var(--_before), 100% var(--_before), 100% var(--_after), 0 var(--_after), 0 var(--_before));
+    }
+
+    & .mn-slider-ticks[data-mn-active] {
+      clip-path: inset(var(--_active-start) 0 calc(100% - var(--_active-start) - var(--_active-width)));
+    }
+
+    & > .mn-slider-icon {
+      inset-block: auto var(--_icon-pad);
+      inset-inline: 0;
+      margin-inline: auto;
+      translate: none;
+    }
+
+    &[data-mn-icon='inactive'] > .mn-slider-icon {
+      inset-block-end: calc(var(--_pct) + var(--_gap) + var(--_icon-pad));
+    }
+
+    & .mn-slider-thumb {
+      inset-block: auto var(--_pos, 50%);
+      inset-inline-start: 50%;
+      inline-size: max(48px, var(--_handle-h));
+      block-size: 16px;
+      translate: var(--_tx) 50%;
+    }
+
+    & .mn-slider-thumb::before {
+      inline-size: var(--_handle-h);
+      block-size: var(--_handle-w);
+      transition: block-size var(--mn-motion-spatial-fast);
+    }
+
+    & .mn-slider-thumb:is(:active, [data-mn-dragging], :focus-visible)::before {
+      block-size: 2px;
+    }
+
+    & .mn-slider-thumb::after {
+      inset: -16px -2px;
+    }
+
+    & .mn-slider-bubble {
+      --_vx: 4px;
+      inset-block: 50% auto;
+      inset-inline-start: calc(100% + 4px);
+      translate: var(--_vx) -50%;
+    }
+
+    &:dir(rtl) .mn-slider-bubble {
+      --_vx: -4px;
+    }
+
+    & .mn-slider-thumb:is(:active, [data-mn-dragging], :focus-visible) .mn-slider-bubble {
+      translate: 0 -50%;
+    }
+  }
+
+  /* ==========================================================================
+   * CHIPS: to filter, to write several values, and to act
+   * ========================================================================== */
+  .mn-chip {
+    --_border: var(--mn-color-outline-variant);
+    --_corner: var(--mn-shape-md);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-block-size: max(28px, calc(32px + var(--mn-density) * 2px));
+    padding-inline: 16px;
+    padding-block: 6px;
+    border-radius: var(--_corner);
+    border: 0;
+    outline: 1px solid var(--_border);
+    outline-offset: -1px;
+    background-color: transparent;
+    color: var(--mn-color-on-surface-variant);
+    font-family: var(--mn-font-plain);
+    font-size: var(--mn-type-label-large-size);
+    line-height: var(--mn-type-label-large-line-height);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    font-weight: var(--mn-type-label-large-weight);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--mn-motion-effects-fast),
+      box-shadow var(--mn-motion-effects-fast),
+      outline-color var(--mn-motion-effects-fast),
+      --_corner var(--mn-motion-spatial-fast),
+      color var(--mn-motion-effects-fast),
+      --_ripple-hover var(--mn-motion-effects-fast),
+      var(--_ripple-time);
+  }
+
+  /* At least 48px to press, also when it is short or dense */
+  .mn-chip::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    left: 50%;
+    min-inline-size: var(--mn-touch-target);
+    min-block-size: var(--mn-touch-target);
+    inline-size: 100%;
+    block-size: 100%;
+    translate: -50% -50%;
+  }
+
+  .mn-chip > svg {
+    inline-size: 18px;
+    block-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .mn-chip:is([aria-pressed='true'], [aria-selected='true'], [aria-checked='true'], [data-mn-variant='tonal']) {
+    --_border: transparent;
+    background-color: var(--mn-color-secondary-container);
+    color: var(--mn-color-on-secondary-container);
+  }
+
+  /* Half of its height, instead of 9999px: a spring from there would go past, down to square corners */
+  .mn-chip:is([aria-pressed='true'], [aria-selected='true'], [aria-checked='true']) {
+    --_corner: 16px;
+  }
+
+  /* A chosen filter says so with a check as well. It makes room for itself, or takes the place of the icon of the chip */
+  .mn-chip:is([aria-pressed], [aria-selected], [aria-checked]):not(:has(> .mn-chip-remove, > img:first-child)) {
+    &::before {
+      content: '';
+      flex: none;
+      inline-size: 0;
+      block-size: 18px;
+      margin-inline-end: -4px;
+      background-color: currentColor;
+      clip-path: polygon(6.75px 12.13px, 3.62px 9px, 2.56px 10.06px, 6.75px 14.26px, 15.75px 5.26px, 14.69px 4.19px);
+      opacity: 0;
+      transition:
+        inline-size var(--mn-motion-spatial-fast),
+        margin var(--mn-motion-spatial-fast),
+        opacity var(--mn-motion-effects-fast);
+    }
+    &:is([aria-pressed='true'], [aria-selected='true'], [aria-checked='true'])::before {
+      inline-size: 18px;
+      margin-inline: -8px 0;
+      opacity: 1;
+    }
+    &:has(> svg:first-child)::before {
+      margin-inline: 0;
+      transition: none;
+    }
+    &:has(> svg:first-child):not([aria-pressed='true'], [aria-selected='true'], [aria-checked='true'])::before,
+    &:is([aria-pressed='true'], [aria-selected='true'], [aria-checked='true']) > svg:first-child {
+      display: none;
+    }
+  }
+
+  .mn-chip[data-mn-variant='filled']:not([aria-pressed='true'], [aria-selected='true'], [aria-checked='true']) {
+    --_border: transparent;
+    background-color: var(--mn-color-surface-container-highest);
+  }
+
+  .mn-chip[data-mn-elevated] {
+    --_border: transparent;
+    box-shadow: var(--mn-elevation-1);
+  }
+
+  .mn-chip[data-mn-elevated]:not([aria-pressed='true'], [aria-selected='true'], [aria-checked='true'], [data-mn-variant]) {
+    background-color: var(--mn-color-surface-container-low);
+  }
+
+  .mn-chip[data-mn-elevated]:hover:not(:disabled, [aria-disabled='true'], :active) {
+    box-shadow: var(--mn-elevation-2);
+  }
+
+  /* The button that removes it has a halo of its own: using it leaves the rest of the chip alone */
+  .mn-chip:not(:disabled, [aria-disabled='true'], :has(> .mn-chip-remove:hover)):hover {
+    --_ripple-hover: var(--mn-state-hover);
+  }
+
+  .mn-chip:is(:focus-visible, :has(> .mn-chip-remove:focus-visible)) {
+    --_ripple-hover: var(--mn-state-focus);
+  }
+
+  .mn-chip:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+
+  /* The focus ring takes over the outline, so the 1px border becomes an inner shadow */
+  .mn-chip:focus-visible:not([data-mn-elevated]) {
+    box-shadow: inset 0 0 0 1px var(--_border);
+  }
+
+  .mn-chip[data-mn-dragging] {
+    --_ripple-hover: var(--mn-state-drag);
+    box-shadow: var(--mn-elevation-4);
+  }
+
+  /* With a button inside, never narrower than 88px: that way both have their room to press */
+  .mn-chip:has(> .mn-chip-remove),
+  .mn-chip:has(> span + svg) {
+    min-inline-size: 88px;
+  }
+  .mn-chip:has(> .mn-chip-remove:last-child) {
+    padding-inline-end: 8px;
+  }
+  .mn-chip:has(> .mn-chip-remove:last-child):not(:has(> svg:first-child), :has(> img:first-child)) {
+    padding-inline-start: 12px;
+  }
+  .mn-chip:has(> span + svg) {
+    padding-inline-end: 8px;
+  }
+  .mn-chip:has(> span + svg):not(:has(> svg:first-child), :has(> img:first-child)) {
+    padding-inline-start: 12px;
+  }
+  .mn-chip:has(> svg:first-child) {
+    padding-inline-start: 8px;
+  }
+  .mn-chip:has(> img:first-child) {
+    --_corner: 16px;
+    padding-inline-start: 4px;
+    padding-block: 4px;
+  }
+  .mn-chip > img:first-child {
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  /* Its corners close to 8px while it is pressed */
+  .mn-chip:not(:disabled, [aria-disabled='true'], :has(> .mn-chip-remove:active)):active {
+    --_ripple-hover: var(--mn-state-press);
+    --_corner: var(--mn-shape-sm);
+  }
+
+  .mn-chip-set {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    outline: none;
+  }
+
+  /* An icon of 18px in a halo of 24, drawn as a shadow of 3 */
+  .mn-chip-remove {
+    --_state: 0%;
+
+    position: relative;
+    z-index: 1;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 18px;
+    block-size: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, currentColor var(--_state), transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor var(--_state), transparent);
+    color: inherit;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background-color var(--mn-motion-effects-fast),
+      box-shadow var(--mn-motion-effects-fast);
+  }
+  .mn-chip-remove:hover {
+    --_state: var(--mn-state-hover);
+  }
+  .mn-chip-remove:active {
+    --_state: var(--mn-state-press);
+  }
+  .mn-chip-remove > svg {
+    inline-size: 18px;
+    block-size: 18px;
+  }
+  .mn-chip-remove::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    left: 50%;
+    min-inline-size: var(--mn-touch-target);
+    min-block-size: var(--mn-touch-target);
+    translate: -50% -50%;
+  }
+  .mn-chip-remove:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: 0;
+  }
+
+  /* Off. After the colors, so that it wins over all of them */
+  .mn-chip:is(:disabled, [aria-disabled='true']) {
+    --_border: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-container), transparent);
+    background-color: transparent;
+    color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-content), transparent);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .mn-chip:is(:disabled, [aria-disabled='true']) > img:first-child {
+    opacity: 0.38;
+  }
+  .mn-chip:is([aria-pressed='true'], [aria-selected='true'], [aria-checked='true'], [data-mn-elevated], [data-mn-variant='filled'], [data-mn-variant='tonal']):is(:disabled, [aria-disabled='true']) {
+    --_border: transparent;
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-container), transparent);
+  }
+
+  @media (forced-colors: active) {
+    .mn-checkbox > input[type='checkbox'],
+    .mn-radio > input[type='radio'],
+    .mn-switch > input[type='checkbox'] {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      border-color: CanvasText;
+    }
+    .mn-checkbox > input[type='checkbox']:checked,
+    .mn-checkbox > input[type='checkbox']:indeterminate,
+    .mn-switch > input[type='checkbox']:checked {
+      background-color: Highlight;
+      border-color: Highlight;
+    }
+    :is(.mn-checkbox, .mn-radio, .mn-switch) > input:where(:user-invalid, [aria-invalid='true'], [data-mn-error] > *) {
+      border-style: dashed;
+    }
+    .mn-checkbox > input[type='checkbox']:checked::before {
+      border-right-color: HighlightText;
+      border-bottom-color: HighlightText;
+    }
+    .mn-checkbox > input[type='checkbox']:indeterminate::before {
+      background-color: HighlightText;
+    }
+    .mn-radio > input[type='radio']:checked {
+      border-color: Highlight;
+    }
+    .mn-radio > input[type='radio']::before {
+      background-color: Highlight;
+    }
+    .mn-switch > input[type='checkbox']::before {
+      background-color: CanvasText;
+    }
+    .mn-switch > input[type='checkbox']:checked::before {
+      background-color: HighlightText;
+    }
+    .mn-switch[data-mn-icons='both'] > input[type='checkbox']::after {
+      background-color: Canvas;
+    }
+    .mn-switch[data-mn-icons] > input[type='checkbox']:checked::after {
+      background-color: Highlight;
+    }
+    :is(.mn-checkbox, .mn-radio, .mn-switch):is([aria-disabled='true'], :has(> input:is(:disabled, [aria-disabled='true']))) {
+      color: GrayText;
+    }
+    .mn-checkbox > input[type='checkbox']:is(:disabled, [aria-disabled='true'], [aria-disabled='true'] > *),
+    .mn-radio > input[type='radio']:is(:disabled, [aria-disabled='true'], [aria-disabled='true'] > *),
+    .mn-switch > input[type='checkbox']:is(:disabled, [aria-disabled='true'], [aria-disabled='true'] > *) {
+      border-color: GrayText;
+      background-color: Canvas;
+    }
+    .mn-checkbox > input[type='checkbox']:is(:disabled, [aria-disabled='true'], [aria-disabled='true'] > *):is(:checked, :indeterminate),
+    .mn-switch > input[type='checkbox']:is(:disabled, [aria-disabled='true'], [aria-disabled='true'] > *):checked {
+      background-color: GrayText;
+      border-color: GrayText;
+    }
+    .mn-radio > input[type='radio']:is(:disabled, [aria-disabled='true'], [aria-disabled='true'] > *):checked::before,
+    .mn-switch > input[type='checkbox']:is(:disabled, [aria-disabled='true'], [aria-disabled='true'] > *)::before {
+      background-color: GrayText;
+    }
+    .mn-switch > input[type='checkbox']:is(:disabled, [aria-disabled='true'], [aria-disabled='true'] > *):checked::before {
+      background-color: Canvas;
+    }
+    .mn-switch[data-mn-icons] > input[type='checkbox']:is(:disabled, [aria-disabled='true'], [aria-disabled='true'] > *):checked::after {
+      background-color: GrayText;
+    }
+    /* The same weight as the colors of the theme, which come before */
+    .mn-slider:is([data-mn-error], *) {
+      --_accent: Highlight;
+      --_on-accent: HighlightText;
+      --_rest: Canvas;
+      --_on-rest: CanvasText;
+    }
+    .mn-slider:is([aria-disabled='true'], :has(> input[type='range']:disabled)) {
+      --_accent: GrayText;
+      --_on-accent: Canvas;
+      --_rest: Canvas;
+      --_on-rest: GrayText;
+    }
+    .mn-slider:is([aria-disabled='true'], :has(> input[type='range']:disabled)):not([data-mn-icon='inactive']) > .mn-slider-icon {
+      color: Canvas;
+    }
+    .mn-slider :is(.mn-slider-active, .mn-slider-inactive, .mn-slider-segment, .mn-slider-handle, .mn-slider-thumb, .mn-slider-icon, .mn-slider-ticks) {
+      forced-color-adjust: none;
+    }
+    .mn-slider-inactive,
+    .mn-slider-segment:not([data-mn-part='active']) {
+      border: 1px solid var(--_on-rest);
+    }
+    .mn-slider-segment[data-mn-empty] {
+      display: none;
+    }
+    .mn-chip:is([aria-pressed='true'], [aria-selected='true'], [aria-checked='true']):not(:disabled, [aria-disabled='true']) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
+    .mn-chip:is(:disabled, [aria-disabled='true']) {
+      outline-color: GrayText;
+      color: GrayText;
+    }
+    .mn-chip::before {
+      forced-color-adjust: none;
+    }
+    .mn-slider-bubble {
+      border: 1px solid CanvasText;
+    }
+  }
+}

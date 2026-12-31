@@ -1,0 +1,15 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+packages/*/dist/
+*.tsbuildinfo
+
+# Logs & temp
+*.log
+.DS_Store
+Thumbs.db
+coverage/
+.tmp/
+
+# Working notes and captures
+docs/studies/

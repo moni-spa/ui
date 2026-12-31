@@ -1,0 +1,1287 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.components {
+  /* ==========================================================================
+   * DIALOG: a <dialog>, which comes with a spring
+   * ========================================================================== */
+  .mn-dialog {
+    --_dp: 24px;
+    /* On the base rule: the exit transition keeps display: flex once [open] is gone */
+    flex-direction: column;
+    min-inline-size: min(280px, calc(100vw - 32px));
+    max-inline-size: min(560px, calc(100vw - 32px));
+    max-block-size: calc(100dvh - 32px);
+    overflow-y: auto;
+    margin: auto;
+    padding: var(--_dp);
+    border: 0;
+    border-radius: var(--mn-shape-xl);
+    background-color: var(--mn-color-surface-container-high);
+    color: var(--mn-color-on-surface);
+    box-shadow: var(--mn-elevation-3);
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 12px;
+    /* It leaves faster than it comes */
+    transition:
+      opacity var(--mn-motion-effects-fast),
+      scale var(--mn-motion-effects-fast),
+      translate var(--mn-motion-effects-fast),
+      display var(--mn-motion-effects-fast) allow-discrete,
+      overlay var(--mn-motion-effects-fast) allow-discrete;
+  }
+
+  .mn-dialog[open] {
+    opacity: 1;
+    scale: none;
+    translate: none;
+    transition:
+      opacity var(--mn-motion-effects-default),
+      scale var(--mn-motion-spatial-default),
+      translate var(--mn-motion-spatial-default),
+      display var(--mn-motion-effects-default) allow-discrete,
+      overlay var(--mn-motion-effects-default) allow-discrete;
+  }
+
+  @starting-style {
+    .mn-dialog[open] {
+      opacity: 0;
+      scale: 0.9;
+      translate: 0 16px;
+    }
+  }
+
+  .mn-dialog::backdrop {
+    background-color: color-mix(in srgb, var(--mn-color-scrim) 32%, transparent);
+    opacity: 0;
+    transition:
+      opacity var(--mn-motion-effects-default),
+      display var(--mn-motion-effects-default) allow-discrete,
+      overlay var(--mn-motion-effects-default) allow-discrete;
+  }
+
+  .mn-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .mn-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .mn-dialog-icon {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 16px;
+    color: var(--mn-color-secondary);
+  }
+
+  .mn-dialog-icon > svg {
+    inline-size: 24px;
+    block-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .mn-dialog:has(> .mn-dialog-icon) > .mn-dialog-title {
+    text-align: center;
+  }
+
+  .mn-dialog > .mn-divider:not([data-mn-inset]) {
+    flex-shrink: 0;
+    margin-inline: calc(-1 * var(--_dp));
+    inline-size: calc(100% + 2 * var(--_dp));
+  }
+
+  .mn-dialog-title {
+    margin: 0 0 16px;
+    font-family: var(--mn-font-brand);
+    font-size: var(--mn-type-headline-small-size);
+    line-height: var(--mn-type-headline-small-line-height);
+    letter-spacing: var(--mn-type-headline-small-tracking);
+    font-weight: var(--mn-type-headline-small-weight);
+  }
+
+  .mn-dialog-title:has(+ .mn-dialog-actions) {
+    margin-block-end: 24px;
+  }
+
+  .mn-dialog-body {
+    margin: 0 0 24px;
+    color: var(--mn-color-on-surface-variant);
+    font-size: var(--mn-type-body-medium-size);
+    line-height: var(--mn-type-body-medium-line-height);
+    letter-spacing: var(--mn-type-body-medium-tracking);
+  }
+
+  /* Long content scrolls edge to edge between a pinned headline and pinned actions, with a divider on
+     each side that hides content. The 5px + 1px come out of the margins: they leave room for focus rings
+     and keep the 16dp and 24dp gaps. Short viewports scroll the whole dialog instead */
+  @media (min-height: 400px) {
+    .mn-dialog[open]:has(> .mn-dialog-body) {
+      display: flex;
+    }
+    .mn-dialog > .mn-dialog-body {
+      margin: -6px calc(-1 * var(--_dp)) 18px;
+      padding: 5px var(--_dp);
+      border-block: 1px solid transparent;
+      overflow-y: auto;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .mn-dialog-body {
+      /* Longhands: the minifier would fold the timeline into the shorthand, which browsers reject */
+      animation-name: mn-dialog-scroll-dividers;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(self block);
+    }
+    @keyframes mn-dialog-scroll-dividers {
+      0% { border-block-start-color: transparent; border-block-end-color: var(--mn-color-outline-variant); }
+      5%, 95% { border-block-color: var(--mn-color-outline-variant); }
+      100% { border-block-start-color: var(--mn-color-outline-variant); border-block-end-color: transparent; }
+    }
+  }
+
+  /*
+   * Out of its button and back to it, however it closes. `--_morph` says how to cover the button from where it ends.
+   * It weighs the same as `.mn-dialog[open]`, which moves in another way.
+   * Allowed !important: the script that places it writes another origin in its `style`.
+   */
+  [data-mn-morph]:is([open], *) {
+    transform-origin: 0 0 !important;
+    opacity: 1;
+    scale: none;
+    translate: none;
+    transition:
+      transform var(--mn-motion-spatial-default),
+      border-radius var(--mn-motion-spatial-default),
+      background-color var(--mn-motion-effects-default),
+      overlay var(--mn-motion-effects-default) allow-discrete;
+  }
+
+  /* Allowed !important: whatever its own shape and color are, also those written in its `style` */
+  [data-mn-morph]:is([data-mn-morph='start'], :not([open], :popover-open)) {
+    transform: var(--_morph, none) !important;
+    border-radius: var(--_morph-radius) !important;
+    background-color: var(--_morph-color) !important;
+  }
+
+  /* Allowed !important: with any transition of its own, it would be measured before it gets to its place */
+  [data-mn-morph]:not([data-mn-morph='']) {
+    transition: none !important;
+  }
+
+  [data-mn-morph]:not([open], :popover-open) {
+    opacity: 0;
+    transition:
+      opacity var(--mn-motion-spatial-fast-duration) cubic-bezier(0.4, 0, 1, 1),
+      transform var(--mn-motion-spatial-fast-clamped),
+      border-radius var(--mn-motion-spatial-fast-clamped),
+      background-color var(--mn-motion-effects-default),
+      display var(--mn-motion-spatial-fast-duration) allow-discrete,
+      overlay var(--mn-motion-spatial-fast-duration) allow-discrete;
+    /* What is inside leaves first: it would be read over the button */
+    & > * {
+      opacity: 0;
+      transition: opacity var(--mn-motion-effects-fast);
+    }
+  }
+
+  @media (max-width: 599.98px) {
+    .mn-dialog[data-mn-fullscreen] {
+      --_dp: 16px;
+      margin: 0;
+      inline-size: 100dvw;
+      max-inline-size: none;
+      block-size: 100dvh;
+      max-block-size: none;
+      border-radius: 0;
+      padding-block: max(var(--_dp), var(--mn-safe-top)) max(var(--_dp), var(--mn-safe-bottom));
+      padding-inline: max(var(--_dp), var(--mn-safe-inline-start)) max(var(--_dp), var(--mn-safe-inline-end));
+      &[open] { display: flex; flex-direction: column; }
+      & .mn-dialog-body { flex: 1 1 auto; overflow-y: auto; }
+    }
+  }
+
+  /* The confirming action goes last in a row and on top when the row wraps. */
+  .mn-dialog-actions {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* ==========================================================================
+   * SHEET: from below, from above or from a side. Its shadow has 32px more of its color behind the edge, for when
+   * the spring goes past
+   * ========================================================================== */
+  .mn-sheet {
+    --mn-density: 0;
+    position: fixed;
+    /* In a column also while it leaves: the rule of an open one stops counting at once, but the sheet is still
+       seen for a moment */
+    flex-direction: column;
+    margin: 0;
+    border: 0;
+    background-color: var(--mn-color-surface-container-low);
+    color: var(--mn-color-on-surface);
+    padding: 16px 24px max(24px, var(--mn-safe-bottom));
+    max-inline-size: none;
+    max-block-size: 90dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transition:
+      translate var(--mn-motion-effects-fast),
+      opacity var(--mn-motion-effects-fast),
+      display var(--mn-motion-effects-fast) allow-discrete,
+      overlay var(--mn-motion-effects-fast) allow-discrete;
+  }
+
+  .mn-sheet:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: -3px;
+  }
+
+  .mn-sheet[data-mn-edge='bottom'],
+  .mn-sheet:not([data-mn-edge]) {
+    inset: auto 0 0 0;
+    margin-inline: auto;
+    inline-size: min(640px, 100vw);
+    border-radius: var(--mn-shape-xl) var(--mn-shape-xl) 0 0;
+    /* Those 32px go before the shadow, so that they cover it */
+    box-shadow:
+      0 32px 0 0 var(--mn-color-surface-container-low),
+      var(--mn-elevation-1);
+    translate: 0 100%;
+  }
+
+  .mn-sheet[data-mn-edge='bottom']:not(:has(> .mn-sheet-handle-button)),
+  .mn-sheet:not([data-mn-edge]):not(:has(> .mn-sheet-handle-button)) {
+    padding-block-start: 24px;
+  }
+
+  /* In a wide window, 56px of room at the sides and above */
+  @media (min-width: 640.02px) {
+    .mn-sheet[data-mn-edge='bottom'],
+    .mn-sheet:not([data-mn-edge]) {
+      inline-size: min(640px, calc(100vw - 112px));
+      max-block-size: calc(100dvh - 56px);
+    }
+  }
+
+  /* From above */
+  .mn-sheet[data-mn-edge='top'] {
+    inset: 0 0 auto 0;
+    margin-inline: auto;
+    inline-size: min(640px, 100vw);
+    padding-block-start: max(16px, var(--mn-safe-top));
+    border-radius: 0 0 var(--mn-shape-xl) var(--mn-shape-xl);
+    box-shadow:
+      0 -32px 0 0 var(--mn-color-surface-container-low),
+      var(--mn-elevation-1);
+    translate: 0 -100%;
+  }
+
+  .mn-sheet[data-mn-edge='end'],
+  .mn-sheet[data-mn-edge='start'] {
+    --_sd: 1;
+    inset-block: 0;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    padding-block-start: max(24px, var(--mn-safe-top));
+    box-shadow:
+      calc(32px * var(--_sd)) 0 0 0 var(--mn-color-surface-container-low),
+      var(--mn-elevation-1);
+    translate: calc(100% * var(--_sd)) 0;
+  }
+
+  /* Part of the page: with a line at its edge instead of a color of its own */
+  .mn-sheet[data-mn-variant='standard']:is([data-mn-edge='start'], [data-mn-edge='end']) {
+    background-color: var(--mn-color-surface);
+    border-radius: 0;
+    border-inline-start: 1px solid var(--mn-color-outline-variant);
+    box-shadow: calc(32px * var(--_sd)) 0 0 0 var(--mn-color-surface);
+  }
+  .mn-sheet[data-mn-variant='standard'][data-mn-edge='start'] {
+    border-inline-start: 0;
+    border-inline-end: 1px solid var(--mn-color-outline-variant);
+  }
+  .mn-sheet[data-mn-has-back] {
+    padding-inline-start: 16px;
+  }
+
+  .mn-sheet[data-mn-edge='end'] {
+    inset-inline: auto 0;
+    inline-size: min(400px, 90vw);
+    border-start-start-radius: var(--mn-shape-lg);
+    border-end-start-radius: var(--mn-shape-lg);
+  }
+
+  .mn-sheet[data-mn-edge='start'] {
+    --_sd: -1;
+    inset-inline: 0 auto;
+    inline-size: min(320px, 86vw);
+    border-start-end-radius: var(--mn-shape-lg);
+    border-end-end-radius: var(--mn-shape-lg);
+  }
+
+  /* From right to left, the shadow and the way it comes turn round */
+  .mn-sheet[data-mn-edge='end']:dir(rtl) { --_sd: -1; }
+  .mn-sheet[data-mn-edge='start']:dir(rtl) { --_sd: 1; }
+
+  .mn-sheet::backdrop {
+    background-color: color-mix(in srgb, var(--mn-color-scrim) 32%, transparent);
+    opacity: 0;
+    transition:
+      opacity var(--mn-motion-effects-default),
+      display var(--mn-motion-effects-default) allow-discrete,
+      overlay var(--mn-motion-effects-default) allow-discrete;
+  }
+
+  .mn-sheet:is([open], :popover-open) {
+    translate: none;
+    transition:
+      translate var(--mn-motion-spatial-default),
+      opacity var(--mn-motion-effects-default),
+      display var(--mn-motion-spatial-default) allow-discrete,
+      overlay var(--mn-motion-spatial-default) allow-discrete;
+  }
+
+  .mn-sheet[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .mn-sheet[data-mn-edge='bottom']:is([open], :popover-open),
+    .mn-sheet:not([data-mn-edge]):is([open], :popover-open) {
+      translate: 0 100%;
+    }
+    .mn-sheet[data-mn-edge='top']:is([open], :popover-open) {
+      translate: 0 -100%;
+    }
+    .mn-sheet:is([data-mn-edge='start'], [data-mn-edge='end']):is([open], :popover-open) {
+      translate: calc(100% * var(--_sd)) 0;
+    }
+    .mn-sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Apart from the edge: 16px around and 28px corners. Below 480px it goes back to it */
+  .mn-sheet[data-mn-detached]:is([data-mn-edge='start'], [data-mn-edge='end']) {
+    inset-block: 16px;
+    block-size: calc(100dvh - 32px);
+    border-radius: var(--mn-shape-xl);
+    border: 1px solid var(--mn-color-outline-variant);
+    box-shadow: var(--mn-elevation-2);
+    &[data-mn-edge='end'] { inset-inline-end: 16px; }
+    &[data-mn-edge='start'] { inset-inline-start: 16px; }
+  }
+
+  @media (max-width: 479.98px) {
+    .mn-sheet[data-mn-detached]:is([data-mn-edge='start'], [data-mn-edge='end']) {
+      inset: 0;
+      block-size: 100dvh;
+      inline-size: 100dvw;
+      border-radius: 0;
+      border: 0;
+    }
+  }
+
+  .mn-sheet[data-mn-dragging] {
+    transition: none;
+  }
+
+  .mn-sheet:is([open], :popover-open):has(> .mn-sheet-content) {
+    display: flex;
+    overflow: hidden;
+  }
+
+  .mn-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-end: 12px;
+  }
+
+  /* The buttons at both ends of its header line up by their icon, not by their edge */
+  .mn-sheet-header > .mn-icon-button:not([data-mn-variant='filled'], [data-mn-variant='tonal'], [data-mn-variant='outlined']):first-child {
+    margin-inline-start: -8px;
+  }
+
+  .mn-sheet-header > .mn-icon-button:not([data-mn-variant='filled'], [data-mn-variant='tonal'], [data-mn-variant='outlined']):last-child {
+    margin-inline-end: -8px;
+  }
+
+  .mn-sheet-content {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    min-block-size: 0;
+    scroll-padding-bottom: max(24px, var(--mn-safe-bottom));
+  }
+
+  .mn-sheet-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-block-start: 16px;
+    margin-block-start: 16px;
+    border-block-start: 1px solid var(--mn-color-outline-variant);
+  }
+
+  .mn-sheet-side-handle {
+    position: absolute;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    inline-size: 16px;
+    block-size: 64px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+
+  .mn-sheet-side-handle::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    left: 50%;
+    inline-size: var(--mn-touch-target);
+    block-size: max(64px, var(--mn-touch-target));
+    translate: -50% -50%;
+  }
+
+  .mn-sheet[data-mn-edge='end'] > .mn-sheet-side-handle {
+    inset-inline-start: 2px;
+  }
+
+  .mn-sheet[data-mn-edge='start'] > .mn-sheet-side-handle {
+    inset-inline-end: 2px;
+  }
+
+  .mn-sheet-side-handle::before {
+    content: '';
+    inline-size: 4px;
+    block-size: 44px;
+    border-radius: var(--mn-shape-full);
+    background-color: var(--mn-color-on-surface-variant);
+    opacity: 0.45;
+    transition: opacity var(--mn-motion-effects-fast), background-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-sheet-side-handle:hover::before,
+  .mn-sheet-side-handle:focus-visible::before {
+    opacity: 0.9;
+    background-color: var(--mn-color-primary);
+  }
+
+  /* ==========================================================================
+   * SHEET WITH STOPS: it can be dragged from one height to another
+   * ========================================================================== */
+  .mn-sheet[data-mn-detents] {
+    /* The highest stop leaves 72px above, and keeps its round corners */
+    block-size: calc(100dvh - 72px);
+    max-block-size: calc(100dvh - 72px);
+    /* Closed, it waits under the window: that way it goes down however it is closed. It weighs more than the
+       general rule of an open sheet */
+    translate: 0 100%;
+    transition:
+      translate var(--mn-motion-spatial-default),
+      display var(--mn-motion-spatial-default) allow-discrete,
+      overlay var(--mn-motion-spatial-default) allow-discrete;
+  }
+
+  .mn-sheet[data-mn-detents]:is([open], :popover-open) {
+    translate: 0 var(--_sheet-y, 0px);
+  }
+
+  @starting-style {
+    .mn-sheet[data-mn-detents]:is([open], :popover-open) {
+      translate: 0 100%;
+    }
+  }
+
+  .mn-sheet[data-mn-detents][data-mn-dragging] {
+    transition: none;
+  }
+
+  /* At a lower stop the end of the sheet is under the edge of the window: whatever scrolls in it
+     gets that much room at the end, so that the last thing can always be reached. */
+  .mn-sheet[data-mn-detents] > .mn-sheet-content {
+    padding-block-end: max(0px, var(--_sheet-y, 0px));
+    transition: padding-block-end var(--mn-motion-spatial-default);
+  }
+
+  .mn-sheet[data-mn-detents]:not(:has(> .mn-sheet-content)) {
+    padding-block-end: calc(max(24px, var(--mn-safe-bottom)) + max(0px, var(--_sheet-y, 0px)));
+  }
+
+  .mn-sheet[data-mn-detents][data-mn-dragging] > .mn-sheet-content {
+    transition: none;
+  }
+
+  .mn-sheet-handle-button {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    min-block-size: 48px;
+    padding: 0;
+    margin: -8px 0 8px;
+    border: 0;
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .mn-sheet-handle-button:active {
+    cursor: grabbing;
+  }
+
+  .mn-sheet-handle-button::before {
+    content: '';
+    inline-size: 32px;
+    block-size: 4px;
+    border-radius: var(--mn-shape-full);
+    background-color: var(--mn-color-on-surface-variant);
+    opacity: 0.4;
+    transition: opacity var(--mn-motion-effects-fast), background-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-sheet-handle-button:hover::before {
+    opacity: 0.7;
+  }
+
+  .mn-sheet-handle-button:focus-visible {
+    outline: none;
+  }
+
+  .mn-sheet-handle-button:focus-visible::before {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: 6px;
+    background-color: var(--mn-color-primary);
+    opacity: 0.9;
+  }
+
+  /* ==========================================================================
+   * MENU: in one piece, or in groups that are apart
+   * ========================================================================== */
+  .mn-menu {
+    --_bg: var(--mn-color-surface-container-low);
+    --_fg: var(--mn-color-on-surface);
+
+    flex-direction: column;
+    /* Items of 44px with 4 between them, 4px from the edge */
+    gap: 4px;
+    margin: 0;
+    padding: 4px;
+    min-inline-size: 112px;
+    max-inline-size: min(280px, calc(100vw - 16px));
+    max-block-size: min(50dvh, 420px);
+    overflow-y: auto;
+    border: 0;
+    border-radius: var(--mn-shape-lg);
+    background-color: var(--_bg);
+    color: var(--_fg);
+    box-shadow: var(--mn-elevation-2);
+    opacity: 0;
+    scale: 0.94;
+    transform-origin: top left;
+    transition:
+      opacity var(--mn-motion-effects-fast),
+      scale var(--mn-motion-effects-fast),
+      border-radius var(--mn-motion-spatial-fast),
+      display var(--mn-motion-effects-fast) allow-discrete,
+      overlay var(--mn-motion-effects-fast) allow-discrete;
+  }
+
+  /* While one of its submenus has the focus, the corners of the menu are less round */
+  .mn-menu[data-mn-submenu-open] {
+    border-radius: var(--mn-shape-md);
+  }
+
+  /* In groups: 2px between them, 16px corners outside and 8 inside. The shadow is the one of the whole menu,
+     because its box would cut the one of each group */
+  .mn-menu:has(> .mn-menu-group) {
+    padding: 0;
+    gap: 2px;
+    background-color: transparent;
+  }
+
+  .mn-menu-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px;
+    background-color: var(--_bg);
+    border-radius: var(--mn-shape-sm);
+    box-shadow: var(--mn-elevation-2);
+  }
+
+  .mn-menu-group:first-child {
+    border-start-start-radius: var(--mn-shape-lg);
+    border-start-end-radius: var(--mn-shape-lg);
+  }
+
+  .mn-menu-group:last-child {
+    border-end-start-radius: var(--mn-shape-lg);
+    border-end-end-radius: var(--mn-shape-lg);
+  }
+
+  .mn-menu[data-mn-variant='vibrant'] {
+    --_bg: var(--mn-color-tertiary-container);
+    --_fg: var(--mn-color-on-tertiary-container);
+  }
+  .mn-menu[data-mn-variant='vibrant'] :is(.mn-menu-item > svg, .mn-menu-item-supporting, .mn-menu-item-trailing, .mn-menu-label) {
+    color: inherit;
+  }
+
+  .mn-menu:is(:popover-open, [data-mn-open]) {
+    display: flex;
+    opacity: 1;
+    scale: none;
+    transition:
+      opacity var(--mn-motion-effects-fast),
+      scale var(--mn-motion-spatial-fast),
+      border-radius var(--mn-motion-spatial-fast),
+      display var(--mn-motion-effects-fast) allow-discrete,
+      overlay var(--mn-motion-effects-fast) allow-discrete;
+  }
+
+  @starting-style {
+    .mn-menu:is(:popover-open, [data-mn-open]) {
+      opacity: 0;
+      scale: 0.92;
+    }
+  }
+
+  /* It grows from the corner that is by its button. The script writes data-mn-placed once it knows the side;
+     until then, the one that was asked for counts */
+  .mn-menu:dir(rtl) {
+    transform-origin: top right;
+  }
+  .mn-menu:is([data-mn-placement='bottom-start'], [data-mn-placed='bottom-start']) {
+    transform-origin: top left;
+  }
+  .mn-menu:is([data-mn-placement='bottom-end'], [data-mn-placed='bottom-end']) {
+    transform-origin: top right;
+  }
+  .mn-menu:is([data-mn-placement='top-start'], [data-mn-placed='top-start']) {
+    transform-origin: bottom left;
+  }
+  .mn-menu:is([data-mn-placement='top-end'], [data-mn-placed='top-end']) {
+    transform-origin: bottom right;
+  }
+  .mn-menu:is([data-mn-placement='bottom'], [data-mn-placed='bottom']) {
+    transform-origin: top center;
+  }
+  .mn-menu:is([data-mn-placement='top'], [data-mn-placed='top']) {
+    transform-origin: bottom center;
+  }
+  .mn-menu:dir(rtl):is([data-mn-placement='bottom-start'], [data-mn-placed='bottom-start']) {
+    transform-origin: top right;
+  }
+  .mn-menu:dir(rtl):is([data-mn-placement='bottom-end'], [data-mn-placed='bottom-end']) {
+    transform-origin: top left;
+  }
+  .mn-menu:dir(rtl):is([data-mn-placement='top-start'], [data-mn-placed='top-start']) {
+    transform-origin: bottom right;
+  }
+  .mn-menu:dir(rtl):is([data-mn-placement='top-end'], [data-mn-placed='top-end']) {
+    transform-origin: bottom left;
+  }
+
+  /* With data-mn-anchored the browser places it, where it can; otherwise the script does */
+  @supports (anchor-name: --a) {
+    .mn-menu[data-mn-anchored] {
+      position: fixed;
+      inset: auto;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+    .mn-menu[data-mn-anchored][data-mn-placement='bottom-end'] {
+      position-area: block-end span-inline-start;
+    }
+    .mn-menu[data-mn-anchored][data-mn-placement='top-start'] {
+      position-area: block-start span-inline-end;
+    }
+    .mn-menu[data-mn-anchored][data-mn-placement='top-end'] {
+      position-area: block-start span-inline-start;
+    }
+    .mn-menu[data-mn-anchored][data-mn-placement='bottom'] {
+      position-area: block-end span-all;
+      justify-self: anchor-center;
+    }
+    .mn-menu[data-mn-anchored][data-mn-placement='top'] {
+      position-area: block-start span-all;
+      justify-self: anchor-center;
+    }
+    .mn-menu[data-mn-anchored][data-mn-placement='end'] {
+      position-area: inline-end span-block-end;
+    }
+    .mn-menu[data-mn-anchored][data-mn-placement='start'] {
+      position-area: inline-start span-block-end;
+    }
+  }
+
+  .mn-menu-label {
+    display: flex;
+    align-items: center;
+    min-block-size: 32px;
+    margin-block: -2px;
+    padding-inline: 12px 4px;
+    font-size: var(--mn-type-label-large-size);
+    line-height: var(--mn-type-label-large-line-height);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    font-weight: var(--mn-type-label-large-weight);
+    color: var(--mn-color-on-surface-variant);
+    user-select: none;
+  }
+
+  .mn-menu-item {
+    --_corner-above: var(--mn-shape-xs);
+    --_corner-below: var(--mn-shape-xs);
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: max(40px, calc(44px + var(--mn-density) * 2px));
+    padding: 8px 12px;
+    border: 0;
+    border-radius: var(--_corner-above) var(--_corner-above) var(--_corner-below) var(--_corner-below);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--mn-type-label-large-size);
+    font-weight: var(--mn-type-label-large-weight);
+    line-height: var(--mn-type-label-large-line-height);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--mn-motion-effects-fast),
+      --_corner-above var(--mn-motion-spatial-fast),
+      --_corner-below var(--mn-motion-spatial-fast),
+      --_ripple-hover var(--mn-motion-effects-fast),
+      var(--_ripple-time);
+  }
+
+  /* The first and the last one follow the corners of the menu: 16 − 4 = 12px */
+  .mn-menu > .mn-menu-item:first-child,
+  .mn-menu-group:first-child > .mn-menu-item:first-child {
+    --_corner-above: var(--mn-shape-md);
+  }
+
+  .mn-menu > .mn-menu-item:last-child,
+  .mn-menu-group:last-child > .mn-menu-item:last-child {
+    --_corner-below: var(--mn-shape-md);
+  }
+
+  .mn-menu-item:has(.mn-menu-item-supporting) {
+    padding-block: 12px;
+  }
+
+  .mn-menu-item > svg,
+  .mn-menu-item-trailing > svg {
+    inline-size: 20px;
+    block-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .mn-menu-item > svg {
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-menu-item-supporting {
+    display: block;
+    font-size: var(--mn-type-body-medium-size);
+    font-weight: var(--mn-type-body-medium-weight);
+    letter-spacing: var(--mn-type-body-medium-tracking);
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-menu-item-trailing {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  /* The option of an open submenu stays lit while the pointer is on it */
+  .mn-menu-item:is(:hover, [aria-expanded='true']):not(:disabled, [aria-disabled='true']) {
+    --_ripple-hover: var(--mn-state-hover);
+  }
+
+  .mn-menu-item:focus-visible {
+    --_ripple-hover: var(--mn-state-focus);
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: -3px;
+  }
+
+  .mn-menu-item:not(:disabled, [aria-disabled='true']):active {
+    --_ripple-hover: var(--mn-state-press);
+    --_corner-above: var(--mn-shape-md);
+    --_corner-below: var(--mn-shape-md);
+  }
+
+  .mn-menu-item:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .mn-menu-divider {
+    border: 0;
+    block-size: 1px;
+    margin: 0 8px;
+    background-color: var(--mn-color-outline-variant);
+  }
+
+  /* In a long list, the gap between groups becomes a line while it scrolls */
+  .mn-menu-gap {
+    display: block;
+    block-size: 1px;
+    margin-inline: 8px;
+    border-block-start: 1px solid transparent;
+    transition: border-color var(--mn-motion-effects-fast);
+  }
+  .mn-menu[data-mn-scrolled] .mn-menu-gap {
+    border-block-start-color: var(--mn-color-outline-variant);
+  }
+
+  .mn-menu-item[aria-checked='true'],
+  .mn-menu-item[aria-selected='true'] {
+    --_corner-above: var(--mn-shape-md);
+    --_corner-below: var(--mn-shape-md);
+    background-color: var(--mn-color-tertiary-container);
+    color: var(--mn-color-on-tertiary-container);
+  }
+
+  .mn-menu[data-mn-variant='vibrant'] .mn-menu-item:is([aria-checked='true'], [aria-selected='true']) {
+    background-color: var(--mn-color-tertiary);
+    color: var(--mn-color-on-tertiary);
+  }
+
+  .mn-menu-item:is([aria-checked='true'], [aria-selected='true']) > svg,
+  .mn-menu-item:is([aria-checked='true'], [aria-selected='true']) :is(.mn-menu-item-supporting, .mn-menu-item-trailing) {
+    color: inherit;
+  }
+
+  @supports (corner-shape: squircle) {
+    .mn-menu-group {
+      corner-shape: var(--mn-corner-family);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .mn-menu:has(> .mn-menu-group) {
+      border: 0;
+    }
+    .mn-menu-group {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+    .mn-menu-item:is([aria-checked='true'], [aria-selected='true']) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .mn-command-item[data-mn-active] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  /* ==========================================================================
+   * SNACKBAR: from 344 to 672px, below or above
+   * ========================================================================== */
+  .mn-snackbar {
+    position: fixed;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 8px;
+    inset-block-start: auto;
+    inset-block-end: max(20px, var(--mn-safe-bottom));
+    inset-inline: 0;
+    margin-block: 0;
+    margin-inline: auto;
+    inline-size: fit-content;
+    min-inline-size: min(344px, calc(100vw - 32px));
+    max-inline-size: min(672px, calc(100vw - 32px));
+    min-block-size: 48px;
+    padding: 4px 16px;
+    border: 0;
+    border-radius: var(--mn-shape-xs);
+    background-color: var(--mn-color-inverse-surface);
+    color: var(--mn-color-inverse-on-surface);
+    box-shadow: var(--mn-elevation-3);
+    font-family: var(--mn-font-plain);
+    font-size: var(--mn-type-body-medium-size);
+    line-height: var(--mn-type-body-medium-line-height);
+    letter-spacing: var(--mn-type-body-medium-tracking);
+    overflow-wrap: anywhere;
+    transform-origin: center bottom;
+    opacity: 0;
+    /* It leaves by fading: that way its text is not squashed */
+    transition:
+      opacity 75ms var(--mn-easing-emphasized-accelerate),
+      display 75ms allow-discrete,
+      overlay 75ms allow-discrete;
+  }
+
+  .mn-snackbar:has(> .mn-snackbar-action) {
+    padding-inline-end: 8px;
+  }
+
+  .mn-snackbar:has(> .mn-snackbar-close) {
+    padding-inline-end: 48px;
+  }
+
+  .mn-snackbar[data-mn-position='top'] {
+    inset-block-start: max(20px, var(--mn-safe-top));
+    inset-block-end: auto;
+    transform-origin: center top;
+  }
+
+  .mn-snackbar > span:first-child {
+    flex: 1 1 200px;
+    /* Margin, not padding: a clamped third line would show through the padding */
+    margin-block: 10px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* An action longer than the space left moves below the text */
+  .mn-snackbar:has(> .mn-snackbar-close) > span:first-child {
+    flex-basis: 160px;
+  }
+
+  .mn-snackbar:popover-open,
+  .mn-snackbar[data-mn-open] {
+    display: flex;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--mn-motion-effects-fast),
+      transform 150ms var(--mn-easing-emphasized-decelerate),
+      display var(--mn-motion-effects-fast) allow-discrete,
+      overlay var(--mn-motion-effects-fast) allow-discrete;
+  }
+
+  @starting-style {
+    .mn-snackbar:popover-open,
+    .mn-snackbar[data-mn-open] {
+      opacity: 0;
+      transform: scaleY(0.2);
+    }
+  }
+
+  .mn-snackbar-action,
+  .mn-snackbar-close {
+    position: relative;
+    border: 0;
+    background: transparent;
+    color: var(--mn-color-inverse-primary);
+    font-family: inherit;
+    font-size: var(--mn-type-label-large-size);
+    line-height: var(--mn-type-label-large-line-height);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    font-weight: var(--mn-type-label-large-weight);
+    cursor: pointer;
+    min-block-size: 40px;
+    padding: 8px 12px;
+    border-radius: var(--mn-shape-full);
+    margin-inline-start: auto;
+    transition:
+      background-color var(--mn-motion-effects-fast),
+      var(--_ripple-time);
+  }
+
+  .mn-snackbar-action:hover,
+  .mn-snackbar-close:hover {
+    background-color: color-mix(in srgb, currentColor var(--mn-state-hover), transparent);
+  }
+
+  .mn-snackbar-action:active,
+  .mn-snackbar-close:active {
+    background-color: color-mix(in srgb, currentColor var(--mn-state-press), transparent);
+  }
+
+  /* Always at the end and centered, however many lines the text and the action take */
+  .mn-snackbar-close {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 4px;
+    margin: auto 0;
+    color: var(--mn-color-inverse-on-surface);
+    inline-size: 40px;
+    block-size: 40px;
+    padding: 8px;
+    /* A text glyph (×) is drawn as large as the 24px icon */
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .mn-snackbar-close > svg:not([width]) {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+
+  .mn-snackbar-action:focus-visible,
+  .mn-snackbar-close:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-color-inverse-primary);
+    outline-offset: var(--mn-focus-offset);
+  }
+
+  .mn-snackbar-action::after,
+  .mn-snackbar-close::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    left: 50%;
+    min-inline-size: var(--mn-touch-target);
+    min-block-size: var(--mn-touch-target);
+    inline-size: 100%;
+    block-size: 100%;
+    translate: -50% -50%;
+  }
+
+  /* ==========================================================================
+   * TOOLTIP: one line, or a box of up to 320px with a title and buttons, which stays while the pointer is on it
+   * ========================================================================== */
+  .mn-tooltip {
+    margin: 4px;
+    min-block-size: 24px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--mn-shape-xs);
+    background-color: var(--mn-color-inverse-surface);
+    color: var(--mn-color-inverse-on-surface);
+    font-size: var(--mn-type-body-small-size);
+    line-height: var(--mn-type-body-small-line-height);
+    letter-spacing: var(--mn-type-body-small-tracking);
+    max-inline-size: min(200px, calc(100vw - 16px));
+    box-shadow: none;
+    opacity: 0;
+    scale: 0.94;
+    transition:
+      opacity var(--mn-motion-effects-fast),
+      scale var(--mn-motion-spatial-fast),
+      display var(--mn-motion-effects-fast) allow-discrete,
+      overlay var(--mn-motion-effects-fast) allow-discrete;
+  }
+
+  .mn-tooltip[data-mn-superseded] {
+    transition: none;
+  }
+
+  /* Out of the way until its behavior looks after it */
+  .mn-tooltip:not([popover], [data-mn-open]) {
+    display: none;
+  }
+
+  .mn-tooltip > p {
+    margin: 0;
+  }
+
+  .mn-tooltip[data-mn-variant='rich'] {
+    padding: 12px 16px 8px;
+    border-radius: var(--mn-shape-md);
+    background-color: var(--mn-color-surface-container);
+    color: var(--mn-color-on-surface-variant);
+    font-size: var(--mn-type-body-medium-size);
+    line-height: var(--mn-type-body-medium-line-height);
+    letter-spacing: var(--mn-type-body-medium-tracking);
+    max-inline-size: min(320px, calc(100vw - 16px));
+    box-shadow: var(--mn-elevation-2);
+  }
+  /* 8px under the 40px text buttons; without them the text keeps the same 12px as the top */
+  .mn-tooltip[data-mn-variant='rich']:not(:has(.mn-tooltip-actions)) {
+    padding-block-end: 12px;
+  }
+
+  .mn-tooltip-title {
+    margin: 0 0 4px;
+    font-size: var(--mn-type-title-small-size);
+    line-height: var(--mn-type-title-small-line-height);
+    letter-spacing: var(--mn-type-title-small-tracking);
+    font-weight: var(--mn-type-title-small-weight);
+  }
+
+  .mn-tooltip-actions {
+    display: flex;
+    gap: 8px;
+    margin-block-start: 12px;
+  }
+  .mn-tooltip-actions > .mn-button[data-mn-variant='text']:first-child {
+    margin-inline-start: -12px;
+  }
+
+  @supports (corner-shape: squircle) {
+    .mn-dialog,
+    .mn-sheet,
+    .mn-menu {
+      corner-shape: var(--mn-corner-family);
+    }
+  }
+
+  .mn-tooltip:is(:popover-open, [data-mn-open]) {
+    opacity: 1;
+    scale: none;
+  }
+
+  @starting-style {
+    .mn-tooltip:is(:popover-open, [data-mn-open]) {
+      opacity: 0;
+      scale: 0.92;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mn-snackbar:is(:popover-open, [data-mn-open]) {
+      transition: opacity var(--mn-motion-effects-fast), display var(--mn-motion-effects-fast) allow-discrete, overlay var(--mn-motion-effects-fast) allow-discrete;
+    }
+    @starting-style {
+      .mn-snackbar:is(:popover-open, [data-mn-open]) {
+        transform: none;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .mn-dialog,
+    .mn-sheet,
+    .mn-menu,
+    .mn-snackbar,
+    .mn-tooltip,
+    .mn-command-palette-dialog {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+    .mn-sheet-handle-button::before,
+    .mn-sheet-side-handle::before {
+      background-color: CanvasText;
+      opacity: 1;
+    }
+  }
+
+  /* ==========================================================================
+   * COMMAND PALETTE
+   * ========================================================================== */
+  .mn-command-palette-dialog {
+    inline-size: min(560px, calc(100vw - 32px));
+    max-block-size: min(72dvh, 520px);
+    padding: 0;
+    overflow: hidden;
+    flex-direction: column;
+    border-radius: var(--mn-shape-xl);
+  }
+
+  .mn-command-palette-dialog[open] {
+    display: flex;
+  }
+
+  .mn-command-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-inline: 16px;
+    border-block-end: 1px solid var(--mn-color-outline-variant);
+  }
+
+  .mn-command-header > svg {
+    flex-shrink: 0;
+    inline-size: 24px;
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-command-input {
+    inline-size: 100%;
+    block-size: 64px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--mn-type-body-large-size);
+    letter-spacing: var(--mn-type-body-large-tracking);
+    outline: none;
+  }
+
+  .mn-command-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mn-command-group-label {
+    padding: 6px 12px 4px;
+    font-size: var(--mn-type-label-medium-size);
+    letter-spacing: var(--mn-type-label-medium-tracking);
+    font-weight: var(--mn-type-label-medium-emphasized-weight);
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-command-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 44px;
+    padding: 8px 12px;
+    border-radius: var(--mn-shape-md);
+    cursor: pointer;
+    color: var(--mn-color-on-surface);
+  }
+
+  /* Only one is marked: the pointer moves the mark of the arrow keys */
+  .mn-command-item[data-mn-active] {
+    background-color: var(--mn-color-secondary-container);
+    color: var(--mn-color-on-secondary-container);
+  }
+
+  .mn-command-item[aria-disabled='true'] {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
+  .mn-command-item-label {
+    margin-inline-end: auto;
+  }
+
+  .mn-command-item-desc {
+    font-size: var(--mn-type-body-small-size);
+    letter-spacing: var(--mn-type-body-small-tracking);
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-command-shortcut {
+    padding: 2px 6px;
+    border-radius: var(--mn-shape-xs);
+    background-color: var(--mn-color-surface-container-highest);
+    color: var(--mn-color-on-surface-variant);
+    font-family: var(--mn-font-mono, monospace);
+    font-size: var(--mn-type-label-small-size);
+    letter-spacing: var(--mn-type-label-small-tracking);
+  }
+
+  .mn-command-empty {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--mn-color-on-surface-variant);
+    font-size: var(--mn-type-body-medium-size);
+    letter-spacing: var(--mn-type-body-medium-tracking);
+  }
+}

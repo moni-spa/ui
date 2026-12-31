@@ -1,0 +1,492 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.components {
+  /* ==========================================================================
+   * FAB: 56, 80 or 96px, and also with text
+   * ========================================================================== */
+  .mn-fab {
+    --_size: 56px;
+    --_radius: var(--mn-shape-lg);
+    --_icon: 24px;
+    --_bg: var(--mn-color-primary-container);
+    --_fg: var(--mn-color-on-primary-container);
+    --_shadow: var(--mn-elevation-3);
+    --_shadow-hover: var(--mn-elevation-4);
+    --_fab-open-scale: 1;
+    --_fab-morph-duration: 130ms;
+
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: 100% 0%;
+    scale: 1;
+    gap: 8px;
+    min-inline-size: var(--_size);
+    block-size: var(--_size);
+    min-block-size: var(--_size); /* a short column, like a rail in landscape, must not squash it */
+    padding-inline: 16px;
+    border: 0;
+    border-radius: var(--_radius);
+    background-color: var(--_bg);
+    color: var(--_fg);
+    box-shadow: var(--_shadow);
+    font-family: var(--mn-font-plain);
+    font-size: var(--mn-type-title-medium-size);
+    line-height: var(--mn-type-title-medium-line-height);
+    letter-spacing: var(--mn-type-title-medium-tracking);
+    font-weight: var(--mn-type-title-medium-weight);
+    cursor: pointer;
+    user-select: none;
+    /* The text takes it from here: that way its width can go from `auto` to 0 and the button folds smoothly */
+    interpolate-size: allow-keywords;
+    transition:
+      padding var(--mn-motion-spatial-fast),
+      gap var(--mn-motion-spatial-fast),
+      border-radius var(--mn-motion-effects-fast),
+      box-shadow var(--mn-motion-effects-fast),
+      transform var(--mn-motion-spatial-fast),
+      scale var(--_fab-morph-duration) var(--mn-motion-spatial-fast-easing),
+      background-color var(--mn-motion-effects-fast),
+      color var(--mn-motion-effects-fast);
+  }
+
+  .mn-fab svg {
+    inline-size: var(--_icon);
+    block-size: var(--_icon);
+    flex-shrink: 0;
+    transition: rotate var(--_fab-morph-duration) var(--mn-motion-spatial-fast-clamped-easing);
+  }
+
+  /* The text: it gets narrower and fades when the button folds */
+  .mn-fab > span {
+    white-space: nowrap;
+    overflow: hidden;
+    transition:
+      inline-size var(--mn-motion-spatial-fast),
+      opacity var(--mn-motion-effects-fast);
+  }
+
+  .mn-fab[aria-expanded='true'] {
+    --_fab-morph-duration: var(--mn-duration-medium2);
+    border-radius: calc(var(--_size) / 2);
+    scale: var(--_fab-open-scale);
+  }
+
+  .mn-fab[aria-expanded='true'] svg {
+    rotate: 45deg;
+    animation: mn-fab-icon-in var(--_fab-morph-duration) var(--mn-motion-spatial-fast-easing);
+  }
+
+  /* The cross that closes the menu is 20px */
+  .mn-fab[aria-haspopup='menu'][aria-expanded='true'] svg {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  @keyframes mn-fab-icon-in {
+    from { rotate: 0deg; scale: 0.4; }
+    to { rotate: 45deg; scale: 1; }
+  }
+
+  /* It shrinks towards the side of the menu, also from right to left */
+  .mn-fab[data-mn-direction='start'] { transform-origin: 0% 0%; }
+  .mn-fab[data-mn-direction='down'] { transform-origin: 100% 100%; }
+  .mn-fab:dir(rtl) { transform-origin: 0% 0%; }
+  .mn-fab[data-mn-direction='start']:dir(rtl) { transform-origin: 100% 0%; }
+  .mn-fab[data-mn-direction='down']:dir(rtl) { transform-origin: 0% 100%; }
+
+  .mn-fab[data-mn-size='m'] {
+    --_size: 80px;
+    --_radius: var(--mn-shape-lg-inc);
+    --_icon: 28px;
+    --_fab-open-scale: 0.7;
+    padding-inline: 24px;
+    font-size: var(--mn-type-title-large-size);
+    line-height: var(--mn-type-title-large-line-height);
+    letter-spacing: var(--mn-type-title-large-tracking);
+    font-weight: var(--mn-type-title-large-weight);
+  }
+
+  .mn-fab[data-mn-size='l'] {
+    --_size: 96px;
+    --_radius: var(--mn-shape-xl);
+    --_icon: 36px;
+    --_fab-open-scale: 0.5833;
+    padding-inline: 28px;
+    font-size: var(--mn-type-headline-small-size);
+    line-height: var(--mn-type-headline-small-line-height);
+    letter-spacing: var(--mn-type-headline-small-tracking);
+    font-weight: var(--mn-type-headline-small-weight);
+  }
+
+  /* With text, each size has its own measures: 16px at the sides and 8 to the icon (56px, title-medium), 26 and 12
+     (80px, title-large), and 28 and 16 (96px, headline-small) */
+  .mn-fab[data-mn-size='m']:where(:has(> span)) {
+    gap: 12px;
+    padding-inline: 26px;
+  }
+
+  .mn-fab[data-mn-size='l']:where(:has(> span)) {
+    gap: 16px;
+    padding-inline: 28px;
+  }
+
+  .mn-fab[data-mn-variant='secondary-container'] {
+    --_bg: var(--mn-color-secondary-container);
+    --_fg: var(--mn-color-on-secondary-container);
+  }
+  .mn-fab[data-mn-variant='tertiary-container'] {
+    --_bg: var(--mn-color-tertiary-container);
+    --_fg: var(--mn-color-on-tertiary-container);
+  }
+
+  /* A soft color turns into its solid one while its menu is open */
+  .mn-fab:is([data-mn-variant='primary'], [aria-expanded='true']) {
+    --_bg: var(--mn-color-primary);
+    --_fg: var(--mn-color-on-primary);
+  }
+  .mn-fab:is([data-mn-variant='secondary'], [data-mn-variant='secondary-container'][aria-expanded='true']) {
+    --_bg: var(--mn-color-secondary);
+    --_fg: var(--mn-color-on-secondary);
+  }
+  .mn-fab:is([data-mn-variant='tertiary'], [data-mn-variant='tertiary-container'][aria-expanded='true']) {
+    --_bg: var(--mn-color-tertiary);
+    --_fg: var(--mn-color-on-tertiary);
+  }
+
+  .mn-fab[data-mn-lowered] {
+    --_shadow: var(--mn-elevation-1);
+    --_shadow-hover: var(--mn-elevation-2);
+  }
+
+  .mn-fab:not(:disabled, [aria-disabled='true']):hover {
+    box-shadow: var(--_shadow-hover);
+  }
+
+  .mn-fab:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+
+  .mn-fab:not(:disabled, [aria-disabled='true']):is(:active, [data-mn-rippling]) {
+    box-shadow: var(--_shadow);
+  }
+
+  .mn-fab:not(:disabled, [aria-disabled='true'], [aria-expanded='true']):active {
+    border-radius: calc(var(--_radius) * 0.65);
+  }
+
+  .mn-fab:is(:disabled, [aria-disabled='true']),
+  .mn-fab-menu-item:is(:disabled, [aria-disabled='true']) {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-container), transparent);
+    color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-content), transparent);
+    box-shadow: var(--mn-elevation-0);
+    cursor: not-allowed;
+  }
+
+  /* It can fold: its text closes and the button closes with it. With this padding the icon does not move */
+  .mn-fab[data-mn-collapsed] {
+    gap: 0;
+    padding-inline: calc((var(--_size) - var(--_icon)) / 2);
+    inline-size: fit-content;
+  }
+  .mn-fab[data-mn-collapsed] > span {
+    inline-size: 0;
+    opacity: 0;
+  }
+
+  /* ==========================================================================
+   * FAB MENU: its items come one after the other, starting from the button
+   * ========================================================================== */
+  .mn-fab-menu {
+    --_ring-pad: 6px;
+    --_fab-shift-x: var(--_ring-pad);
+    --_fab-shift-y: var(--_ring-pad);
+    display: none;
+    flex-direction: column;
+    align-items: flex-end;
+    inline-size: max-content;
+    gap: 4px;
+    margin: 0;
+    padding: var(--_ring-pad);
+    /* Without a height of its own: the script gives it one when there is little room, and it has to see how tall
+       it would be */
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    /* What the focus rings need is taken back here, so that the items line up with the button */
+    translate: var(--_fab-shift-x) var(--_fab-shift-y);
+  }
+
+  .mn-fab-menu:popover-open,
+  .mn-fab-menu[data-mn-open] {
+    display: flex;
+  }
+
+  /* Drawn in the page, without the script, it scrolls on its own */
+  .mn-fab-menu[data-mn-open]:not(:popover-open) {
+    max-block-size: calc(100dvh - 120px);
+    overflow-y: auto;
+  }
+
+  .mn-fab-menu[data-mn-direction='down'] { --_fab-shift-y: calc(var(--_ring-pad) * -1); }
+  .mn-fab-menu[data-mn-direction='start'] { --_fab-shift-x: calc(var(--_ring-pad) * -1); align-items: flex-start; }
+  .mn-fab-menu[data-mn-direction='up']:dir(rtl),
+  .mn-fab-menu[data-mn-direction='end']:dir(rtl),
+  .mn-fab-menu[data-mn-direction='down']:dir(rtl) { --_fab-shift-x: calc(var(--_ring-pad) * -1); }
+  .mn-fab-menu[data-mn-direction='start']:dir(rtl) { --_fab-shift-x: var(--_ring-pad); }
+
+  .mn-fab-menu-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 56px;
+    padding-inline: 24px;
+    border: 0;
+    border-radius: var(--mn-shape-full);
+    background-color: var(--mn-color-primary-container);
+    color: var(--mn-color-on-primary-container);
+    font-family: var(--mn-font-plain);
+    font-size: var(--mn-type-title-medium-size);
+    line-height: var(--mn-type-title-medium-line-height);
+    letter-spacing: var(--mn-type-title-medium-tracking);
+    font-weight: var(--mn-type-title-medium-weight);
+    white-space: nowrap;
+    cursor: pointer;
+    transform-origin: right;
+    /* Closed: each item is folded towards the button */
+    opacity: 0;
+    scale: 0.55 0.75;
+    pointer-events: none;
+    /* They leave fast and almost together */
+    transition:
+      opacity 110ms var(--mn-motion-effects-fast-easing) calc(var(--_stagger, 0) * 0.1ms),
+      scale 110ms var(--mn-motion-effects-fast-easing) calc(var(--_stagger, 0) * 0.1ms),
+      transform var(--mn-motion-spatial-fast),
+      --_ripple-hover var(--mn-motion-effects-fast),
+      var(--_ripple-time);
+  }
+
+  .mn-fab-menu-item svg {
+    inline-size: 24px;
+    block-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .mn-fab-menu[data-mn-direction='start'] .mn-fab-menu-item,
+  .mn-fab-menu:dir(rtl) .mn-fab-menu-item { transform-origin: left; }
+  .mn-fab-menu[data-mn-direction='start']:dir(rtl) .mn-fab-menu-item { transform-origin: right; }
+
+  /* They open from the side of the button, one after the other and from below */
+  .mn-fab-menu[data-mn-open] .mn-fab-menu-item {
+    opacity: 1;
+    scale: 1 1;
+    pointer-events: auto;
+    transition:
+      opacity var(--mn-motion-effects-fast) calc(var(--_stagger, 0) * 1ms),
+      scale 160ms var(--mn-motion-spatial-fast-easing) calc(var(--_stagger, 0) * 1ms),
+      transform var(--mn-motion-spatial-fast),
+      --_ripple-hover var(--mn-motion-effects-fast),
+      var(--_ripple-time);
+  }
+
+  /* The items take the soft color of their button */
+  .mn-fab-menu[data-mn-variant^='secondary'] .mn-fab-menu-item {
+    background-color: var(--mn-color-secondary-container);
+    color: var(--mn-color-on-secondary-container);
+  }
+  .mn-fab-menu[data-mn-variant^='tertiary'] .mn-fab-menu-item {
+    background-color: var(--mn-color-tertiary-container);
+    color: var(--mn-color-on-tertiary-container);
+  }
+
+  .mn-fab-menu-item:hover:not(:disabled, [aria-disabled='true']) {
+    --_ripple-hover: var(--mn-state-hover);
+  }
+
+  .mn-fab-menu-item:active:not(:disabled, [aria-disabled='true']) {
+    --_ripple-hover: var(--mn-state-press);
+  }
+
+  .mn-fab-menu-item:focus-visible {
+    --_ripple-hover: var(--mn-state-focus);
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+
+  /* ==========================================================================
+   * TOOLBAR: floating or along an edge, in a row or in a column, quiet or with a strong color
+   * ========================================================================== */
+  .mn-toolbar {
+    --_bg: var(--mn-color-surface-container);
+    --_fg: var(--mn-color-on-surface-variant);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-block-size: max(48px, calc(64px + var(--mn-density) * var(--mn-density-step)));
+    padding-inline: 8px;
+    padding-block: 8px;
+    border-radius: var(--mn-shape-full);
+    background-color: var(--_bg);
+    color: var(--_fg);
+    box-shadow: var(--mn-elevation-3);
+    transition:
+      translate var(--mn-motion-spatial-default),
+      visibility var(--mn-motion-spatial-default),
+      background-color var(--mn-motion-effects-default);
+  }
+
+  .mn-toolbar[data-mn-collapsed] {
+    min-block-size: 48px;
+    padding-block: 4px;
+  }
+  .mn-toolbar[data-mn-collapsed] .mn-button > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .mn-toolbar[data-mn-flat] {
+    box-shadow: var(--mn-elevation-0);
+  }
+
+  /* A chosen button, in the quiet one */
+  :is(.mn-toolbar:not([data-mn-variant='vibrant']), .mn-toolbar:not([data-mn-variant='vibrant']) > .mn-toolbar-group)
+    > .mn-icon-button:is(:not([data-mn-variant]), [data-mn-variant='standard']):is([aria-pressed='true'], [aria-checked='true']):not(:disabled, [aria-disabled='true']) {
+    --_bg: var(--mn-color-secondary-container);
+    --_fg: var(--mn-color-on-secondary-container);
+  }
+
+  .mn-toolbar[data-mn-variant='vibrant'] {
+    --_bg: var(--mn-color-primary-container);
+    --_fg: var(--mn-color-on-primary-container);
+  }
+
+  :is(.mn-toolbar[data-mn-variant='vibrant'], .mn-toolbar[data-mn-variant='vibrant'] > .mn-toolbar-group)
+    > :is(
+      .mn-icon-button:not([data-mn-variant]),
+      .mn-icon-button[data-mn-variant='standard'],
+      .mn-button[data-mn-variant='text']
+    ):not(:disabled, [aria-disabled='true']) {
+    --_fg: var(--mn-color-on-primary-container);
+  }
+
+  /* A chosen button, in the one with a strong color, also inside a group */
+  :is(.mn-toolbar[data-mn-variant='vibrant'], .mn-toolbar[data-mn-variant='vibrant'] > .mn-toolbar-group)
+    > .mn-button:is([aria-pressed='true'], [aria-checked='true']):not(:disabled, [aria-disabled='true']) {
+    --_bg: var(--mn-color-surface-container);
+    --_fg: var(--mn-color-on-surface);
+  }
+
+  /* In a floating one the chosen buttons stay round */
+  :is(.mn-toolbar:not([data-mn-docked]), .mn-toolbar:not([data-mn-docked]) > .mn-toolbar-group)
+    > :is(.mn-button, .mn-icon-button):is([aria-pressed='true'], [aria-checked='true']):not([data-mn-shape='square']) {
+    border-radius: var(--_radius);
+  }
+
+  .mn-toolbar[data-mn-orientation='vertical'] {
+    flex-direction: column;
+    min-block-size: auto;
+    min-inline-size: 64px;
+    padding-inline: 8px;
+    padding-block: 8px;
+  }
+
+  .mn-toolbar[data-mn-docked] {
+    display: flex;
+    align-self: stretch;
+    flex-shrink: 0;
+    inline-size: 100%;
+    min-inline-size: min(280px, 100%);
+    justify-content: space-between;
+    gap: 8px;
+    border-radius: 0;
+    box-shadow: none;
+    padding-inline: 16px;
+    padding-block-end: max(8px, var(--mn-safe-bottom));
+  }
+
+  @media (min-width: 600px) {
+    .mn-toolbar[data-mn-docked] {
+      justify-content: center;
+      gap: 12px;
+    }
+  }
+
+  @container mn-shell (inline-size < 600px) {
+    .mn-toolbar[data-mn-docked] {
+      justify-content: space-between;
+      gap: 4px;
+    }
+  }
+
+  /* Along an edge, the actions go at the start and the main one at the end */
+  .mn-toolbar[data-mn-docked] > .mn-button:last-child:not(.mn-icon-button) {
+    margin-inline-start: auto;
+  }
+
+  .mn-toolbar-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  @supports (corner-shape: squircle) {
+    .mn-fab {
+      corner-shape: var(--mn-corner-family);
+    }
+  }
+
+  .mn-toolbar[data-mn-scroll-exit] {
+    translate: var(--_toolbar-exit-translate, none);
+    transition: none;
+  }
+  .mn-toolbar[data-mn-scroll-exit][data-mn-settling] {
+    transition: translate var(--mn-motion-spatial-default);
+  }
+
+  .mn-toolbar[data-mn-hidden] {
+    translate: 0 calc(100% + 24px);
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mn-toolbar[data-mn-scroll-exit][data-mn-settling] {
+      transition: none;
+    }
+    .mn-fab,
+    .mn-fab svg,
+    .mn-fab-menu-item,
+    .mn-fab-menu[data-mn-open] .mn-fab-menu-item {
+      transition-duration: 1ms;
+      transition-delay: 0ms;
+    }
+    .mn-fab[aria-expanded='true'] svg {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .mn-fab,
+    .mn-toolbar,
+    .mn-fab-menu-item {
+      border: 1px solid ButtonText;
+      box-shadow: none;
+    }
+    .mn-fab-menu-item {
+      background-color: ButtonFace;
+      color: ButtonText;
+    }
+    .mn-fab:is(:disabled, [aria-disabled='true']),
+    .mn-fab-menu-item:is(:disabled, [aria-disabled='true']) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}

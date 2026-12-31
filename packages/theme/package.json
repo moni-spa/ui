@@ -1,0 +1,50 @@
+{
+  "name": "@moni-labs/ui-theme",
+  "version": "1.0.0",
+  "description": "Material Design 3 Expressive color themes from one color or a photo: 61 roles, 9 variants, 3 contrast levels, light and dark.",
+  "keywords": [
+    "material-design",
+    "material-3",
+    "material-3-expressive",
+    "design-system",
+    "ui",
+    "theme",
+    "dynamic-color",
+    "hct",
+    "dark-mode",
+    "color"
+  ],
+  "license": "MIT",
+  "author": "SebaBT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moni-spa/ui.git",
+    "directory": "packages/theme"
+  },
+  "homepage": "https://github.com/moni-spa/ui#readme",
+  "bugs": "https://github.com/moni-spa/ui/issues",
+  "type": "module",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@moni-labs/ui": "workspace:^"
+  },
+  "devDependencies": {
+    "@moni-labs/ui": "workspace:*",
+    "@material/material-color-utilities": "^0.4.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

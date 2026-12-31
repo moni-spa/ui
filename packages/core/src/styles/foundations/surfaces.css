@@ -1,0 +1,334 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.surfaces {
+  /**
+   * State layer and ripple, without extra elements nor listeners for each one. What can be pressed says how strong
+   * they are (`--_ripple-hover` and `--_ripple-press`) and its background paints them (at the end of this file).
+   * Without JavaScript the ripple starts from the middle; `installPress()` says where the pointer is, with
+   * `--mn-rx` and `--mn-ry`.
+   */
+  :where(.mn-interactive) {
+    position: relative;
+    transition: --_ripple-hover var(--mn-motion-effects-fast), var(--_ripple-time);
+  }
+
+  /* Buttons and FABs have it in a layer of their own, because their corners and their size move at the same time */
+  :where(.mn-button:not([aria-busy='true']), .mn-fab)::before {
+    --_ripple-hover: inherit;
+    --_ripple-press: inherit;
+    --_ripple-grow: inherit;
+
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--_bw, 0px) * -1);
+    border-radius: inherit;
+    transition: --_ripple-hover var(--mn-motion-effects-fast), var(--_ripple-time);
+  }
+
+  :where(.mn-interactive, .mn-button, .mn-fab):not(:disabled, [aria-disabled='true']):hover {
+    --_ripple-hover: var(--mn-state-hover);
+  }
+
+  :where(.mn-interactive, .mn-button, .mn-fab):not(:disabled, [aria-disabled='true']):focus-visible {
+    --_ripple-hover: var(--mn-state-focus);
+  }
+
+  :where(.mn-interactive):is(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+  }
+
+  /* Arrows and the like, in languages that are written from right to left */
+  [data-mn-flip-rtl]:dir(rtl) {
+    scale: -1 1;
+  }
+
+  /* The focus ring: 3px, 2px away. With data-mn-strong-focus it also moves */
+  :where(.mn-focus-ring):focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+
+  :where(.mn-focus-ring-inner):focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: calc(var(--mn-focus-width) * -1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-mn-strong-focus]
+      :where(.mn-focus-ring, .mn-button, .mn-fab, .mn-chip, .mn-tab, .mn-nav-item, .mn-menu-item):focus-visible {
+      animation:
+        mn-focus-grow 150ms var(--mn-easing-standard),
+        mn-focus-shrink 420ms 150ms var(--mn-easing-standard);
+    }
+
+    [data-mn-strong-focus] :where(.mn-focus-ring-inner):focus-visible {
+      animation:
+        mn-focus-inner-grow 150ms var(--mn-easing-standard),
+        mn-focus-inner-shrink 420ms 150ms var(--mn-easing-standard);
+    }
+  }
+
+  @keyframes mn-focus-grow {
+    from {
+      outline-width: 0px;
+    }
+    to {
+      outline-width: 7px;
+    }
+  }
+
+  @keyframes mn-focus-shrink {
+    from {
+      outline-width: 7px;
+    }
+    to {
+      outline-width: var(--mn-focus-width);
+    }
+  }
+
+  @keyframes mn-focus-inner-grow {
+    from {
+      outline-width: 0px;
+      outline-offset: 0px;
+    }
+    to {
+      outline-width: 7px;
+      outline-offset: -7px;
+    }
+  }
+
+  @keyframes mn-focus-inner-shrink {
+    from {
+      outline-width: 7px;
+      outline-offset: -7px;
+    }
+    to {
+      outline-width: var(--mn-focus-width);
+      outline-offset: calc(var(--mn-focus-width) * -1);
+    }
+  }
+
+  /* Comes and goes with the `hidden` attribute */
+  .mn-panel {
+    --_away: 0 0;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--mn-motion-effects-fast),
+      translate var(--mn-motion-spatial-default),
+      display var(--mn-motion-effects-fast) allow-discrete;
+  }
+  .mn-panel[data-mn-transition='slide-up'] {
+    --_away: 0 16px;
+  }
+  .mn-panel:is([data-mn-transition='slide-start']:dir(ltr), [data-mn-transition='slide-end']:dir(rtl)) {
+    --_away: 16px 0;
+  }
+  .mn-panel:is([data-mn-transition='slide-end']:dir(ltr), [data-mn-transition='slide-start']:dir(rtl)) {
+    --_away: -16px 0;
+  }
+  .mn-panel[hidden] {
+    opacity: 0;
+    translate: var(--_away);
+  }
+  @starting-style {
+    .mn-panel:not([hidden]) {
+      opacity: 0;
+      translate: var(--_away);
+    }
+  }
+
+  /* At least 48px to press, without another element */
+  :where(.mn-touch-target) {
+    position: relative;
+  }
+
+  :where(.mn-touch-target)::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    left: 50%;
+    min-inline-size: var(--mn-touch-target);
+    min-block-size: var(--mn-touch-target);
+    inline-size: 100%;
+    block-size: 100%;
+    translate: -50% -50%;
+    pointer-events: auto;
+  }
+
+  /* What floats over the page keeps the wheel; the same pieces drawn in the page let it go on */
+  :is(.mn-listbox, .mn-search-view-results, .mn-menu, .mn-dialog, .mn-dialog-body, .mn-sheet, .mn-sheet-content, .mn-nav-drawer, .mn-date-picker-years, .mn-date-picker-list, .mn-fab-menu):is(:modal, :popover-open, :is(:modal, :popover-open) *) {
+    overscroll-behavior: contain;
+  }
+
+  @media (forced-colors: active) {
+    :where(.mn-focus-ring, .mn-focus-ring-inner):focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}
+
+@layer mn.variants {
+  /* While something gets its first look: only what changes later moves */
+  [data-mn-no-animate],
+  [data-mn-no-animate]::before,
+  [data-mn-no-animate]::after,
+  [data-mn-no-animate] *,
+  [data-mn-no-animate] *::before,
+  [data-mn-no-animate] *::after {
+    transition-duration: 0s;
+    animation-duration: 0s;
+  }
+
+  /* The paint of the state layer and of the ripple, which grows from the pointer towards the middle. Most of them only
+     have it while they are being used, so a long list costs nothing at rest */
+  :where(
+    .mn-interactive,
+    .mn-chip,
+    .mn-menu-item,
+    .mn-fab-menu-item,
+    :is(
+      .mn-option,
+      .mn-tab,
+      .mn-nav-item,
+      .mn-nav-drawer-item,
+      .mn-snackbar-action,
+      .mn-snackbar-close,
+      .mn-time-picker-period > button,
+      .mn-accordion > summary,
+      :is(button, a, label, summary, [role='option'], [data-mn-interactive]).mn-list-item
+    ):is(:hover, :focus-visible, :active, [data-mn-rippling])
+  ),
+  :where(.mn-button:not([aria-busy='true']), .mn-fab)::before,
+  :where(.mn-card:is(button, a, [data-mn-interactive], :has(> .mn-card-action), [data-mn-dragging]), :is(button, a).mn-carousel-item)::after {
+    background-image:
+      linear-gradient(
+        color-mix(in srgb, currentColor var(--_ripple-hover), transparent),
+        color-mix(in srgb, currentColor var(--_ripple-hover), transparent)
+      ),
+      radial-gradient(
+        circle at calc(var(--mn-rx, 50%) + (50% - var(--mn-rx, 50%)) * var(--_ripple-grow))
+          calc(var(--mn-ry, 50%) + (50% - var(--mn-ry, 50%)) * var(--_ripple-grow)),
+        color-mix(in srgb, currentColor var(--_ripple-press), transparent) calc(15% + 100% * var(--_ripple-grow)),
+        transparent calc(21% + 140% * var(--_ripple-grow))
+      );
+  }
+
+  /* Pressing a control inside (a chip's remove button, a button in a card) does not ripple the container */
+  :where(
+    .mn-interactive,
+    .mn-button,
+    .mn-fab,
+    .mn-chip,
+    .mn-menu-item,
+    .mn-fab-menu-item,
+    .mn-option,
+    .mn-tab,
+    .mn-nav-item,
+    .mn-nav-drawer-item,
+    .mn-snackbar-action,
+    .mn-snackbar-close,
+    .mn-time-picker-period > button,
+    .mn-accordion > summary,
+    .mn-card:is(button, a, [data-mn-interactive], :has(> .mn-card-action)),
+    :is(button, a).mn-carousel-item,
+    .mn-list-item,
+    :is(.mn-checkbox, .mn-radio) > input
+  ):where(
+    [data-mn-rippling],
+    :active:not(:disabled, [aria-disabled='true'], [aria-disabled='true'] > *, :has(:is(a, button, input, select, textarea):not(.mn-card-action):active))
+  ) {
+    --_ripple-press: var(--mn-state-press);
+    --_ripple-grow: 1;
+    --_ripple-time: --_ripple-press 90ms linear, --_ripple-grow 420ms var(--mn-easing-standard);
+
+    @media (prefers-reduced-motion: reduce) {
+      --_ripple-time: --_ripple-press 90ms linear, --_ripple-grow 0s;
+    }
+  }
+
+  /* Two icons, or two texts, for a control that is on and off: chosen, open or the page where you are */
+  [data-mn-when='off']:is(:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-expanded='true'], [aria-current]:not([aria-current='false'])) > *, :is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-expanded='true'], [aria-current]:not([aria-current='false'])) > .mn-nav-item-pill *),
+  [data-mn-when='on']:not(:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-expanded='true'], [aria-current]:not([aria-current='false'])) > *, :is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-expanded='true'], [aria-current]:not([aria-current='false'])) > .mn-nav-item-pill *) {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    /* An icon with a color of its own would keep it, whatever background the system has */
+    :is(.mn-field-box, .mn-search-bar, .mn-search-view, .mn-list-item, .mn-menu-item, .mn-command-header) svg {
+      color: inherit;
+    }
+  }
+}
+
+@layer mn.utilities {
+  /* Shadows */
+  .mn-elevation-0 { box-shadow: var(--mn-elevation-0); }
+  .mn-elevation-1 { box-shadow: var(--mn-elevation-1); }
+  .mn-elevation-2 { box-shadow: var(--mn-elevation-2); }
+  .mn-elevation-3 { box-shadow: var(--mn-elevation-3); }
+  .mn-elevation-4 { box-shadow: var(--mn-elevation-4); }
+  .mn-elevation-5 { box-shadow: var(--mn-elevation-5); }
+
+  /* Corners */
+  .mn-round-none { border-radius: 0; }
+  .mn-round-xs { border-radius: var(--mn-shape-xs); }
+  .mn-round-sm { border-radius: var(--mn-shape-sm); }
+  .mn-round-md { border-radius: var(--mn-shape-md); }
+  .mn-round-lg { border-radius: var(--mn-shape-lg); }
+  .mn-round-lg-inc { border-radius: var(--mn-shape-lg-inc); }
+  .mn-round-xl { border-radius: var(--mn-shape-xl); }
+  .mn-round-xl-inc { border-radius: var(--mn-shape-xl-inc); }
+  .mn-round-xxl { border-radius: var(--mn-shape-xxl); }
+  .mn-round-full { border-radius: var(--mn-shape-full); }
+  .mn-circle { border-radius: 50%; aspect-ratio: 1; }
+  .mn-round-top { border-start-start-radius: var(--mn-shape-lg); border-start-end-radius: var(--mn-shape-lg); border-end-start-radius: 0; border-end-end-radius: 0; }
+  .mn-round-bottom { border-start-start-radius: 0; border-start-end-radius: 0; border-end-start-radius: var(--mn-shape-lg); border-end-end-radius: var(--mn-shape-lg); }
+  .mn-round-start { border-start-start-radius: var(--mn-shape-lg); border-end-start-radius: var(--mn-shape-lg); border-start-end-radius: 0; border-end-end-radius: 0; }
+  .mn-round-end { border-start-start-radius: 0; border-end-start-radius: 0; border-start-end-radius: var(--mn-shape-lg); border-end-end-radius: var(--mn-shape-lg); }
+
+  /* Borders */
+  .mn-border { border: 1px solid var(--mn-color-outline-variant); }
+  .mn-border-0 { border: 0; }
+
+  /* A color as the background, with the one of its text. Each class has the name of its color */
+  .mn-surface { background-color: var(--mn-color-surface); color: var(--mn-color-on-surface); }
+  .mn-surface-dim { background-color: var(--mn-color-surface-dim); color: var(--mn-color-on-surface); }
+  .mn-surface-bright { background-color: var(--mn-color-surface-bright); color: var(--mn-color-on-surface); }
+  .mn-surface-container-lowest { background-color: var(--mn-color-surface-container-lowest); color: var(--mn-color-on-surface); }
+  .mn-surface-container-low { background-color: var(--mn-color-surface-container-low); color: var(--mn-color-on-surface); }
+  .mn-surface-container { background-color: var(--mn-color-surface-container); color: var(--mn-color-on-surface); }
+  .mn-surface-container-high { background-color: var(--mn-color-surface-container-high); color: var(--mn-color-on-surface); }
+  .mn-surface-container-highest { background-color: var(--mn-color-surface-container-highest); color: var(--mn-color-on-surface); }
+  .mn-inverse-surface { background-color: var(--mn-color-inverse-surface); color: var(--mn-color-inverse-on-surface); }
+  .mn-transparent { background-color: transparent; }
+
+  .mn-primary { background-color: var(--mn-color-primary); color: var(--mn-color-on-primary); }
+  .mn-secondary { background-color: var(--mn-color-secondary); color: var(--mn-color-on-secondary); }
+  .mn-tertiary { background-color: var(--mn-color-tertiary); color: var(--mn-color-on-tertiary); }
+  .mn-error { background-color: var(--mn-color-error); color: var(--mn-color-on-error); }
+  .mn-success { background-color: var(--mn-color-success); color: var(--mn-color-on-success); }
+  .mn-warning { background-color: var(--mn-color-warning); color: var(--mn-color-on-warning); }
+  .mn-info { background-color: var(--mn-color-info); color: var(--mn-color-on-info); }
+
+  .mn-primary-container { background-color: var(--mn-color-primary-container); color: var(--mn-color-on-primary-container); }
+  .mn-secondary-container { background-color: var(--mn-color-secondary-container); color: var(--mn-color-on-secondary-container); }
+  .mn-tertiary-container { background-color: var(--mn-color-tertiary-container); color: var(--mn-color-on-tertiary-container); }
+  .mn-error-container { background-color: var(--mn-color-error-container); color: var(--mn-color-on-error-container); }
+  .mn-success-container { background-color: var(--mn-color-success-container); color: var(--mn-color-on-success-container); }
+  .mn-warning-container { background-color: var(--mn-color-warning-container); color: var(--mn-color-on-warning-container); }
+  .mn-info-container { background-color: var(--mn-color-info-container); color: var(--mn-color-on-info-container); }
+
+  /* Colors of a text */
+  .mn-text-muted { color: var(--mn-color-on-surface-variant); }
+  /* Supporting text fades with the control it explains */
+  :is(.mn-checkbox, .mn-radio, .mn-switch):has(> input:disabled) .mn-text-muted { color: inherit; }
+  .mn-text-primary { color: var(--mn-color-primary); }
+  .mn-text-secondary { color: var(--mn-color-secondary); }
+  .mn-text-tertiary { color: var(--mn-color-tertiary); }
+  .mn-text-error { color: var(--mn-color-error); }
+  .mn-text-success { color: var(--mn-color-success); }
+  .mn-text-warning { color: var(--mn-color-warning); }
+  .mn-text-info { color: var(--mn-color-info); }
+}

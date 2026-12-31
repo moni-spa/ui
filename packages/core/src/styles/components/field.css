@@ -1,0 +1,784 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.components {
+  /* ==========================================================================
+   * TEXT FIELD: outlined or filled. The label goes up with :has(), without a script
+   * ========================================================================== */
+  .mn-field {
+    --_fh: max(48px, calc(56px + var(--mn-density) * var(--mn-density-step)));
+    /* Room above the label and below the value: what the 16px label and the 24px value leave free (8px, 4px when dense) */
+    --_fp: calc((var(--_fh) - 40px) / 2);
+    --_bw: 1px;
+    --_bg: transparent;
+    --_bd: var(--mn-color-outline-variant);
+    --_bf: var(--mn-color-primary);
+    --_caret: var(--mn-color-primary);
+    --_radius: var(--mn-field-radius, var(--mn-shape-lg));
+    --_lc: var(--mn-color-on-surface-variant);
+    --_lh: var(--mn-type-body-large-line-height);
+    --_lf: var(--mn-type-body-large-size);
+    --_lw: var(--mn-type-body-large-weight);
+    --_lt: var(--mn-type-body-large-tracking);
+    --_lp: 0px;
+    --_ft: calc(var(--_fh) / 2);
+    --_fy: -50%;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    inline-size: 100%;
+    contain: inline-size;
+    contain-intrinsic-inline-size: 280px;
+  }
+
+  /* What a field that reads its text as something else goes in */
+  .mn-number-field,
+  .mn-date-field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+  }
+
+  .mn-field-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-block-size: var(--_fh);
+    padding-inline: 16px;
+    border-radius: var(--_radius);
+    background-color: var(--_bg);
+    transition:
+      box-shadow var(--mn-motion-effects-fast),
+      background-color var(--mn-motion-effects-fast),
+      border-radius var(--mn-motion-spatial-fast);
+  }
+
+  /* Buttons and swatches are centered where a 24px icon would sit: 28px from the edge, 16px from the text */
+  .mn-field-box > .mn-icon-button {
+    flex-shrink: 0;
+    margin-inline: calc((24px - var(--_w)) / 2);
+  }
+
+  .mn-field-box > .mn-field-swatch {
+    margin-inline: -2px;
+  }
+
+  .mn-field-box > svg {
+    inline-size: 24px;
+    block-size: 24px;
+    flex-shrink: 0;
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-field-box > img {
+    block-size: 24px;
+    inline-size: auto;
+    flex-shrink: 0;
+    border-radius: var(--mn-shape-xs);
+  }
+
+  /* The border goes all around: the label does not cut it */
+  .mn-field:not([data-mn-variant='filled']) .mn-field-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: var(--_bw) var(--_bs, solid) var(--_bd);
+    color: var(--_bd);
+    pointer-events: none;
+    transition:
+      border-color var(--mn-motion-effects-fast),
+      border-width var(--mn-motion-effects-fast);
+  }
+
+  .mn-field[data-mn-variant='filled'] {
+    --_bg: var(--mn-color-surface-container);
+    --_bd: transparent;
+  }
+
+  .mn-field[data-mn-variant='filled'] .mn-field-box {
+    box-shadow: inset 0 0 0 var(--_bw) var(--_bd);
+  }
+
+  .mn-field-input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    inline-size: 100%;
+    padding-block: calc(var(--_fp) + 16px) var(--_fp);
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
+    color: var(--mn-color-on-surface);
+    font-family: var(--mn-font-plain);
+    font-size: var(--mn-type-body-large-size);
+    line-height: var(--mn-type-body-large-line-height);
+    letter-spacing: var(--mn-type-body-large-tracking);
+    text-overflow: ellipsis;
+    caret-color: var(--_caret);
+    outline: none;
+  }
+
+  .mn-field:not(:has(.mn-field-label)) .mn-field-input {
+    padding-block: max(12px, calc((var(--_fh) - 1.5rem) / 2));
+  }
+
+  /* With a <select>, the arrow takes the place of an icon at the end */
+  select.mn-field-input {
+    appearance: none;
+    padding-inline-end: 40px;
+    cursor: pointer;
+  }
+  .mn-field-box:has(> select.mn-field-input)::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 23px;
+    inset-block-start: calc(50% - 2px);
+    inline-size: 10px;
+    /* A border keeps its color with the forced ones of the system */
+    border-block-start: 5px solid var(--mn-color-on-surface-variant);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    pointer-events: none;
+  }
+
+  .mn-field:is([data-mn-error], :has(.mn-field-input:user-invalid)) .mn-field-box:has(> select.mn-field-input)::after {
+    border-color: var(--mn-color-error);
+  }
+
+  .mn-field:has(select.mn-field-input:disabled) .mn-field-box::after {
+    border-color: var(--_lc);
+  }
+
+  /* Read-only: the same box, with its value in a quieter color */
+  .mn-field-input:read-only:not(:disabled, select, button, [type='color'], [type='file']) {
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  textarea.mn-field-input {
+    field-sizing: content;
+    min-block-size: 84px;
+    resize: vertical;
+    clip-path: inset(var(--_bw) 0 0 0);
+  }
+
+  /* A handle to make it taller, which the script adds. Without it, the one of the browser stays */
+  .mn-field-box:has(> .mn-field-resize-handle) textarea.mn-field-input {
+    resize: none;
+  }
+
+  .mn-field-resize-handle {
+    position: absolute;
+    inset-block-end: 2px;
+    inset-inline-end: 2px;
+    display: grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--mn-color-on-surface-variant);
+    cursor: ns-resize;
+    touch-action: none;
+    opacity: 0.6;
+    transition:
+      opacity var(--mn-motion-effects-fast),
+      color var(--mn-motion-effects-fast),
+      background-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-field-resize-handle::before {
+    content: '';
+    inline-size: 15px;
+    block-size: 15px;
+    background: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 4px);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+
+  .mn-field-resize-handle:hover,
+  .mn-field-resize-handle:focus-visible,
+  .mn-field-resize-handle[data-mn-resizing] {
+    opacity: 1;
+    color: var(--mn-color-primary);
+    background-color: color-mix(in srgb, var(--mn-color-primary) 10%, transparent);
+  }
+
+  .mn-field-resize-handle:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: -2px;
+  }
+
+  .mn-field:has(.mn-field-input:disabled) .mn-field-resize-handle {
+    display: none;
+  }
+
+  /* What the browser fills in keeps the colors of the theme. The animation is how the script finds out */
+  @keyframes mn-autofill-start { from { opacity: 1; } to { opacity: 1; } }
+  .mn-field-input:is(:autofill, :-webkit-autofill) {
+    animation: mn-autofill-start 1ms;
+    box-shadow: 0 0 0 100vmax var(--mn-color-surface-container-low) inset;
+    -webkit-text-fill-color: var(--mn-color-on-surface);
+  }
+
+  .mn-field-prefix,
+  .mn-field-suffix {
+    flex-shrink: 0;
+    color: var(--mn-color-on-surface);
+    font-size: var(--mn-type-body-large-size);
+    line-height: var(--mn-type-body-large-line-height);
+    letter-spacing: var(--mn-type-body-large-tracking);
+    user-select: none;
+  }
+
+  .mn-field:has(.mn-field-label) :is(.mn-field-prefix, .mn-field-suffix) {
+    padding-block: calc(var(--_fp) + 16px) var(--_fp);
+  }
+
+  .mn-field-prefix {
+    margin-inline-end: -14px;
+  }
+
+  .mn-field-suffix {
+    margin-inline-start: -12px;
+  }
+
+  /* A color: the control of the browser, and its code beside it */
+  .mn-field-swatch {
+    position: relative;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--mn-color-outline);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .mn-field-swatch > input[type='color'] {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    inline-size: max(var(--mn-touch-target), calc(100% + 12px));
+    block-size: max(var(--mn-touch-target), calc(100% + 12px));
+    translate: -50% -50%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .mn-field-swatch:has(> input[type='color']:focus-visible) {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: 2px;
+  }
+
+  /* Files: they can also be dropped on it */
+  .mn-field-file[data-mn-dragging] .mn-field-box {
+    background-color: var(--mn-color-primary-container);
+    --_bd: var(--mn-color-primary);
+    --_bw: 2px;
+  }
+  /* The native file input paints its ::file-selector-button inside the input's content box.
+     Its own block padding (not the box's) is what positions the 32px pill (6px + 20px line-height + 6px),
+     so the floating label must be accounted for here or the pill rides up under the label text. */
+  /* The room of the label, above the button */
+  .mn-field-file:has(.mn-field-label) input[type='file'].mn-field-input {
+    padding-block: calc(var(--_fp) + 5px + var(--mn-type-body-small-size) * 1.25) var(--_fp);
+  }
+  .mn-field-file:not(:has(.mn-field-label)) input[type='file'].mn-field-input {
+    padding-block: 0;
+  }
+  .mn-field-file input[type='file']::file-selector-button {
+    border: 0;
+    border-radius: var(--mn-shape-full);
+    padding: 6px 12px;
+    margin-block: 0;
+    margin-inline-end: 10px;
+    background-color: var(--mn-color-secondary-container);
+    color: var(--mn-color-on-secondary-container);
+    font: inherit;
+    font-size: var(--mn-type-label-large-size);
+    line-height: var(--mn-type-label-large-line-height);
+    font-weight: var(--mn-type-label-large-weight);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    cursor: pointer;
+  }
+
+  /* Filled and with the script: the label over the name of the file, and a button to add at the end. Without it,
+     the button of the browser stays */
+  /* The control of the browser is still there to be focused, pressed and sent, but it is not seen. It comes later
+     than the rule of the padding above, with the same weight, to win over it */
+  .mn-field[data-mn-variant='filled'].mn-field-file[data-mn-file-enhanced] input[type='file'].mn-field-input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* Value line: the floating-label band (8px top + 1.25 line-height of body-small) + 3px gap sits above
+     the body-large text line, with 6px below it — 26px / 6px at default type, so 26 + 24 + 6 = 56px
+     fills the --_fh box like a standard filled field and scales with the label. */
+  .mn-field-file-value {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding-block: calc(var(--_fp) + var(--mn-type-body-small-line-height)) var(--_fp);
+    font-family: var(--mn-font-plain);
+    font-size: var(--mn-type-body-large-size);
+    line-height: var(--mn-type-body-large-line-height);
+    letter-spacing: var(--mn-type-body-large-tracking);
+    color: var(--mn-color-on-surface);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mn-field-file-value[data-mn-file-empty] {
+    color: var(--mn-color-on-surface-variant);
+  }
+  .mn-field:has(.mn-field-input:disabled) .mn-field-file-value {
+    color: var(--_lc);
+  }
+  /* The button to add: 40px and 48 to press, 12px from the edge, so that a long name has room */
+  .mn-field-file-add {
+    position: relative;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    margin-inline-end: -12px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--mn-shape-full);
+    background-color: transparent;
+    color: var(--mn-color-on-surface-variant);
+    cursor: pointer;
+    transition:
+      background-color var(--mn-motion-effects-fast),
+      color var(--mn-motion-effects-fast);
+  }
+  .mn-field-file-add::after {
+    content: '';
+    position: absolute;
+    /* Written with left, so that it is also centered from right to left */
+    top: 50%;
+    left: 50%;
+    min-inline-size: var(--mn-touch-target);
+    min-block-size: var(--mn-touch-target);
+    inline-size: 100%;
+    block-size: 100%;
+    translate: -50% -50%;
+  }
+  .mn-field-file-add > svg {
+    inline-size: 24px;
+    block-size: 24px;
+    pointer-events: none;
+  }
+  .mn-field-file-add:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-hover), transparent);
+  }
+  .mn-field-file-add:active:not(:disabled) {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-press), transparent);
+  }
+  .mn-field-file-add:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+  .mn-field-file-add:disabled {
+    color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-content), transparent);
+    background-color: transparent;
+    cursor: not-allowed;
+  }
+  /* The label stops before the button. What the page brings of its own waits for the script */
+  .mn-field[data-mn-variant='filled'][data-mn-file-enhanced] .mn-field-label {
+    inset-inline-end: 56px;
+  }
+  .mn-field-file:not([data-mn-file-enhanced]) .mn-field-file-value,
+  .mn-field-file:not([data-mn-file-enhanced]) .mn-field-file-add {
+    display: none;
+  }
+
+  /* A group of controls with its title */
+  .mn-fieldset {
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--mn-color-outline-variant);
+    border-radius: var(--mn-shape-lg);
+  }
+  .mn-fieldset > legend {
+    padding-inline: 8px;
+    font-size: var(--mn-type-label-large-size);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    font-weight: var(--mn-type-label-large-emphasized-weight);
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-field-input::placeholder {
+    color: transparent;
+    transition: color var(--mn-motion-effects-fast);
+  }
+
+  .mn-field-input:focus::placeholder {
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  /* The label, inside in both looks: 8px from the top, in label-small */
+  .mn-field-label {
+    position: absolute;
+    inset-block-start: var(--_ft);
+    inset-inline: var(--_flp, 16px) 16px;
+    translate: 0 var(--_fy);
+    display: flex;
+    align-items: flex-start;
+    padding-inline-start: var(--_lp);
+    line-height: var(--_lh);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--_lc);
+    font-size: var(--_lf);
+    font-weight: var(--_lw);
+    letter-spacing: var(--_lt);
+    pointer-events: none;
+    transition:
+      inset-block-start var(--mn-motion-spatial-fast),
+      translate var(--mn-motion-spatial-fast),
+      line-height var(--mn-motion-spatial-fast),
+      padding-inline-start var(--mn-motion-spatial-fast),
+      font-size var(--mn-motion-spatial-fast),
+      color var(--mn-motion-effects-fast);
+  }
+
+  /* After an icon, 16px away from it. In :where(), so that it is easy to change. With a prefix it stays at the start */
+  .mn-field:where(:has(.mn-field-box > :first-child:not(.mn-field-input, .mn-field-label))) {
+    --_flp: 56px;
+  }
+
+  .mn-field:where(:has(.mn-field-box > .mn-field-prefix:first-child)) {
+    --_flp: 16px;
+  }
+
+  /* With the value in the middle, the label too */
+  .mn-field:has(.mn-field-input.mn-text-center) .mn-field-label {
+    inset-inline-end: var(--_flp, 16px);
+    justify-content: center;
+  }
+
+  /* When it goes up: with the focus, with something written, and in the controls that always show something */
+  .mn-field:is([data-mn-autofilled], [data-mn-filled], :has(
+      .mn-field-prefix,
+      .mn-field-input:is(:focus, :not(:placeholder-shown, .mn-select-trigger), :autofill, [type='date'], [type='time'], [type='datetime-local'], [type='month'], [type='week'], [type='color'], [type='file']),
+      select.mn-field-input
+    )) {
+    --_lh: var(--mn-type-label-small-line-height);
+    --_lf: var(--mn-type-label-small-size);
+    --_lw: var(--mn-type-label-small-weight);
+    --_lt: var(--mn-type-label-small-tracking);
+    --_lp: 0px;
+    --_ft: var(--_fp);
+    --_fy: 0;
+  }
+
+  /* Under the pointer, also with the focus, but not when it is off */
+  .mn-field:not([data-mn-variant='filled'], [data-mn-error], :has(.mn-field-input:is(:disabled, :user-invalid))):hover {
+    --_bg: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-hover), transparent);
+  }
+
+  .mn-field[data-mn-variant='filled']:not([data-mn-error], :has(.mn-field-input:is(:disabled, :user-invalid))):hover {
+    --_bg: color-mix(in srgb, var(--mn-color-surface-container), var(--mn-color-on-surface) var(--mn-state-hover));
+  }
+
+  /* With an error, whoever says it: the page or the browser */
+  .mn-field[data-mn-error],
+  .mn-field:has(.mn-field-input:user-invalid) {
+    --_bd: var(--mn-color-error);
+    --_bf: var(--mn-color-error);
+    --_caret: var(--mn-color-error);
+    --_lc: var(--mn-color-error);
+  }
+
+  .mn-field[data-mn-variant='filled']:is([data-mn-error], :has(.mn-field-input:user-invalid)) {
+    --_bg: light-dark(
+      color-mix(in srgb, var(--mn-color-error-container) 20%, var(--mn-color-surface)),
+      color-mix(in srgb, var(--mn-color-error-container) 40%, var(--mn-color-surface-container))
+    );
+  }
+
+  .mn-field[data-mn-variant='filled']:is([data-mn-error], :has(.mn-field-input:user-invalid)) {
+    --_bd: transparent;
+  }
+
+  .mn-field[data-mn-variant='filled']:is([data-mn-error], :has(.mn-field-input:user-invalid)):not(:has(.mn-field-input:disabled)):hover {
+    --_bg: light-dark(
+      color-mix(in srgb, var(--mn-color-error-container) 28%, var(--mn-color-surface)),
+      color-mix(in srgb, var(--mn-color-error-container) 48%, var(--mn-color-surface-container))
+    );
+  }
+
+  .mn-field:not([data-mn-variant='filled']):is([data-mn-error], :has(.mn-field-input:user-invalid)):not(:has(.mn-field-input:disabled)):hover {
+    --_bg: color-mix(in srgb, var(--mn-color-error) var(--mn-state-hover), transparent);
+  }
+
+  .mn-field:is([data-mn-error], :has(.mn-field-input:user-invalid)):not(:has(.mn-field-input:disabled)) :is(.mn-select-arrow, .mn-field-box > :is(svg, .mn-icon-button):not(:first-child, [aria-disabled='true'])) {
+    color: var(--mn-color-error);
+  }
+
+  /* With the focus: the pointer only shows the caret and raises the label, and the keyboard adds a line of 3px. In
+     a box of text :focus-visible is true for both, so installPress() marks the ones that got it from the pointer */
+  .mn-field:has(.mn-field-input:focus-visible:not([data-mn-pointer-focus])) {
+    --_bd: transparent;
+  }
+
+  .mn-field:has(.mn-field-input:focus-visible:not([data-mn-pointer-focus])) .mn-field-box {
+    outline: var(--mn-focus-width) solid var(--_bf);
+    outline-offset: calc(-1 * var(--mn-focus-width));
+  }
+
+  /* Off */
+  .mn-field:has(.mn-field-input:disabled) {
+    --_bd: color-mix(in srgb, var(--mn-color-on-surface) 10%, transparent);
+    --_lc: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-disabled-content), transparent);
+    cursor: not-allowed;
+  }
+
+  .mn-field[data-mn-variant='filled']:has(.mn-field-input:disabled) {
+    --_bd: transparent;
+  }
+
+  .mn-field[data-mn-variant='filled']:has(.mn-field-input:disabled) .mn-field-box {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) 10%, transparent);
+  }
+
+  .mn-field:has(.mn-field-input:disabled) :is(.mn-field-input, .mn-field-prefix, .mn-field-suffix, .mn-field-supporting, .mn-icon-button) {
+    color: var(--_lc);
+    cursor: not-allowed;
+  }
+
+  .mn-field:has(.mn-field-input:disabled) .mn-field-box svg {
+    color: var(--_lc);
+  }
+
+  /* What cannot be changed has nothing to empty */
+  .mn-field:has(.mn-field-input:is(:disabled, [readonly])) [data-mn-clear] {
+    display: none;
+  }
+
+  .mn-field-supporting {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-inline: 16px;
+    font-size: var(--mn-type-label-small-size);
+    line-height: var(--mn-type-label-small-line-height);
+    letter-spacing: var(--mn-type-label-small-tracking);
+    font-weight: var(--mn-type-label-small-weight);
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-field-supporting-text {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .mn-field [data-mn-counter] {
+    white-space: nowrap;
+    flex-shrink: 0;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mn-field[data-mn-error] .mn-field-supporting,
+  .mn-field:has(.mn-field-input:user-invalid) .mn-field-supporting {
+    color: var(--mn-color-error);
+  }
+
+  /* Message of a control that is not a field: the page leaves its place, and it shows once there is something to say */
+  [data-mn-error-msg]:not(.mn-field, .mn-field *) {
+    margin: 0;
+    font-size: var(--mn-type-body-small-size);
+    line-height: var(--mn-type-body-small-line-height);
+    letter-spacing: var(--mn-type-body-small-tracking);
+    color: var(--mn-color-error);
+  }
+  [data-mn-error-msg]:not(.mn-field, .mn-field *, [data-mn-error]) {
+    display: none;
+  }
+
+  /* The help gives its place to the error */
+  .mn-field [data-mn-error-msg] {
+    display: none;
+  }
+  .mn-field:is([data-mn-error], :has(.mn-field-input:user-invalid)) [data-mn-error-msg] {
+    display: inline;
+  }
+  .mn-field:is([data-mn-error], :has(.mn-field-input:user-invalid)) [data-mn-helper-msg] {
+    display: none;
+  }
+
+  /* ==========================================================================
+   * FIELDS THAT GO TOGETHER: in a row or in a column, 2px apart
+   * ========================================================================== */
+  .mn-field-group {
+    display: flex;
+    gap: 2px;
+    inline-size: 100%;
+  }
+
+  .mn-field-group > .mn-field {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  .mn-field-group > .mn-field .mn-field-box {
+    border-radius: var(--mn-shape-xs);
+  }
+
+  .mn-field-group > .mn-field:first-child .mn-field-box {
+    border-start-start-radius: var(--mn-shape-lg);
+    border-end-start-radius: var(--mn-shape-lg);
+  }
+
+  .mn-field-group > .mn-field:last-child .mn-field-box {
+    border-start-end-radius: var(--mn-shape-lg);
+    border-end-end-radius: var(--mn-shape-lg);
+  }
+
+  .mn-field-group[data-mn-orientation='vertical'] {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mn-field-group[data-mn-orientation='vertical'] > .mn-field {
+    flex: 0 0 auto;
+  }
+
+  .mn-field-group[data-mn-orientation='vertical'] > .mn-field:first-child .mn-field-box {
+    border-radius: var(--mn-shape-lg) var(--mn-shape-lg) var(--mn-shape-xs) var(--mn-shape-xs);
+  }
+
+  .mn-field-group[data-mn-orientation='vertical'] > .mn-field:last-child .mn-field-box {
+    border-radius: var(--mn-shape-xs) var(--mn-shape-xs) var(--mn-shape-lg) var(--mn-shape-lg);
+  }
+
+  @media (max-width: 479.98px) {
+    .mn-field-group {
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mn-field-group > .mn-field {
+      flex: 0 0 auto;
+    }
+    .mn-field-group > .mn-field:first-child .mn-field-box {
+      border-radius: var(--mn-shape-lg) var(--mn-shape-lg) var(--mn-shape-xs) var(--mn-shape-xs);
+    }
+    .mn-field-group > .mn-field:last-child .mn-field-box {
+      border-radius: var(--mn-shape-xs) var(--mn-shape-xs) var(--mn-shape-lg) var(--mn-shape-lg);
+    }
+  }
+
+  /* ==========================================================================
+   * VERIFICATION CODE
+   * ========================================================================== */
+  /* A code is written from left to right in every language */
+  .mn-otp-input {
+    direction: ltr;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* They shrink to 36px before taking another line */
+  .mn-otp-input-cell {
+    flex: 1 1 36px;
+    inline-size: 48px;
+    min-inline-size: 0;
+    max-inline-size: 48px;
+    block-size: max(48px, calc(56px + var(--mn-density) * var(--mn-density-step)));
+    padding: 0;
+    border: 1px solid var(--mn-color-outline-variant);
+    border-radius: var(--mn-field-radius, var(--mn-shape-lg));
+    background-color: transparent;
+    color: var(--mn-color-on-surface);
+    font: var(--mn-type-headline-small-weight) var(--mn-type-headline-small-size) / 1 var(--mn-font-brand);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    caret-color: var(--mn-color-primary);
+    transition: border-color var(--mn-motion-effects-fast), box-shadow var(--mn-motion-effects-fast);
+  }
+
+  .mn-otp-input-cell[data-mn-filled] {
+    border-color: var(--mn-color-outline);
+  }
+
+  .mn-otp-input-cell:focus {
+    outline: none;
+    border-color: var(--mn-color-primary);
+    box-shadow: inset 0 0 0 1px var(--mn-color-primary);
+  }
+
+  .mn-otp-input[data-mn-error] .mn-otp-input-cell {
+    border-color: var(--mn-color-error);
+  }
+
+  .mn-otp-input-cell:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    .mn-field {
+      --_bd: CanvasText;
+      --_bf: Highlight;
+    }
+    .mn-field[data-mn-variant='filled'] .mn-field-box {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+    .mn-field-input:not(:focus)::placeholder {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .mn-field:has(.mn-field-input:disabled) {
+      --_bd: GrayText;
+      --_lc: GrayText;
+    }
+    /* An icon takes here the color of what it is in, not its own */
+    .mn-field:has(.mn-field-input:disabled) .mn-field-box {
+      border-color: GrayText;
+      color: GrayText;
+    }
+    .mn-field-file-add:disabled {
+      color: GrayText;
+    }
+    .mn-field[data-mn-error],
+    .mn-field:has(.mn-field-input:user-invalid) {
+      --_bw: 2px;
+      --_bs: dashed;
+    }
+    .mn-field[data-mn-variant='filled']:has(.mn-field-input:focus) .mn-field-box {
+      outline: 2px solid Highlight;
+    }
+    .mn-otp-input-cell {
+      border: 1px solid CanvasText;
+    }
+    .mn-otp-input-cell:focus {
+      outline: 2px solid Highlight;
+    }
+    .mn-otp-input[data-mn-error] .mn-otp-input-cell {
+      border-style: dashed;
+    }
+    .mn-field-resize-handle {
+      forced-color-adjust: none;
+      color: CanvasText;
+      opacity: 1;
+    }
+  }
+}

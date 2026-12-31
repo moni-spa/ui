@@ -1,0 +1,228 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.components {
+  /* ==========================================================================
+   * CAROUSEL. An item changes its width, and its picture is cut: it is never squashed
+   * ========================================================================== */
+  .mn-carousel {
+    display: block;
+    position: relative;
+    inline-size: 100%;
+    block-size: 220px;
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+    overscroll-behavior-x: contain;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+
+  .mn-carousel:not([data-mn-enhanced]) {
+    cursor: auto;
+  }
+
+  .mn-carousel[data-mn-dragging] {
+    --_snap: none;
+    cursor: grabbing;
+  }
+
+  .mn-carousel-track {
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    display: flex;
+    gap: 8px;
+    will-change: transform;
+  }
+
+  .mn-carousel[data-mn-variant='fullscreen'] > .mn-carousel-track {
+    gap: 16px;
+  }
+
+  /* The buttons to go back and forward are in a row below, because nothing should cover the pictures */
+  .mn-carousel:has(> :is(.mn-carousel-prev, .mn-carousel-next)) {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto auto;
+    gap: 8px;
+    block-size: 268px;
+  }
+  .mn-carousel > .mn-carousel-track { grid-area: 1 / 1 / auto / -1; }
+  .mn-carousel > .mn-carousel-prev { grid-area: 2 / 2; }
+  .mn-carousel > .mn-carousel-next { grid-area: 2 / 3; }
+  .mn-carousel[data-mn-orientation='vertical'] > :is(.mn-carousel-prev, .mn-carousel-next) > svg {
+    rotate: 90deg;
+    scale: none;
+  }
+
+  .mn-carousel-item {
+    position: relative;
+    flex: 0 0 auto;
+    block-size: 100%;
+    border-radius: var(--mn-shape-xl);
+    overflow: hidden;
+    background-color: var(--mn-color-surface-container-highest);
+    color: var(--mn-color-on-surface);
+    cursor: inherit;
+    transition:
+      border-radius var(--mn-motion-effects-fast),
+      box-shadow var(--mn-motion-effects-fast);
+  }
+
+  .mn-carousel-item::after {
+    --_ripple-press: inherit;
+    --_ripple-grow: inherit;
+
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: transparent;
+    pointer-events: none;
+    transition: background-color var(--mn-motion-effects-fast), var(--_ripple-time);
+  }
+
+  /* The ones that can be pressed say so */
+  :where(a, button).mn-carousel-item {
+    padding: 0;
+    border: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    text-decoration: none;
+  }
+
+  .mn-carousel:not([data-mn-dragging]) :is(a, button).mn-carousel-item {
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: var(--mn-elevation-1);
+    }
+    &:hover::after {
+      background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-hover), transparent);
+    }
+    &:active {
+      border-radius: var(--mn-shape-lg);
+    }
+  }
+
+  .mn-carousel-item:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
+  /* Inside, because the carousel cuts off what goes past its edge, and in two colors to be seen on any picture */
+  .mn-carousel-item:focus-visible {
+    outline: 0;
+
+    &::after {
+      outline: var(--mn-focus-width) solid var(--mn-focus-color);
+      outline-offset: calc(var(--mn-focus-width) * -1);
+      box-shadow: inset 0 0 0 calc(var(--mn-focus-width) + 2px) var(--mn-color-surface);
+    }
+  }
+  .mn-carousel > .mn-button:focus-visible {
+    outline-offset: calc(var(--mn-focus-width) * -1);
+  }
+
+  .mn-carousel-media {
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    inline-size: var(--_item-natural-w, 280px);
+    block-size: 100%;
+    translate: -50% 0;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  /* It can hold the picture instead of being it */
+  .mn-carousel-media > :is(img, video, picture),
+  .mn-carousel-media > picture > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .mn-carousel-caption {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    padding: 48px 16px 16px;
+    /* Behind the text there is never less than 56%: the least that lets white be read on a white photo */
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--mn-color-scrim) 66%, transparent),
+      color-mix(in srgb, var(--mn-color-scrim) 56%, transparent) calc(100% - 48px),
+      color-mix(in srgb, var(--mn-color-scrim) 20%, transparent) calc(100% - 20px),
+      transparent
+    );
+    color: var(--mn-color-on-scrim, white);
+    text-shadow: 0 1px 2px color-mix(in srgb, var(--mn-color-scrim) 45%, transparent);
+    opacity: var(--_fade, 1);
+    pointer-events: none;
+  }
+
+  .mn-carousel-caption > * {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The browser scrolls the items of any shape, and all of them until the script starts */
+  .mn-carousel:is(:not([data-mn-enhanced]), [data-mn-variant='uncontained-multi-aspect']) > .mn-carousel-track {
+    overflow-x: auto;
+    scroll-snap-type: var(--_snap, x proximity);
+    scrollbar-width: none;
+  }
+
+  .mn-carousel:not([data-mn-enhanced]) .mn-carousel-item {
+    inline-size: min(100%, var(--_item-natural-w, 280px));
+    scroll-snap-align: start;
+  }
+
+  .mn-carousel:not([data-mn-enhanced])[data-mn-variant='fullscreen'] .mn-carousel-item {
+    inline-size: 100%;
+  }
+
+  .mn-carousel[data-mn-variant='uncontained-multi-aspect'] .mn-carousel-item {
+    inline-size: auto;
+    aspect-ratio: 1;
+    scroll-snap-align: start;
+
+    &[data-mn-aspect='16:9'] { aspect-ratio: 16 / 9; }
+    &[data-mn-aspect='9:16'] { aspect-ratio: 9 / 16; }
+    &[data-mn-aspect='3:4'] { aspect-ratio: 3 / 4; }
+  }
+
+  /* One item for each screen, one under the other */
+  .mn-carousel[data-mn-variant='fullscreen'][data-mn-orientation='vertical'] > .mn-carousel-track {
+    flex-direction: column;
+    overflow: hidden auto;
+    scroll-snap-type: var(--_snap, y mandatory);
+    scrollbar-width: none;
+  }
+  .mn-carousel[data-mn-variant='fullscreen'][data-mn-orientation='vertical'] .mn-carousel-item {
+    inline-size: 100%;
+    border-radius: 0;
+    scroll-snap-align: start;
+  }
+  .mn-carousel:is([data-mn-variant='uncontained-multi-aspect'], [data-mn-variant='fullscreen'][data-mn-orientation='vertical']) .mn-carousel-media {
+    inset-inline-start: 0;
+    inline-size: 100%;
+    translate: none;
+  }
+
+  @media (forced-colors: active) {
+    .mn-carousel-item {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+    .mn-carousel-caption {
+      background: Canvas;
+      color: CanvasText;
+      border-block-start: 1px solid CanvasText;
+    }
+  }
+}

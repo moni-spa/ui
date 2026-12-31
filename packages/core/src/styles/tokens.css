@@ -1,0 +1,6 @@
+/* Only the values: colors, letter, corners, space, shadows and motion. It paints nothing by itself */
+@import './foundations/layers.css';
+@import './generated/theme-default.css';
+@import './generated/springs.css';
+@import './foundations/tokens.css';
+@import './foundations/type.css';

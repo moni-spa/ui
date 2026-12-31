@@ -1,0 +1,14 @@
+# The same line endings on every system: what the scripts generate is compared byte by byte
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+# What the build writes: folded in the reviews
+docs/assets/*.js linguist-generated
+docs/assets/*.css linguist-generated
+docs/componentes/** linguist-generated
+docs/desarrollar/** linguist-generated
+docs/empezar/** linguist-generated
+docs/estilos/** linguist-generated
+docs/llms*.txt linguist-generated

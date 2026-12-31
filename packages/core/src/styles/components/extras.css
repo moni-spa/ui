@@ -1,0 +1,611 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.components {
+  /* ==========================================================================
+   * BREADCRUMB
+   * ========================================================================== */
+  .mn-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--mn-type-label-large-size);
+    letter-spacing: var(--mn-type-label-large-tracking);
+  }
+
+  .mn-breadcrumb > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-breadcrumb > li + li::before {
+    content: '/';
+    opacity: 0.45;
+    padding-inline: 2px;
+  }
+
+  .mn-breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-inline-size: var(--mn-touch-target);
+    min-block-size: var(--mn-touch-target);
+    color: inherit;
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: var(--mn-shape-sm);
+    transition: background-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-breadcrumb a:hover {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-hover), transparent);
+    color: var(--mn-color-on-surface);
+  }
+
+  .mn-breadcrumb a:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: 2px;
+  }
+
+  /* Steps without a link keep the same rhythm as the links */
+  .mn-breadcrumb > li > span,
+  .mn-breadcrumb [aria-current='page'] {
+    padding: 4px 8px;
+  }
+
+  .mn-breadcrumb [aria-current='page'] {
+    color: var(--mn-color-on-surface);
+    font-weight: var(--mn-type-label-large-emphasized-weight);
+  }
+
+  /* ==========================================================================
+   * STEPPER: in a row or in a column
+   * ========================================================================== */
+  .mn-stepper {
+    --_gap: 8px;
+    --_in: 10px;
+    --_line: 16px;
+    --_pad: 6px;
+    --_dot: 28px;
+    --_font: var(--mn-type-label-large-size);
+    --_track: var(--mn-type-label-large-tracking);
+    display: flex;
+    align-items: center;
+    gap: var(--_gap);
+    list-style: none;
+    margin: 0;
+    padding: 2px;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .mn-step {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--_in) - 2px);
+    flex: 1 0 auto;
+  }
+
+  .mn-step:last-child {
+    flex: 0 0 auto;
+  }
+
+  .mn-step:not(:last-child)::after {
+    content: '';
+    flex: 1 1 var(--_line);
+    block-size: 2px;
+    border-radius: 2px;
+    background-color: var(--mn-color-outline-variant);
+    transition: background-color var(--mn-motion-effects-default);
+  }
+
+  .mn-step[data-mn-completed]:not(:last-child)::after {
+    background-color: var(--mn-color-primary);
+  }
+
+  .mn-step-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--_in);
+    min-block-size: var(--mn-touch-target);
+    padding-block: var(--_pad);
+    padding-inline: var(--_pad) var(--_in);
+    border: 0;
+    border-radius: var(--mn-shape-full);
+    background: transparent;
+    color: var(--mn-color-on-surface-variant);
+    font: inherit;
+    font-size: var(--_font);
+    letter-spacing: var(--_track);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-step-button:not(:disabled, [aria-disabled='true']):hover {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-hover), transparent);
+  }
+
+  .mn-step-button:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: 2px;
+  }
+
+  .mn-step-button:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .mn-step-dot {
+    inline-size: var(--_dot);
+    block-size: var(--_dot);
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    background-color: var(--mn-color-surface-container-highest);
+    color: var(--mn-color-on-surface-variant);
+    font-size: var(--mn-type-label-medium-size);
+    letter-spacing: var(--mn-type-label-medium-tracking);
+    font-weight: var(--mn-type-label-medium-emphasized-weight);
+    transition:
+      background-color var(--mn-motion-effects-fast),
+      color var(--mn-motion-effects-fast),
+      border-radius var(--mn-motion-spatial-fast);
+  }
+
+  .mn-step:is([aria-current='step'], :has([aria-current='step']), [data-mn-completed]) .mn-step-button {
+    color: var(--mn-color-on-surface);
+    font-weight: var(--mn-type-label-large-emphasized-weight);
+  }
+
+  .mn-step:is([aria-current='step'], :has([aria-current='step'])) .mn-step-dot {
+    background-color: var(--mn-color-primary);
+    color: var(--mn-color-on-primary);
+    border-radius: var(--mn-shape-sm);
+  }
+
+  .mn-step[data-mn-completed] .mn-step-dot {
+    background-color: var(--mn-color-primary-container);
+    color: var(--mn-color-on-primary-container);
+  }
+
+  .mn-step[data-mn-error] .mn-step-dot {
+    background-color: var(--mn-color-error);
+    color: var(--mn-color-on-error);
+  }
+
+  /* In a column */
+  .mn-stepper[data-mn-orientation='vertical'] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    overflow-x: visible;
+  }
+
+  .mn-stepper[data-mn-orientation='vertical'] > .mn-step {
+    position: relative;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .mn-stepper[data-mn-orientation='vertical'] > .mn-step:not(:last-child)::after {
+    inline-size: 2px;
+    block-size: 20px;
+    flex: 0 0 auto;
+    margin-inline-start: 19px;
+  }
+
+  /* In a narrow place, three steps still fit */
+  @media (max-width: 479.98px) {
+    .mn-stepper {
+      --_gap: 2px;
+      --_in: 6px;
+      --_line: 8px;
+      --_pad: 4px;
+      --_dot: 24px;
+      --_font: var(--mn-type-label-medium-size);
+      --_track: var(--mn-type-label-medium-tracking);
+    }
+  }
+
+  @container (inline-size < 480px) {
+    .mn-stepper {
+      --_gap: 2px;
+      --_in: 6px;
+      --_line: 8px;
+      --_pad: 4px;
+      --_dot: 24px;
+      --_font: var(--mn-type-label-medium-size);
+      --_track: var(--mn-type-label-medium-tracking);
+    }
+  }
+
+  /* ==========================================================================
+   * TREE
+   * ========================================================================== */
+  .mn-tree,
+  .mn-tree ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* 24px per level: the guide runs under the parent's chevron and children line up with its label */
+  .mn-tree ul {
+    padding-inline-start: 6px;
+    margin-inline-start: 17px;
+    border-inline-start: 1px solid var(--mn-color-outline-variant);
+  }
+
+  .mn-tree-item[aria-expanded='false'] > ul {
+    display: none;
+  }
+
+  .mn-tree-row {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: max(40px, calc(44px + var(--mn-density) * 2px));
+    padding-inline: 10px;
+    border-radius: var(--mn-shape-md);
+    color: var(--mn-color-on-surface);
+    font-family: inherit;
+    font-size: var(--mn-type-body-medium-size);
+    letter-spacing: var(--mn-type-body-medium-tracking);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--mn-motion-effects-fast);
+  }
+
+  /* Leaves keep the chevron's place, so labels of one level share the same edge */
+  .mn-tree-row:not(:has(.mn-tree-chevron)) {
+    padding-inline-start: 34px;
+  }
+
+  /* Room for a finger, behind what the page puts in the row */
+  .mn-tree-row::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    min-block-size: var(--mn-touch-target);
+    block-size: 100%;
+    translate: 0 -50%;
+  }
+
+  .mn-tree-row:not([aria-disabled='true']):hover {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-hover), transparent);
+  }
+
+  .mn-tree-item[aria-disabled='true'] > .mn-tree-row,
+  .mn-tree-row[aria-disabled='true'] {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  /* The item takes the focus, with all that is inside; the ring goes around its row */
+  .mn-tree-item {
+    outline: none;
+  }
+
+  .mn-tree-item:focus-visible > .mn-tree-row {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: -3px;
+  }
+
+  .mn-tree-row a {
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+  }
+
+  /* The whole row is the link, under what opens the branch and the buttons of the page */
+  .mn-tree-row > a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .mn-tree-row > :is(.mn-tree-chevron, button) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .mn-tree-item[aria-selected='true'] > .mn-tree-row {
+    background-color: var(--mn-color-secondary-container);
+    color: var(--mn-color-on-secondary-container);
+    font-weight: var(--mn-type-body-medium-emphasized-weight);
+  }
+
+  .mn-tree-trailing {
+    margin-inline-start: auto;
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-tree-chevron {
+    inline-size: 16px;
+    block-size: 16px;
+    display: inline-grid;
+    place-items: center;
+    transition: rotate var(--mn-motion-spatial-fast);
+  }
+
+  .mn-tree-chevron:dir(rtl) {
+    scale: -1 1;
+  }
+
+  /* The box above already mirrors it */
+  .mn-tree-chevron [data-mn-flip-rtl] {
+    scale: none;
+  }
+
+  .mn-tree-item[aria-expanded='true'] > .mn-tree-row .mn-tree-chevron {
+    rotate: 90deg;
+  }
+
+  .mn-tree-item[aria-expanded='true'] > .mn-tree-row .mn-tree-chevron:dir(rtl) {
+    rotate: -90deg;
+  }
+
+  /* ==========================================================================
+   * SKELETON: a glow that goes by or, with reduced motion, one that comes and goes
+   * ========================================================================== */
+  /* A tint instead of a surface role, so the gap shows on any background, light or dark */
+  .mn-skeleton {
+    --_bone: color-mix(in srgb, var(--mn-color-primary) 12%, transparent);
+
+    display: block;
+    inline-size: 100%;
+    block-size: 1rem;
+    border-radius: var(--mn-shape-sm);
+    background: linear-gradient(
+      90deg,
+      var(--_bone) 25%,
+      color-mix(in srgb, var(--mn-color-primary) 20%, transparent) 50%,
+      var(--_bone) 75%
+    );
+    background-size: 200% 100%;
+    animation: mn-skeleton-shimmer 1.4s ease-in-out infinite;
+  }
+
+  .mn-skeleton[data-mn-shape='circle'] {
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 50%;
+  }
+
+  .mn-skeleton[data-mn-shape='rect'] {
+    block-size: 120px;
+    border-radius: var(--mn-shape-md);
+  }
+
+  .mn-skeleton[data-mn-animation='pulse'] {
+    background: var(--_bone);
+    animation: mn-skeleton-pulse 1.4s ease-in-out infinite;
+  }
+
+  .mn-skeleton[data-mn-animation='none'] {
+    background: var(--_bone);
+    animation: none;
+  }
+
+  .mn-skeleton[data-mn-loaded] {
+    animation: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--mn-motion-effects-fast);
+  }
+
+  @keyframes mn-skeleton-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+
+  @keyframes mn-skeleton-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  /* ==========================================================================
+   * SLIDE GROUP (row that slides sideways, with an arrow at each end)
+   * ========================================================================== */
+  .mn-slide-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-inline-size: 100%;
+  }
+
+  .mn-slide-group-track {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: auto hidden;
+    overscroll-behavior-inline: contain;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+
+  /* Tabs inside slide with the rest, so they get the arrows too. `clip`: their line goes a bit too far when it
+     springs, and it would count as more to see */
+  .mn-slide-group-track > .mn-tabs.mn-tabs {
+    flex: 1 0 auto;
+    padding-inline: 0;
+    overflow: clip;
+  }
+
+  .mn-slide-group-nav {
+    flex-shrink: 0;
+  }
+
+  .mn-slide-group-nav[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mn-skeleton,
+    .mn-skeleton[data-mn-animation='pulse'] {
+      animation: none;
+      background: var(--_bone);
+    }
+  }
+
+  /* ==========================================================================
+   * EMPTY STATE
+   * ========================================================================== */
+  .mn-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: var(--mn-space-3);
+    inline-size: min(28rem, 100%);
+    margin-inline: auto;
+    padding: var(--mn-space-8) var(--mn-space-4);
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-empty-state-icon {
+    display: grid;
+    color: var(--mn-color-primary);
+  }
+
+  .mn-empty-state-title {
+    color: var(--mn-color-on-surface);
+  }
+
+  .mn-empty-state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-block-start: 4px;
+  }
+
+  /* ==========================================================================
+   * PAGINATOR
+   * ========================================================================== */
+  .mn-paginator {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 8px 16px;
+    font-size: var(--mn-type-body-medium-size);
+    letter-spacing: var(--mn-type-body-medium-tracking);
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-paginator-controls,
+  .mn-paginator-pages {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mn-paginator-controls > [aria-live] {
+    margin-inline-end: 12px;
+  }
+
+  /* A gap between two numbers, as wide as one of them */
+  .mn-paginator-pages > span {
+    inline-size: 40px;
+    text-align: center;
+  }
+
+  /* On a phone, the arrows and what is in view do */
+  @media (max-width: 599px) {
+    .mn-paginator-pages {
+      display: none;
+    }
+  }
+
+  /* Page size: a compact outlined <select> with the same chevron as the fields */
+  .mn-paginator label:has(> select) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mn-paginator label > select {
+    appearance: none;
+    min-block-size: 32px;
+    padding-block: 4px;
+    padding-inline: 12px 30px;
+    border: 1px solid var(--mn-color-outline-variant);
+    border-radius: var(--mn-shape-sm);
+    background-color: transparent;
+    color: var(--mn-color-on-surface);
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    transition: background-color var(--mn-motion-effects-fast);
+  }
+  .mn-paginator label > select:hover {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-hover), transparent);
+  }
+  .mn-paginator label > select:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+  .mn-paginator label > select > option {
+    background-color: var(--mn-color-surface-container);
+  }
+  .mn-paginator label:has(> select)::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 13px;
+    inset-block-start: 50%;
+    inline-size: 8px;
+    block-size: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    translate: 0 calc(-50% - 2px);
+    rotate: 45deg;
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .mn-breadcrumb [aria-current='page'],
+    .mn-step-dot,
+    .mn-skeleton {
+      border: 1px solid CanvasText;
+    }
+    .mn-step:not(:last-child)::after {
+      background-color: CanvasText;
+    }
+    .mn-step[data-mn-completed]:not(:last-child)::after {
+      background-color: Highlight;
+    }
+    .mn-step:is([aria-current='step'], :has([aria-current='step'])) .mn-step-dot,
+    .mn-step[data-mn-completed] .mn-step-dot,
+    .mn-paginator-pages > .mn-button[aria-current='page'],
+    .mn-tree-item[aria-selected='true'] > .mn-tree-row {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+    }
+    .mn-step[data-mn-error] .mn-step-dot {
+      outline: 2px dashed CanvasText;
+      outline-offset: 2px;
+    }
+  }
+}

@@ -1,0 +1,163 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.components {
+  /* ==========================================================================
+   * SEEKBAR: how far a song or a video has got, with a wave while it plays
+   * ========================================================================== */
+  .mn-seekbar {
+    --_pct: 35%;
+    --_buf-pct: 65%;
+    --_handle-w: 4px;
+    --_handle-h: 28px;
+    --_gap: 6px;
+    --_accent: var(--mn-color-primary);
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-inline-size: 120px;
+    block-size: 48px;
+    color: var(--_accent);
+    user-select: none;
+    touch-action: pan-y pinch-zoom;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .mn-seekbar[data-mn-color='secondary'] { --_accent: var(--mn-color-secondary); }
+  .mn-seekbar[data-mn-color='tertiary'] { --_accent: var(--mn-color-tertiary); }
+  .mn-seekbar:is([data-mn-color='error'], [data-mn-error]) { --_accent: var(--mn-color-error); }
+
+  .mn-seekbar-track-wrap {
+    position: relative;
+    inline-size: 100%;
+    block-size: 20px;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .mn-seekbar-svg {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    inline-size: 100%;
+    block-size: 20px;
+    overflow: hidden;
+  }
+
+  .mn-seekbar-svg:dir(rtl) {
+    transform: translateY(-50%) scaleX(-1);
+  }
+
+  .mn-seekbar-remaining,
+  .mn-seekbar-buffer {
+    position: absolute;
+    inset-block-start: 50%;
+    block-size: 4px;
+    translate: 0 -50%;
+    border-radius: var(--mn-shape-full);
+    pointer-events: none;
+  }
+
+  .mn-seekbar-remaining {
+    inset-inline-start: min(100%, calc(var(--_pct) + var(--_handle-w) / 2 + var(--_gap)));
+    inset-inline-end: 0;
+    background-color: var(--mn-color-secondary-container);
+  }
+
+  .mn-seekbar-buffer {
+    inset-inline-start: min(100%, calc(var(--_pct) + var(--_handle-w) / 2 + var(--_gap)));
+    inline-size: max(0px, calc(var(--_buf-pct) - var(--_pct) - var(--_handle-w) / 2 - var(--_gap)));
+    background-color: color-mix(in srgb, var(--_accent) 32%, transparent);
+  }
+
+  .mn-seekbar-handle {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--_pct);
+    inline-size: var(--_handle-w);
+    block-size: var(--_handle-h);
+    border-radius: var(--mn-shape-full);
+    background-color: var(--_accent);
+    translate: -50% -50%;
+    pointer-events: none;
+    transition: inline-size var(--mn-motion-spatial-fast);
+  }
+
+  .mn-seekbar-handle:dir(rtl) {
+    translate: 50% -50%;
+  }
+
+  .mn-seekbar:is(:active, [data-mn-seeking], :focus-visible) {
+    --_handle-w: 2px;
+  }
+
+  .mn-seekbar:focus-visible .mn-seekbar-handle {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: 3px;
+  }
+
+  .mn-seekbar-time {
+    position: absolute;
+    inset-block-end: calc(50% + var(--_handle-h) / 2 + 4px);
+    inset-inline-start: clamp(28px, var(--_pct), calc(100% - 28px));
+    translate: -50% 4px;
+    padding: 6px 12px;
+    border-radius: var(--mn-shape-full);
+    background-color: var(--mn-color-inverse-surface);
+    color: var(--mn-color-inverse-on-surface);
+    font-size: var(--mn-type-label-large-size);
+    line-height: var(--mn-type-label-large-line-height);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    font-weight: var(--mn-type-label-large-emphasized-weight);
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+    opacity: 0;
+    scale: 0.85;
+    pointer-events: none;
+    transition:
+      opacity var(--mn-motion-effects-fast),
+      scale var(--mn-motion-spatial-fast),
+      translate var(--mn-motion-spatial-fast);
+  }
+
+  .mn-seekbar-time:dir(rtl) {
+    translate: 50% 4px;
+  }
+
+  .mn-seekbar:is(:active, [data-mn-seeking], :focus-visible) .mn-seekbar-time {
+    opacity: 1;
+    scale: 1;
+    translate: -50% 0;
+  }
+
+  .mn-seekbar:is(:active, [data-mn-seeking], :focus-visible) .mn-seekbar-time:dir(rtl) {
+    translate: 50% 0;
+  }
+
+  .mn-seekbar[aria-disabled='true'] {
+    opacity: 0.38;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .mn-seekbar-handle {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+    .mn-seekbar-remaining {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      border: 1px solid CanvasText;
+    }
+    .mn-seekbar-buffer {
+      forced-color-adjust: none;
+      background-color: GrayText;
+    }
+  }
+}

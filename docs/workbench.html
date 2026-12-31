@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="es" data-mn-motion="expressive">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Moni UI — Component Isolation Workbench & QA Lab</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%236750A4'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./assets/moni-ui.min.css" />
+    <link rel="stylesheet" href="./assets/utilities.min.css" />
+    <style>
+      :root {
+        --wb-sidebar-w: 272px;
+        --mn-font-brand: 'Plus Jakarta Sans', 'Google Sans Flex', 'Roboto Flex', system-ui, -apple-system, sans-serif;
+        --mn-font-plain: 'Plus Jakarta Sans', 'Google Sans Flex', 'Roboto Flex', system-ui, -apple-system, sans-serif;
+        --mn-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--mn-color-surface);
+        color: var(--mn-color-on-surface);
+        font-family: var(--mn-font-plain);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Pure Isolation Mode (?isolate=1) — strips all workbench chrome for focused QA & captures */
+      html[data-wb-isolate='true'] .wb-shell {
+        display: block;
+        min-block-size: 100dvh;
+      }
+      html[data-wb-isolate='true'] .wb-sidebar,
+      html[data-wb-isolate='true'] .wb-sidebar-backdrop,
+      html[data-wb-isolate='true'] .wb-topbar,
+      html[data-wb-isolate='true'] .wb-knobs-bar,
+      html[data-wb-isolate='true'] .wb-log,
+      html[data-wb-isolate='true'] .wb-log-bar,
+      html[data-wb-isolate='true'] .wb-chrome-divider {
+        display: none !important;
+      }
+      html[data-wb-isolate='true'] .wb-main {
+        padding: 0;
+      }
+      html[data-wb-isolate='true'] .wb-canvas-wrap {
+        padding: 20px;
+        min-block-size: 100dvh;
+      }
+      html[data-wb-isolate='true'][data-wb-fullbleed='true'] .wb-canvas-wrap {
+        padding: 0;
+      }
+      html[data-wb-isolate='true'][data-wb-fullbleed='true'] .wb-stage {
+        max-inline-size: none;
+        gap: 0;
+      }
+
+      html[data-mn-reduced-motion='true'] *,
+      html[data-mn-reduced-motion='true'] *::before,
+      html[data-mn-reduced-motion='true'] *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      /* WCAG 1.4.4 Real Text Resize Emulation (rem scales cleanly without zooming viewport) */
+      html[data-mn-text-scale='1.25'] { font-size: 125%; }
+      html[data-mn-text-scale='1.5'] { font-size: 150%; }
+      html[data-mn-text-scale='2'] { font-size: 200%; }
+
+      /* Root shell */
+      .wb-shell {
+        display: grid;
+        grid-template-columns: var(--wb-sidebar-w) minmax(0, 1fr);
+        min-block-size: 100dvh;
+        background: var(--mn-color-surface);
+      }
+
+      /* Borderless tonal sidebar matching docs/index.html */
+      .wb-sidebar {
+        position: sticky;
+        inset-block-start: 0;
+        block-size: 100dvh;
+        display: flex;
+        flex-direction: column;
+        background: var(--mn-color-surface-container-low);
+        border: 0;
+        overflow: hidden;
+      }
+
+      .wb-sidebar-head {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 16px 14px 12px;
+        flex-shrink: 0;
+      }
+
+      .wb-brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .wb-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-inline-size: 0;
+        color: var(--mn-color-on-surface);
+        text-decoration: none;
+        border-radius: var(--mn-shape-full);
+      }
+
+      .wb-brand:focus-visible {
+        outline: var(--mn-focus-width) solid var(--mn-color-primary);
+        outline-offset: 3px;
+      }
+
+      .wb-brand-badge {
+        display: inline-grid;
+        place-items: center;
+        inline-size: 32px;
+        block-size: 28px;
+        flex-shrink: 0;
+        border-radius: var(--mn-shape-full);
+        background: var(--mn-color-primary-container);
+        color: var(--mn-color-on-primary-container);
+        font-family: var(--mn-font-brand);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .wb-brand-title {
+        font-family: var(--mn-font-brand);
+        font-size: 0.98rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--mn-color-on-surface);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .wb-sidebar-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+      }
+
+      /* Seamless Docs embed mode (?embed=docs) — hides redundant brand/tool links */
+      html[data-wb-embed='docs'] .wb-brand-row,
+      html[data-wb-embed='docs'] .wb-sidebar-links {
+        display: none;
+      }
+
+      /* Compact layout adjustments for real .mn-search-bar */
+      .wb-search {
+        min-block-size: 40px;
+        padding-inline: 12px;
+        gap: 8px;
+      }
+
+      .wb-search > input {
+        font-size: 0.84rem;
+      }
+
+      .wb-sidebar-list {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 4px 10px 20px;
+        gap: 2px;
+      }
+
+      .wb-cat-title {
+        padding: 14px 14px 4px;
+        font-family: var(--mn-font-brand);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--mn-color-on-surface-variant);
+      }
+
+      .wb-sidebar-backdrop,
+      #wb-sidebar-toggle,
+      #wb-sidebar-close {
+        display: none;
+      }
+
+      /* Main content column */
+      .wb-main {
+        display: flex;
+        flex-direction: column;
+        min-inline-size: 0;
+        background: var(--mn-color-surface);
+      }
+
+      /* Frosted tonal header bar */
+      .wb-topbar {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 20;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: color-mix(in srgb, var(--mn-color-surface-container-low) 90%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-block-end: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 45%, transparent);
+      }
+
+      .wb-topbar .mn-button > svg,
+      .wb-sidebar-links .mn-button > svg {
+        inline-size: 16px;
+        block-size: 16px;
+        fill: currentColor;
+        flex-shrink: 0;
+      }
+
+      .wb-title-group {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-inline-end: auto;
+        min-inline-size: 0;
+      }
+
+      .wb-title {
+        font-family: var(--mn-font-brand);
+        font-size: 1.05rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        color: var(--mn-color-on-surface);
+        white-space: nowrap;
+      }
+
+      .wb-story-links {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Compact .mn-field (42px): the label always sits above the value */
+      .wb-field {
+        --_fh: 42px;
+        --_flp: 12px;
+        --_ft: 5px;
+        --_fy: 0;
+        --_lf: 0.65rem;
+        --_lh: 12px;
+        contain: none;
+        inline-size: auto;
+        min-inline-size: 96px;
+        flex: 0 0 auto;
+      }
+
+      .wb-field .mn-field-box {
+        padding-inline: 12px;
+      }
+
+      .wb-field .mn-field-input {
+        padding-block: 17px 5px;
+        font-size: 0.78rem;
+        line-height: 20px;
+      }
+
+      .wb-field select.mn-field-input {
+        padding-inline-end: 20px;
+      }
+
+      .wb-field .mn-field-box:has(> select.mn-field-input)::after {
+        inset-inline-end: 10px;
+        inline-size: 6px;
+        block-size: 6px;
+      }
+
+      .wb-field select.mn-field-input option {
+        background: var(--mn-color-surface-container-high);
+        color: var(--mn-color-on-surface);
+      }
+
+      /* Circular seed color swatch inside tonal pill */
+      .wb-seed-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-block-size: 32px;
+        padding-block: 0;
+        padding-inline: 5px 11px;
+        border-radius: var(--mn-shape-full);
+        border: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 75%, transparent);
+        background: var(--mn-color-surface-container-high);
+        color: var(--mn-color-on-surface);
+        cursor: pointer;
+        transition:
+          background-color var(--mn-motion-effects-fast),
+          border-color var(--mn-motion-effects-fast);
+      }
+
+      .wb-seed-pill:hover {
+        background: var(--mn-color-surface-container-highest);
+      }
+
+      .wb-seed-pill:has(> input:focus-visible) {
+        outline: var(--mn-focus-width) solid var(--mn-color-primary);
+        outline-offset: 2px;
+      }
+
+      #wb-seed {
+        appearance: none;
+        inline-size: 22px;
+        block-size: 22px;
+        padding: 0;
+        border: 1.5px solid color-mix(in srgb, var(--mn-color-outline) 50%, transparent);
+        border-radius: var(--mn-shape-full);
+        background: transparent;
+        cursor: pointer;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      #wb-seed::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+
+      #wb-seed::-webkit-color-swatch {
+        border: 0;
+        border-radius: var(--mn-shape-full);
+      }
+
+      #wb-seed::-moz-color-swatch {
+        border: 0;
+        border-radius: var(--mn-shape-full);
+      }
+
+      .wb-seed-hex {
+        font-family: var(--mn-font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: var(--mn-color-on-surface-variant);
+        user-select: none;
+      }
+
+      /* Real M3E Popover Menu (#wb-more-btn + #wb-more-popover) */
+      #wb-more-btn[aria-expanded='true'] {
+        --_bg: var(--mn-color-secondary);
+        --_fg: var(--mn-color-on-secondary);
+      }
+
+      #wb-more-popover:not(:popover-open) {
+        display: none;
+      }
+
+      #wb-more-popover:popover-open {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(140px, 1fr));
+        gap: 10px 12px;
+        inline-size: min(340px, calc(100vw - 24px));
+        max-inline-size: min(340px, calc(100vw - 24px));
+        padding: 14px 16px;
+        background-color: var(--mn-color-surface-container-high);
+        box-shadow: var(--mn-elevation-3);
+      }
+
+      #wb-more-popover .wb-field {
+        inline-size: 100%;
+        min-inline-size: 0;
+      }
+
+      #wb-more-popover .wb-field-wide {
+        grid-column: 1 / -1;
+      }
+
+      /* Tonal knobs control strip */
+      .wb-knobs-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+        padding: 10px 20px;
+        background: var(--mn-color-surface-container-low);
+      }
+
+      .wb-knob {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--mn-color-on-surface-variant);
+      }
+
+      .wb-knob-switch {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--mn-color-on-surface-variant);
+      }
+
+      .wb-knob-slider {
+        inline-size: 148px;
+        flex-shrink: 0;
+      }
+
+      .wb-knob-val {
+        font-family: var(--mn-font-mono);
+        font-size: 0.74rem;
+        font-weight: 500;
+        min-inline-size: 2.5ch;
+        color: var(--mn-color-on-surface);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .wb-knob-field {
+        min-inline-size: 120px;
+      }
+
+      .wb-knob-text {
+        min-inline-size: 164px;
+      }
+
+      /* Stage canvas & rounded borderless tonal sections */
+      .wb-canvas-wrap {
+        flex: 1 1 auto;
+        padding: 24px;
+        background: var(--mn-color-surface);
+        overflow-x: clip;
+      }
+
+      html[data-wb-zoomed='true'] .wb-canvas-wrap {
+        overflow-x: auto;
+      }
+
+      .wb-stage {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        max-inline-size: 1200px;
+        margin-inline: auto;
+        transform-origin: top left;
+      }
+
+      .wb-section {
+        --_bg: var(--mn-color-surface-container-low);
+        --_shadow: var(--mn-elevation-0);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 20px 22px;
+        border-radius: var(--mn-shape-xl);
+        background: var(--mn-color-surface-container-low);
+        box-shadow: var(--mn-elevation-0);
+        border: 0;
+      }
+
+      .wb-section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .wb-section-head:not(:has(+ .mn-divider)) {
+        padding-block-end: 10px;
+        border-block-end: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 40%, transparent);
+      }
+
+      .wb-section-title {
+        margin: 0;
+        font-family: var(--mn-font-brand);
+        font-size: 0.92rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--mn-color-on-surface);
+      }
+
+      .wb-section-note {
+        font-size: 0.78rem;
+        color: var(--mn-color-on-surface-variant);
+      }
+
+      .wb-section-desc {
+        font-family: var(--mn-font-mono);
+        font-size: 0.72rem;
+        color: var(--mn-color-on-surface-variant);
+      }
+
+      .wb-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .wb-col {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .wb-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: 16px;
+      }
+
+      .wb-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+        gap: 14px;
+      }
+
+      .wb-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: var(--mn-color-surface);
+      }
+
+      .wb-cell-label {
+        font-size: 0.72rem;
+        font-family: var(--mn-font-mono);
+        color: var(--mn-color-on-surface-variant);
+      }
+
+      /* Compact tonal event log footer */
+      .wb-log-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 20px;
+        background: var(--mn-color-surface-container-low);
+        font-family: var(--mn-font-mono);
+        font-size: 0.74rem;
+        color: var(--mn-color-on-surface-variant);
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      .wb-log-label {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: var(--mn-shape-full);
+        background: var(--mn-color-primary-container);
+        color: var(--mn-color-on-primary-container);
+        font-family: var(--mn-font-brand);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        flex-shrink: 0;
+      }
+
+      /* QA Geometry & Touch-Target Debug Overlays */
+      html[data-wb-overlay='boxes'] .wb-stage [class^='mn-'],
+      html[data-wb-overlay='boxes'] .wb-stage [class*=' mn-'] {
+        outline: 1px dashed rgba(255, 0, 128, 0.45) !important;
+      }
+
+      html[data-wb-overlay='touch'] .wb-stage :is(button, a, input, select, textarea, summary, [role='slider'], [role='tab'], [role='spinbutton'], [role='option']) {
+        outline: 1.5px solid rgba(0, 150, 255, 0.7) !important;
+        outline-offset: -1px;
+      }
+
+      .wb-scroll-box {
+        position: relative;
+        block-size: 280px;
+        overflow-y: auto;
+        border-radius: 18px;
+        border: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 65%, transparent);
+        background: var(--mn-color-surface);
+      }
+
+      .wb-edge-arena {
+        position: relative;
+        min-block-size: 240px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 12px;
+        border-radius: 18px;
+        border: 1px dashed var(--mn-color-outline-variant);
+        background: var(--mn-color-surface);
+      }
+
+      .wb-edge-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      /* Tablet / compact layout */
+      @media (max-width: 820px) {
+        .wb-shell {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .wb-sidebar {
+          position: static;
+          block-size: auto;
+          max-block-size: 236px;
+          border-block-end: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 45%, transparent);
+        }
+        .wb-canvas-wrap {
+          padding: 14px;
+        }
+        html[data-wb-isolate='true'] .wb-canvas-wrap {
+          padding: 12px;
+        }
+        .wb-section {
+          padding: 16px;
+          border-radius: var(--mn-shape-lg-inc);
+        }
+      }
+
+      /* Mobile collapsible rounded M3E drawer (<= 640px) */
+      @media (max-width: 640px) {
+        html[data-wb-embed='docs'] .wb-brand-row {
+          display: flex;
+          justify-content: flex-end;
+        }
+        html[data-wb-embed='docs'] .wb-brand {
+          display: none;
+        }
+        .wb-row > .wb-cell {
+          flex: 1 1 100%;
+        }
+        .wb-topbar {
+          gap: 6px;
+          padding: 8px 12px;
+        }
+        .wb-title-group {
+          flex: 1 1 100%;
+          margin-inline-end: 0;
+        }
+        #wb-sidebar-toggle {
+          display: inline-flex;
+        }
+        #wb-sidebar-close {
+          display: inline-flex;
+        }
+        .wb-sidebar-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 49;
+          background: color-mix(in srgb, var(--mn-color-scrim, #000000) 42%, transparent);
+          backdrop-filter: blur(2px);
+        }
+        html[data-wb-sidebar-open='true'] .wb-sidebar-backdrop {
+          display: block;
+        }
+        .wb-sidebar {
+          position: fixed;
+          inset-block: 0;
+          inset-inline-start: 0;
+          z-index: 50;
+          inline-size: min(312px, 88vw);
+          block-size: 100dvh;
+          max-block-size: none;
+          border: 0;
+          border-start-end-radius: 24px;
+          border-end-end-radius: 24px;
+          box-shadow: var(--mn-elevation-4);
+        }
+        html:not([data-wb-sidebar-open='true']) .wb-sidebar {
+          display: none;
+        }
+        .wb-knobs-bar {
+          padding: 8px 12px;
+          gap: 8px 12px;
+        }
+        .wb-log-bar {
+          padding: 8px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wb-shell">
+      <div class="wb-sidebar-backdrop" aria-hidden="true"></div>
+
+      <aside id="wb-sidebar-panel" class="wb-sidebar" aria-label="Catálogo QA">
+        <div class="wb-sidebar-head">
+          <div class="wb-brand-row">
+            <a href="./workbench.html" class="wb-brand">
+              <span class="wb-brand-badge" aria-hidden="true">M3</span>
+              <span class="wb-brand-title">Moni UI Workbench</span>
+            </a>
+            <button
+              id="wb-sidebar-close"
+              type="button"
+              class="mn-button mn-icon-button"
+              data-mn-variant="standard"
+              data-mn-size="xs"
+              aria-label="Cerrar catálogo"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" /></svg>
+            </button>
+          </div>
+          <nav class="wb-sidebar-links" aria-label="Navegación entre herramientas">
+            <a href="./index.html" class="mn-button" data-mn-variant="tonal" data-mn-size="xs">Docs</a>
+            <a href="./lab.html" class="mn-button" data-mn-variant="text" data-mn-size="xs">Lab</a>
+            <a href="./capture.html?preview=1" class="mn-button" data-mn-variant="text" data-mn-size="xs">Capturas</a>
+          </nav>
+          <label class="mn-search-bar wb-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z" /></svg>
+            <input id="wb-filter" type="search" placeholder="Filtrar componentes…" autocomplete="off" aria-label="Filtrar componentes" />
+          </label>
+        </div>
+        <hr class="mn-divider" aria-hidden="true" />
+        <nav id="wb-nav" class="mn-nav-drawer-section wb-sidebar-list" data-mn-density="-3" aria-label="Componentes"></nav>
+      </aside>
+
+      <div class="wb-main">
+        <header class="wb-topbar">
+          <div class="wb-title-group">
+            <button
+              id="wb-sidebar-toggle"
+              type="button"
+              class="mn-button"
+              data-mn-variant="tonal"
+              data-mn-size="xs"
+              aria-controls="wb-sidebar-panel"
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z" /></svg>
+              Catálogo
+            </button>
+            <strong id="wb-title" class="wb-title">Button</strong>
+            <span class="wb-story-links">
+              <a id="wb-docs-link" href="./index.html#/componentes" class="mn-button" data-mn-variant="tonal" data-mn-size="xs">Ficha Docs</a>
+              <a id="wb-capture-link" href="./capture.html?preview=1" class="mn-button" data-mn-variant="tonal" data-mn-size="xs">Captura</a>
+            </span>
+          </div>
+
+          <div class="mn-field wb-field" data-mn-density="-3">
+            <div class="mn-field-box">
+              <select id="wb-scheme" class="mn-field-input" aria-label="Esquema">
+                <option value="light" selected>Light</option>
+                <option value="dark">Dark</option>
+              </select>
+              <label class="mn-field-label" for="wb-scheme">Esquema</label>
+            </div>
+          </div>
+
+          <div class="mn-field wb-field" data-mn-density="-3">
+            <div class="mn-field-box">
+              <select id="wb-dir" class="mn-field-input" aria-label="Dirección">
+                <option value="ltr" selected>LTR</option>
+                <option value="rtl">RTL</option>
+              </select>
+              <label class="mn-field-label" for="wb-dir">Dirección</label>
+            </div>
+          </div>
+
+          <div class="mn-field wb-field" data-mn-density="-3">
+            <div class="mn-field-box">
+              <select id="wb-density" class="mn-field-input" aria-label="Densidad">
+                <option value="0" selected>D:0</option>
+                <option value="-1">D:-1</option>
+                <option value="-2">D:-2</option>
+                <option value="-3">D:-3</option>
+              </select>
+              <label class="mn-field-label" for="wb-density">Densidad</label>
+            </div>
+          </div>
+
+          <label class="wb-seed-pill" title="Color semilla">
+            <input id="wb-seed" type="color" value="#6750A4" aria-label="Color semilla" />
+            <span id="wb-seed-hex" class="wb-seed-hex" aria-hidden="true">#6750A4</span>
+          </label>
+
+          <button
+            id="wb-more-btn"
+            type="button"
+            class="mn-button"
+            data-mn-variant="tonal"
+            data-mn-size="xs"
+            popovertarget="wb-more-popover"
+            aria-haspopup="menu"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2H3ZM3 5v2h10V5H3Zm10 16v-2h8v-2h-8v-2h-2v6h2ZM7 9v2H3v2h4v2h2V9H7Zm14 4v-2H11v2h10Zm-6-4h2V7h4V5h-4V3h-2v6Z" /></svg>
+            Opciones
+          </button>
+          <div
+            id="wb-more-popover"
+            class="mn-menu mn-card"
+            data-mn-variant="elevated"
+            data-mn-manual
+            popover="auto"
+            role="group"
+            aria-label="Opciones"
+          >
+            <div class="mn-field wb-field" data-mn-density="-3">
+              <div class="mn-field-box">
+                <select id="wb-mode" class="mn-field-input" aria-label="Modo">
+                  <option value="all" selected>Todo</option>
+                  <option value="interactive">Interactive</option>
+                  <option value="matrix">Matrix</option>
+                </select>
+                <label class="mn-field-label" for="wb-mode">Modo</label>
+              </div>
+            </div>
+
+            <div class="mn-field wb-field" data-mn-density="-3">
+              <div class="mn-field-box">
+                <select id="wb-contrast" class="mn-field-input" aria-label="Contraste">
+                  <option value="standard" selected>Standard</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+                <label class="mn-field-label" for="wb-contrast">Contraste</label>
+              </div>
+            </div>
+
+            <div class="mn-field wb-field" data-mn-density="-3">
+              <div class="mn-field-box">
+                <select id="wb-motion" class="mn-field-input" aria-label="Motion">
+                  <option value="expressive" selected>Expressive</option>
+                  <option value="standard">Standard</option>
+                  <option value="reduced">Reducido</option>
+                </select>
+                <label class="mn-field-label" for="wb-motion">Motion</label>
+              </div>
+            </div>
+
+            <div class="mn-field wb-field" data-mn-density="-3">
+              <div class="mn-field-box">
+                <select id="wb-zoom" class="mn-field-input" aria-label="Zoom">
+                  <option value="1" selected>1x</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="2">2x</option>
+                  <option value="3">3x</option>
+                </select>
+                <label class="mn-field-label" for="wb-zoom">Zoom</label>
+              </div>
+            </div>
+
+            <div class="mn-field wb-field wb-field-wide" data-mn-density="-3">
+              <div class="mn-field-box">
+                <select id="wb-overlay" class="mn-field-input" aria-label="Overlay">
+                  <option value="none" selected>Ninguno</option>
+                  <option value="boxes">Boxes</option>
+                  <option value="touch">Touch 48dp</option>
+                </select>
+                <label class="mn-field-label" for="wb-overlay">Overlay</label>
+              </div>
+            </div>
+          </div>
+
+          <button id="wb-copy-url-btn" type="button" class="mn-button" data-mn-variant="outlined" data-mn-size="xs" aria-live="polite">Copiar URL</button>
+          <button id="wb-isolate-btn" type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="xs">Aislar</button>
+        </header>
+
+        <div id="wb-knobs" class="wb-knobs-bar" hidden></div>
+        <hr id="wb-knobs-divider" class="mn-divider wb-chrome-divider" aria-hidden="true" hidden />
+
+        <main class="wb-canvas-wrap">
+          <div id="wb-stage" class="wb-stage"></div>
+        </main>
+
+        <hr class="mn-divider wb-chrome-divider" aria-hidden="true" />
+        <footer class="wb-log-bar">
+          <span class="wb-log-label">Eventos</span>
+          <span id="wb-event-log">Listo.</span>
+        </footer>
+      </div>
+    </div>
+
+    <script type="module" src="./assets/workbench.js"></script>
+  </body>
+</html>

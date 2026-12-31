@@ -1,0 +1,1275 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.components {
+  /* ==========================================================================
+   * CARD: elevated, filled or outlined
+   * ========================================================================== */
+  .mn-card {
+    --_bg: var(--mn-color-surface-container-low);
+    --_fg: var(--mn-color-on-surface);
+    --_shadow: var(--mn-elevation-1);
+    --_shadow-hover: var(--mn-elevation-2);
+    --_shadow-drag: var(--mn-elevation-4);
+    --_card-line: 0px;
+    --_card-state: 0%;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mn-space-3);
+    min-inline-size: 0;
+    padding: calc(var(--mn-space-4) - var(--_card-line));
+    border-radius: var(--mn-shape-md);
+    border: var(--_card-line) solid var(--mn-color-outline-variant);
+    background-color: var(--_bg);
+    color: var(--_fg);
+    box-shadow: var(--_shadow);
+    transition:
+      box-shadow var(--mn-motion-effects-fast),
+      background-color var(--mn-motion-effects-default),
+      border-radius var(--mn-motion-spatial-fast);
+  }
+
+  :is(button, a).mn-card {
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    text-decoration: none;
+  }
+
+  /* One with `popover` stays hidden while it is closed: `display: flex` would win over the browser */
+  .mn-card[popover]:not(:popover-open) {
+    display: none;
+  }
+
+  /* Media, body and actions bring their own padding: 16px around the text, and from the photo to it */
+  .mn-card:has(> :is(.mn-card-media, .mn-card-body)) {
+    gap: 0;
+    padding: 0;
+  }
+  .mn-card:has(> .mn-card-media) {
+    overflow: hidden;
+  }
+  .mn-card-media {
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+  }
+  /* It can hold the picture instead of being it */
+  .mn-card-media > :is(img, video, picture),
+  .mn-card-media > picture > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  /* The gap sets the texts apart, without the margins that a browser gives them */
+  :where(.mn-card, .mn-card-body) > :where(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0;
+  }
+  .mn-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mn-space-2);
+    padding: var(--mn-space-4) calc(var(--mn-space-4) - var(--_card-line, 0px));
+  }
+  .mn-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mn-space-2);
+    padding: 0 calc(var(--mn-space-4) - var(--_card-line, 0px)) var(--mn-space-4);
+  }
+  .mn-card-media + .mn-card-actions {
+    padding-block-start: var(--mn-space-4);
+  }
+  .mn-card-actions[data-mn-end] {
+    justify-content: flex-end;
+  }
+  .mn-card-body > .mn-card-actions,
+  .mn-card:not(:has(> :is(.mn-card-media, .mn-card-body))) > .mn-card-actions {
+    padding: 8px 0 0;
+  }
+  .mn-card[data-mn-orientation='horizontal'] {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .mn-card[data-mn-orientation='horizontal'] > .mn-card-media {
+    inline-size: 38%;
+    min-inline-size: 120px;
+    aspect-ratio: auto;
+    flex-shrink: 0;
+  }
+  .mn-card[data-mn-orientation='horizontal'] > .mn-card-body {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+  /* A button or a link over the whole card. The other ones in it stay above, so that they can still be pressed */
+  .mn-card:has(> .mn-card-action) {
+    isolation: isolate;
+  }
+  :where(.mn-card:has(> .mn-card-action)) :where(a, button, input, select, textarea, label) {
+    position: relative;
+    z-index: 1;
+  }
+  .mn-card-action {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    border-radius: inherit;
+  }
+  .mn-card-action:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+  .mn-card:is(:disabled, [aria-disabled='true'], :has(> .mn-card-action:is(:disabled, [aria-disabled='true']))) {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
+  /* Chosen: a border of color, over the photo too, and a check at the corner */
+  .mn-card:is([aria-pressed='true'], :has(> .mn-card-action[aria-pressed='true'])) {
+    border-color: var(--mn-color-primary);
+
+    &::after {
+      border: 2px solid var(--mn-color-primary);
+    }
+  }
+  .mn-card-action[aria-pressed]::before,
+  .mn-card-action[aria-pressed]::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 50%;
+    background-color: var(--mn-color-primary);
+    transition: opacity var(--mn-motion-effects-fast), scale var(--mn-motion-spatial-fast);
+  }
+  .mn-card-action[aria-pressed]::after {
+    margin: 5px;
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: 0;
+    background-color: var(--mn-color-on-primary);
+    clip-path: polygon(37.5% 67.4%, 20.1% 50%, 14.2% 55.9%, 37.5% 79.2%, 87.5% 29.2%, 81.6% 23.3%);
+  }
+  .mn-card-action[aria-pressed='false']::before,
+  .mn-card-action[aria-pressed='false']::after {
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  .mn-card[data-mn-variant='filled'] {
+    --_bg: var(--mn-color-surface-container-highest);
+  }
+
+  .mn-card[data-mn-variant='outlined'] {
+    --_bg: var(--mn-color-surface);
+    --_card-line: 1px;
+  }
+
+  .mn-card:is([data-mn-variant='filled'], [data-mn-variant='outlined']) {
+    --_shadow: var(--mn-elevation-0);
+    --_shadow-hover: var(--mn-elevation-1);
+    --_shadow-drag: var(--mn-elevation-3);
+  }
+
+  /* What can be pressed: a card that is a button or a link, or that has one over it */
+  .mn-card:is(button, a, [data-mn-interactive], :has(> .mn-card-action)) {
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--mn-focus-width) solid var(--mn-focus-color);
+      outline-offset: var(--mn-focus-offset);
+    }
+  }
+
+  .mn-card:is(button, a, [data-mn-interactive], :has(> .mn-card-action)):not([data-mn-dragging]) {
+    &:hover {
+      --_card-state: var(--mn-state-hover);
+      box-shadow: var(--_shadow-hover);
+    }
+    &:focus-visible {
+      --_card-state: var(--mn-state-focus);
+    }
+    &:active:not(:has(:is(a, button, input, select, textarea):not(.mn-card-action):active)) {
+      box-shadow: var(--_shadow);
+      border-radius: var(--mn-shape-sm);
+    }
+  }
+
+  .mn-card[data-mn-dragging] {
+    --_card-state: var(--mn-state-drag);
+    box-shadow: var(--_shadow-drag);
+  }
+
+  /* The state layer and the ripple go over the content, because cards often hold a photo */
+  .mn-card:is(button, a, [data-mn-interactive], :has(> .mn-card-action), [data-mn-dragging])::after {
+    --_ripple-press: inherit;
+    --_ripple-grow: inherit;
+
+    content: '';
+    position: absolute;
+    inset: calc(var(--_card-line) * -1);
+    border-radius: inherit;
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--_card-state), transparent);
+    pointer-events: none;
+    transition: background-color var(--mn-motion-effects-fast), var(--_ripple-time);
+  }
+
+  /* ==========================================================================
+   * BADGE: a dot of 6px, or a number
+   * ========================================================================== */
+  .mn-badge-anchor {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mn-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-inline-size: 16px;
+    block-size: 16px;
+    padding-inline: 4px;
+    border-radius: var(--mn-shape-full);
+    background-color: var(--mn-color-error);
+    color: var(--mn-color-on-error);
+    font-size: var(--mn-type-label-small-size);
+    font-weight: var(--mn-type-label-small-weight);
+    letter-spacing: var(--mn-type-label-small-tracking);
+    line-height: 1;
+    white-space: nowrap;
+    unicode-bidi: plaintext; /* keeps “999+” in order also from right to left */
+    text-box: trim-both cap alphabetic;
+  }
+
+  .mn-badge[data-mn-outlined] {
+    outline: 2px solid var(--mn-badge-ring-color, var(--mn-color-surface));
+  }
+
+  .mn-badge[data-mn-size='l'] {
+    min-inline-size: 20px;
+    block-size: 20px;
+    padding-inline: 6px;
+  }
+
+  .mn-badge:empty,
+  .mn-badge[data-mn-dot] {
+    --_dot: var(--mn-badge-dot-size, 6px);
+    min-inline-size: var(--_dot);
+    inline-size: var(--_dot);
+    block-size: var(--_dot);
+    padding: 0;
+  }
+
+  /* Over an icon. It is measured from the corner of the icon to the opposite one of the badge (6 × 6px for the
+     dot, 12 × 14 for a number), so a long number grows outwards instead of covering the icon */
+  .mn-badge[data-mn-position] {
+    --_bx: 12px;
+    --_by: 14px;
+    --_half: 8px;
+    position: absolute;
+    pointer-events: none;
+  }
+  .mn-badge[data-mn-position]:is(:empty, [data-mn-dot]) {
+    --_bx: var(--_dot);
+    --_by: var(--_dot);
+    --_half: calc(var(--_dot) / 2);
+  }
+  /* Over something round, it is centered on the edge of the circle, at 45° */
+  .mn-badge-anchor:has(> :is(.mn-avatar, .mn-icon-button)) > .mn-badge[data-mn-position] {
+    --_bx: calc(14.6% + var(--_half));
+    --_by: var(--_bx);
+  }
+  .mn-badge[data-mn-position^='top'] { inset-block-end: calc(100% - var(--_by)); }
+  .mn-badge[data-mn-position^='bottom'] { inset-block-start: calc(100% - var(--_by)); }
+  .mn-badge[data-mn-position$='end'] { inset-inline-start: calc(100% - var(--_bx)); }
+  .mn-badge[data-mn-position$='start'] { inset-inline-end: calc(100% - var(--_bx)); }
+
+  /* ==========================================================================
+   * AVATAR AND CALLOUT
+   * ========================================================================== */
+  .mn-avatar {
+    --_size: 40px;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: var(--mn-color-primary-container);
+    color: var(--mn-color-on-primary-container);
+    font-family: var(--mn-font-brand);
+    font-size: var(--mn-type-title-medium-size);
+    letter-spacing: var(--mn-type-title-medium-tracking);
+    font-weight: var(--mn-type-title-medium-weight);
+    text-box: trim-both cap alphabetic;
+    user-select: none;
+  }
+  .mn-avatar[data-mn-size='s'] { --_size: 32px; font-size: var(--mn-type-label-medium-size); }
+  .mn-avatar[data-mn-size='l'] { --_size: 56px; font-size: var(--mn-type-title-large-size); }
+  .mn-avatar[data-mn-shape='square'] { border-radius: var(--mn-shape-md); }
+  .mn-avatar[data-mn-variant='secondary'] { background-color: var(--mn-color-secondary-container); color: var(--mn-color-on-secondary-container); }
+  .mn-avatar[data-mn-variant='tertiary'] { background-color: var(--mn-color-tertiary-container); color: var(--mn-color-on-tertiary-container); }
+  .mn-avatar[data-mn-variant='surface'] { background-color: var(--mn-color-surface-container-highest); color: var(--mn-color-on-surface-variant); }
+  .mn-avatar > img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+
+  /* It can also be a button or a link: an account, or the counter of a group */
+  :where(a, button).mn-avatar {
+    position: relative;
+    border: 0;
+    padding: 0;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  :where(a, button).mn-avatar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: currentColor;
+    opacity: 0;
+    transition: opacity var(--mn-motion-effects-fast);
+  }
+  :where(a, button).mn-avatar:hover::after { opacity: var(--mn-state-hover); }
+  :where(a, button).mn-avatar:active::after { opacity: var(--mn-state-press); }
+  .mn-avatar:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+
+  /* Each one covers part of the one before. The ring takes the color of what is behind */
+  .mn-avatar-group { display: inline-flex; }
+  .mn-avatar-group > .mn-avatar { box-shadow: 0 0 0 2px var(--mn-avatar-ring-color, var(--mn-color-surface)); }
+  .mn-avatar-group > .mn-avatar ~ .mn-avatar { margin-inline-start: calc(var(--_size) * -0.2); }
+
+  .mn-callout {
+    --_bg: var(--mn-color-surface-container-low);
+    --_fg: var(--mn-color-on-surface);
+    --_accent: var(--mn-color-primary);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mn-space-1);
+    padding: var(--mn-space-4);
+    padding-inline-start: calc(var(--mn-space-4) + 8px);
+    border-radius: var(--mn-shape-md);
+    background-color: var(--_bg);
+    color: var(--_fg);
+    overflow: hidden;
+  }
+  .mn-callout::before {
+    content: '';
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: 8px;
+    inline-size: 4px;
+    border-radius: var(--mn-shape-full);
+    background-color: var(--_accent);
+  }
+  /* In dark, the soft colors are light in some palettes: with the color of their text the bar is always seen */
+  .mn-callout[data-mn-variant='primary'] { --_bg: var(--mn-color-primary-container); --_fg: var(--mn-color-on-primary-container); --_accent: light-dark(var(--mn-color-primary), var(--mn-color-on-primary-container)); }
+  .mn-callout[data-mn-variant='secondary'] { --_bg: var(--mn-color-secondary-container); --_fg: var(--mn-color-on-secondary-container); --_accent: light-dark(var(--mn-color-secondary), var(--mn-color-on-secondary-container)); }
+  .mn-callout[data-mn-variant='tertiary'] { --_bg: var(--mn-color-tertiary-container); --_fg: var(--mn-color-on-tertiary-container); --_accent: light-dark(var(--mn-color-tertiary), var(--mn-color-on-tertiary-container)); }
+  .mn-callout[data-mn-variant='error'] { --_bg: var(--mn-color-error-container); --_fg: var(--mn-color-on-error-container); --_accent: var(--mn-color-error); }
+  .mn-callout[data-mn-variant='success'] { --_bg: var(--mn-color-success-container); --_fg: var(--mn-color-on-success-container); --_accent: var(--mn-color-success); }
+  .mn-callout[data-mn-variant='warning'] { --_bg: var(--mn-color-warning-container); --_fg: var(--mn-color-on-warning-container); --_accent: var(--mn-color-warning); }
+  .mn-callout[data-mn-variant='info'] { --_bg: var(--mn-color-info-container); --_fg: var(--mn-color-on-info-container); --_accent: var(--mn-color-info); }
+
+  /* Beside its text: an icon next to the bar, and a button to close it at the other end */
+  .mn-callout-icon,
+  .mn-callout-close {
+    position: absolute;
+    display: grid;
+  }
+  .mn-callout-icon { inset-block-start: 14px; inset-inline-start: 24px; }
+  .mn-callout-close { inset-block-start: 10px; inset-inline-end: 10px; }
+  .mn-callout:has(> .mn-callout-icon) { padding-inline-start: 60px; }
+  .mn-callout:has(> .mn-callout-close) { padding-inline-end: 52px; }
+  .mn-callout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-start: 4px;
+  }
+  /* What it says and what can be done about it have the same color, which is readable on all of them */
+  .mn-callout > .mn-callout-close > .mn-icon-button,
+  .mn-callout-actions > .mn-button[data-mn-variant='text']:not(:disabled, [aria-disabled='true']) {
+    color: inherit;
+  }
+  .mn-callout-actions > .mn-button[data-mn-variant='text']:first-child { margin-inline-start: -12px; }
+
+  /* ==========================================================================
+   * DIVIDER
+   * ========================================================================== */
+  .mn-divider {
+    border: 0;
+    margin: 0;
+    background-color: var(--mn-color-outline-variant);
+    block-size: 1px;
+    inline-size: 100%;
+    flex-shrink: 0;
+  }
+
+  .mn-divider[data-mn-orientation='vertical'] {
+    block-size: auto;
+    align-self: stretch;
+    inline-size: 1px;
+  }
+
+  .mn-divider[data-mn-inset] {
+    margin-inline: 16px;
+    inline-size: auto;
+  }
+
+  .mn-divider[data-mn-inset='start'] {
+    margin-inline-start: 16px;
+    margin-inline-end: 0;
+    inline-size: auto;
+  }
+
+  /* ==========================================================================
+   * LIST: in one piece, or with each row on a surface of its own
+   * ========================================================================== */
+  .mn-list {
+    /* What each row takes from its list: its fill, its corners above and below, and its colors when it is chosen */
+    --_tile: initial;
+    --_above: initial;
+    --_below: initial;
+    --_picked: initial;
+    --_on-picked: initial;
+
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mn-list-item {
+    --_lbg: var(--_tile, transparent);
+    --_corners: initial;
+    --_corner-above: var(--_corners, var(--_above, var(--mn-shape-xs)));
+    --_corner-below: var(--_corners, var(--_below, var(--mn-shape-xs)));
+    --_hover-radius: var(--mn-shape-md);
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: max(44px, calc(56px + var(--mn-density) * var(--mn-density-step)));
+    padding-inline: 16px;
+    padding-block: max(6px, calc(10px + var(--mn-density) * 2px));
+    border: 0;
+    border-radius: var(--_corner-above) var(--_corner-above) var(--_corner-below) var(--_corner-below);
+    background-color: var(--_lbg);
+    color: var(--mn-color-on-surface);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    text-decoration: none;
+    transition:
+      --_corner-above var(--mn-motion-spatial-fast),
+      --_corner-below var(--mn-motion-spatial-fast),
+      background-color var(--mn-motion-effects-fast),
+      box-shadow var(--mn-motion-effects-fast),
+      var(--_ripple-time);
+  }
+
+  .mn-list-item:has(.mn-list-item-supporting) {
+    min-block-size: max(48px, calc(72px + var(--mn-density) * var(--mn-density-step)));
+  }
+
+  /* With three lines of text, everything starts at the top */
+  .mn-list-item:is([data-mn-lines='3'], :has(.mn-list-item-overline), :has(.mn-list-item-media[data-mn-media='video'])) {
+    min-block-size: max(64px, calc(88px + var(--mn-density) * var(--mn-density-step)));
+    align-items: flex-start;
+    padding-block: max(8px, calc(12px + var(--mn-density) * 2px));
+  }
+
+  button.mn-list-item {
+    inline-size: 100%;
+    cursor: pointer;
+  }
+
+  .mn-list-item:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: -3px;
+  }
+
+  /* Chosen: 16px corners and its color, also under the pointer */
+  .mn-list-item:is([aria-selected='true'], [data-mn-selected], :where([data-mn-selectable] > :has(:is(.mn-checkbox, .mn-radio) > :checked))):not(:disabled, [aria-disabled='true']) {
+    --_lbg: var(--_picked, var(--mn-color-secondary-container));
+    --_corners: var(--mn-shape-lg);
+    --_hover-radius: var(--mn-shape-lg);
+
+    color: var(--_on-picked, var(--mn-color-on-secondary-container));
+  }
+
+  /* The corners open up as the row is used: 12px on hover, 16px on focus and press */
+  :is(button, a, label, summary, [role='option'], [data-mn-interactive]).mn-list-item:not(:disabled, [aria-disabled='true']) {
+    cursor: pointer;
+    &:hover {
+      --_corners: var(--_hover-radius);
+      background-color: color-mix(in srgb, var(--_lbg), currentColor var(--mn-state-hover));
+    }
+    &:focus-visible {
+      --_corners: var(--mn-shape-lg);
+      background-color: color-mix(in srgb, var(--_lbg), currentColor var(--mn-state-focus));
+    }
+    &:active {
+      --_corners: var(--mn-shape-lg);
+      background-color: color-mix(in srgb, var(--_lbg), currentColor var(--mn-state-press));
+    }
+  }
+
+  /* Pressing a row chooses it: with Shift held, the browser would also mark the text in between */
+  .mn-list-item[role='option'] {
+    user-select: none;
+  }
+
+  /* So that color is not the only sign, a check in the chosen rows, before or after their content */
+  .mn-list[data-mn-check='start'] > .mn-list-item::before,
+  .mn-list[data-mn-check='end'] > .mn-list-item::after {
+    content: '';
+    flex: none;
+    inline-size: 24px;
+    block-size: 24px;
+    background-color: currentColor;
+    clip-path: polygon(37.5% 67.4%, 20.1% 50%, 14.2% 55.9%, 37.5% 79.2%, 87.5% 29.2%, 81.6% 23.3%);
+    scale: 0;
+    transition: scale var(--mn-motion-spatial-fast);
+  }
+  .mn-list[data-mn-check] > .mn-list-item:is([aria-selected='true'], [data-mn-selected], :where([data-mn-selectable] > :has(:is(.mn-checkbox, .mn-radio) > :checked)))::before,
+  .mn-list[data-mn-check] > .mn-list-item:is([aria-selected='true'], [data-mn-selected], :where([data-mn-selectable] > :has(:is(.mn-checkbox, .mn-radio) > :checked)))::after {
+    scale: 1;
+  }
+
+  .mn-list[data-mn-selection-tone='primary'] {
+    --_picked: var(--mn-color-primary-container);
+    --_on-picked: var(--mn-color-on-primary-container);
+  }
+
+  .mn-list-item > svg {
+    color: var(--mn-color-on-surface-variant);
+    flex-shrink: 0;
+  }
+
+  :is(.mn-list-item, .mn-list-item-trailing) > svg:not([width]) {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  .mn-list-item:is([aria-selected='true'], [data-mn-selected], :where([data-mn-selectable] > :has(:is(.mn-checkbox, .mn-radio) > :checked)), [data-mn-dragging]):not(:disabled, [aria-disabled='true'])
+    :is(.mn-list-item-headline, .mn-list-item-supporting, .mn-list-item-overline, .mn-list-item-trailing),
+  .mn-list-item:is([aria-selected='true'], [data-mn-selected], :where([data-mn-selectable] > :has(:is(.mn-checkbox, .mn-radio) > :checked)), [data-mn-dragging]):not(:disabled, [aria-disabled='true']) > svg {
+    color: inherit;
+  }
+
+  .mn-list-item:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.38;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .mn-list-item-body {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mn-list-item-overline {
+    font-size: var(--mn-type-label-small-size);
+    line-height: var(--mn-type-label-small-line-height);
+    font-weight: var(--mn-type-label-small-weight);
+    letter-spacing: var(--mn-type-label-small-tracking);
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-list-item-headline {
+    font-size: var(--mn-type-body-large-size);
+    line-height: var(--mn-type-body-large-line-height);
+    font-weight: var(--mn-type-body-large-weight);
+    letter-spacing: var(--mn-type-body-large-tracking);
+    color: var(--mn-color-on-surface);
+  }
+
+  .mn-list-item-supporting {
+    font-size: var(--mn-type-body-medium-size);
+    line-height: var(--mn-type-body-medium-line-height);
+    letter-spacing: var(--mn-type-body-medium-tracking);
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-list-item-media {
+    inline-size: 56px;
+    block-size: 56px;
+    border-radius: var(--mn-shape-sm);
+    object-fit: cover;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: block;
+  }
+
+  .mn-list-item-media[data-mn-media='video'] {
+    inline-size: 114px;
+    block-size: 64px;
+  }
+
+  .mn-list-item-trailing {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--mn-type-label-small-size);
+    line-height: var(--mn-type-label-small-line-height);
+    font-weight: var(--mn-type-label-small-weight);
+    letter-spacing: var(--mn-type-label-small-tracking);
+    white-space: nowrap;
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  /* Each row on a surface of its own, also inside a <li> or a group, 2px apart: 16px corners at both ends of the list, 4px between rows */
+  .mn-list[data-mn-variant='segmented'] {
+    --_tile: var(--mn-color-surface-container-low);
+    --_above: var(--mn-shape-xs);
+    --_below: var(--mn-shape-xs);
+    gap: 2px;
+  }
+
+  .mn-list[data-mn-variant='segmented'][data-mn-surface='surface'] {
+    --_tile: var(--mn-color-surface);
+  }
+
+  .mn-list[data-mn-variant='segmented'] > :nth-child(1 of :not([hidden], [data-mn-dismissed])) {
+    --_above: var(--mn-shape-lg);
+  }
+
+  /* The last one can have the hidden inputs of a form after it */
+  .mn-list[data-mn-variant='segmented'] > :nth-last-child(1 of :not([hidden], [type='hidden'], [data-mn-dismissed])) {
+    --_below: var(--mn-shape-lg);
+  }
+
+  .mn-list-expand > :not(:first-child) {
+    --_above: var(--mn-shape-xs);
+  }
+
+  .mn-list-expand > :not(:first-child, :last-child),
+  .mn-list-expand[open] > summary {
+    --_below: var(--mn-shape-xs);
+  }
+
+  /* A row that only holds a control also answers to the pointer */
+  .mn-list[data-mn-variant='segmented'] .mn-list-item:has(input, mn-switch):not(:disabled, [aria-disabled='true']) {
+    &:hover {
+      --_corners: var(--_hover-radius);
+      background-color: color-mix(in srgb, var(--_lbg), currentColor var(--mn-state-hover));
+    }
+    &:active {
+      --_corners: var(--mn-shape-lg);
+      background-color: color-mix(in srgb, var(--_lbg), currentColor var(--mn-state-press));
+    }
+  }
+
+  /* Lifted while it is reordered */
+  .mn-list-item.mn-list-item[data-mn-dragging]:not(:disabled, [aria-disabled='true']) {
+    --_lbg: var(--mn-color-tertiary-container);
+    --_corners: var(--mn-shape-lg);
+    --_hover-radius: var(--mn-shape-lg);
+    color: var(--mn-color-on-tertiary-container);
+    box-shadow: var(--mn-elevation-4);
+    background-color: color-mix(in srgb, var(--_lbg), currentColor var(--mn-state-drag));
+  }
+
+  /* A group that opens and closes: <details class="mn-list-expand"> */
+  .mn-list-expand {
+    display: flex;
+    flex-direction: column;
+    interpolate-size: allow-keywords;
+  }
+
+  /* A flex gap would not reach the rows: ::details-content wraps them */
+  .mn-list-expand > .mn-list-item + .mn-list-item {
+    margin-block-start: 2px;
+  }
+
+  .mn-list-expand > summary.mn-list-item {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .mn-list-expand > summary.mn-list-item::-webkit-details-marker {
+    display: none;
+  }
+
+  .mn-list-expand > summary.mn-list-item::after {
+    content: '';
+    margin-inline-start: auto;
+    inline-size: 9px;
+    block-size: 9px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    /* The arrow only fills one half of the rotated box: the offset keeps it centred, open or closed */
+    translate: 0 -2.5px;
+    rotate: 45deg;
+    transition: rotate var(--mn-motion-spatial-fast), translate var(--mn-motion-spatial-fast);
+    flex-shrink: 0;
+  }
+
+  .mn-list-expand[open] > summary.mn-list-item::after {
+    translate: 0 2.5px;
+    rotate: 225deg;
+  }
+
+  .mn-list-expand::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      block-size var(--mn-motion-spatial-fast),
+      opacity var(--mn-motion-effects-fast),
+      content-visibility var(--mn-motion-spatial-fast) allow-discrete;
+  }
+
+  .mn-list-expand[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  /* ==========================================================================
+   * ROWS THAT SLIDE: the actions are behind them, at one side or at both
+   * ========================================================================== */
+  .mn-swipe-reveal {
+    position: relative;
+    overflow: hidden;
+    /* In a list of separate rows, it is one more: with its fill and the corners of its place */
+    border-radius: var(--_above, var(--mn-shape-lg)) var(--_above, var(--mn-shape-lg)) var(--_below, var(--mn-shape-lg)) var(--_below, var(--mn-shape-lg));
+    background-color: var(--_tile, var(--mn-color-surface-container-low));
+    transition: max-block-size var(--mn-motion-spatial-fast-clamped);
+  }
+
+  .mn-swipe-actions {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    padding: 4px;
+    opacity: var(--_reveal-opacity, 1);
+  }
+
+  .mn-swipe-actions[data-mn-side='leading'] {
+    inset-inline-start: 0;
+  }
+
+  .mn-swipe-actions[data-mn-side='trailing'] {
+    inset-inline-end: 0;
+  }
+
+  .mn-swipe-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-inline-size: 72px;
+    padding-inline: 16px;
+    border: 0;
+    border-radius: var(--mn-shape-md);
+    background-color: var(--mn-color-secondary-container);
+    color: var(--mn-color-on-secondary-container);
+    font-family: var(--mn-font-plain);
+    font-size: var(--mn-type-label-large-size);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    font-weight: var(--mn-type-label-large-emphasized-weight);
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .mn-swipe-action[data-mn-destructive] {
+    background-color: var(--mn-color-error);
+    color: var(--mn-color-on-error);
+  }
+
+  .mn-swipe-action[data-mn-squished] {
+    min-inline-size: 0;
+    /* The script writes the width of each action in --_w; until then, `auto` leaves it as wide as its content */
+    inline-size: calc(var(--_w, auto) * var(--_squish, 1));
+    padding-inline: calc(16px * min(1, var(--_squish, 1)));
+    flex-shrink: 0;
+  }
+
+  .mn-swipe-content {
+    position: relative;
+    z-index: 1;
+    background-color: var(--_tile, var(--mn-color-surface-container-low));
+    border-radius: inherit;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    translate: var(--_swipe-x, 0px) 0;
+    transition: translate var(--mn-motion-spatial-fast);
+  }
+
+  .mn-swipe-content:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: -3px;
+  }
+
+  .mn-swipe-reveal[data-mn-dragging] .mn-swipe-content {
+    transition: none;
+  }
+
+  /* First it slides away, and then its place closes: the script writes the height that it starts from */
+  .mn-swipe-reveal[data-mn-dismissed] {
+    --_wait: var(--mn-motion-effects-fast-duration);
+
+    max-block-size: 0;
+    margin-block: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      max-block-size var(--mn-motion-spatial-fast-clamped) var(--_wait),
+      margin var(--mn-motion-spatial-fast-clamped) var(--_wait),
+      opacity var(--mn-motion-effects-default) var(--_wait),
+      visibility var(--mn-motion-spatial-fast-clamped) var(--_wait);
+  }
+
+  /* Nor does the gap after it stay */
+  .mn-list[data-mn-variant='segmented'] > .mn-swipe-reveal[data-mn-dismissed] {
+    margin-block-end: -2px;
+  }
+
+  /* ==========================================================================
+   * ACCORDION: a <details>, or several with the same `name` so that only one is open
+   * ========================================================================== */
+  .mn-accordion {
+    background-color: var(--mn-color-surface-container-low);
+    border-radius: var(--mn-shape-md);
+    border: 1px solid var(--mn-color-outline-variant);
+    overflow: hidden;
+    interpolate-size: allow-keywords;
+    transition: border-radius var(--mn-motion-spatial-fast);
+  }
+
+  .mn-accordion[open] {
+    border-radius: var(--mn-shape-lg);
+  }
+
+  .mn-accordion::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      block-size var(--mn-motion-spatial-fast),
+      opacity var(--mn-motion-effects-fast),
+      content-visibility var(--mn-motion-spatial-fast) allow-discrete;
+  }
+
+  .mn-accordion[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  .mn-accordion[aria-disabled='true'] {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
+  .mn-accordion > summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: var(--mn-touch-target);
+    padding: 16px 20px;
+    font-size: var(--mn-type-title-medium-size);
+    letter-spacing: var(--mn-type-title-medium-tracking);
+    font-weight: var(--mn-type-title-medium-emphasized-weight);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition:
+      background-color var(--mn-motion-effects-fast),
+      var(--_ripple-time);
+  }
+
+  .mn-accordion:not([aria-disabled='true']) > summary:hover {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-hover), transparent);
+  }
+
+  .mn-accordion > summary:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: -3px;
+    border-radius: inherit;
+  }
+
+  .mn-accordion > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mn-accordion > summary::after {
+    content: '';
+    margin-inline-start: auto;
+    inline-size: 10px;
+    block-size: 10px;
+    /* Written with right and bottom, so that the arrow points down and up in both directions of reading */
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    translate: 0 -3px;
+    rotate: 45deg;
+    transition: rotate var(--mn-motion-spatial-fast), translate var(--mn-motion-spatial-fast);
+    flex-shrink: 0;
+  }
+
+  .mn-accordion[open] > summary::after {
+    translate: 0 3px;
+    rotate: 225deg;
+  }
+
+  .mn-accordion-body {
+    padding: 0 20px 16px;
+    color: var(--mn-color-on-surface-variant);
+    font-size: var(--mn-type-body-medium-size);
+    letter-spacing: var(--mn-type-body-medium-tracking);
+  }
+
+  /* ==========================================================================
+   * TABLE
+   * ========================================================================== */
+  .mn-table-container {
+    overflow-x: auto;
+    border-radius: var(--mn-shape-lg);
+    border: 1px solid var(--mn-color-outline-variant);
+    background-color: var(--mn-color-surface);
+  }
+
+  /* The rows are on their way: a line over the header, in view wherever the table has been scrolled to */
+  .mn-table-container[aria-busy='true']::before {
+    content: '';
+    position: sticky;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 2;
+    display: block;
+    block-size: 4px;
+    margin-block-end: -4px;
+    background: linear-gradient(var(--mn-color-primary) 0 0) 50% 0 / 40% 100% no-repeat var(--mn-color-secondary-container);
+    animation: mn-table-busy 1.4s ease-in-out infinite;
+  }
+
+  @keyframes mn-table-busy {
+    from { background-position-x: -67%; }
+    to { background-position-x: 167%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mn-table-container[aria-busy='true']::before {
+      animation: none;
+    }
+  }
+
+  .mn-table-container:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+
+  .mn-table {
+    width: 100%;
+    /* Each cell with its own line: collapsed ones would stay behind when the header and the total stick */
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--mn-type-body-medium-size);
+    letter-spacing: var(--mn-type-body-medium-tracking);
+    text-align: start;
+  }
+
+  /* Browsers center and embolden <th>: row headers and totals line up with their column */
+  .mn-table th {
+    text-align: start;
+  }
+  .mn-table tbody th {
+    font-weight: inherit;
+  }
+
+  /* Sticky cells reach under the next one, each with its line, so fractional column widths never open a seam */
+  .mn-table :is(thead th, tfoot :is(th, td)) {
+    box-shadow:
+      1px var(--_off-line, -1px) 0 var(--mn-color-surface-container),
+      -1px var(--_off-line, -1px) 0 var(--mn-color-surface-container),
+      1px 0 0 var(--mn-color-outline-variant),
+      -1px 0 0 var(--mn-color-outline-variant);
+  }
+
+  .mn-table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background-color: var(--mn-color-surface-container);
+    color: var(--mn-color-on-surface-variant);
+    font-size: var(--mn-type-label-large-size);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    font-weight: var(--mn-type-label-large-emphasized-weight);
+    padding: max(8px, calc(14px + var(--mn-density) * 2px)) 16px;
+    border-block-end: 1px solid var(--mn-color-outline-variant);
+    white-space: nowrap;
+  }
+
+  .mn-table tbody :is(th, td) {
+    padding: max(8px, calc(14px + var(--mn-density) * 2px)) 16px;
+    border-block-end: 1px solid var(--mn-color-outline-variant);
+    color: var(--mn-color-on-surface);
+    transition: background-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-table tbody tr:nth-last-child(1 of :not([hidden])) > :is(th, td) {
+    border-block-end: 0;
+  }
+
+  .mn-table tbody tr:hover > :is(th, td) {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) 8%, transparent);
+  }
+
+  .mn-table tbody tr[aria-selected='true'] > :is(th, td) {
+    background-color: color-mix(in srgb, var(--mn-color-primary) 12%, transparent);
+  }
+
+  .mn-table[data-mn-striped] tbody tr:nth-child(even of :not([hidden])):not([aria-selected='true']) > :is(th, td) {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) 3.5%, transparent);
+  }
+
+  .mn-table[data-mn-spacing='compact'] :is(th, td) {
+    padding: 6px 12px;
+  }
+  .mn-table[data-mn-spacing='spacious'] :is(th, td) {
+    padding: 18px 20px;
+  }
+
+  .mn-table :is(th, td)[data-mn-col='min'] {
+    inline-size: 1%;
+    white-space: nowrap;
+  }
+
+  /* The box that chooses a row: in its middle, without making it taller */
+  .mn-table :is(th, td) > :is(.mn-checkbox, .mn-radio) {
+    display: flex;
+    inline-size: fit-content;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    margin-block: -2px;
+  }
+
+  .mn-table .mn-table-num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mn-table tfoot :is(th, td) {
+    --_off-line: 1px;
+
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    background-color: var(--mn-color-surface-container);
+    color: var(--mn-color-on-surface);
+    font-weight: var(--mn-type-label-large-emphasized-weight);
+    padding: max(8px, calc(12px + var(--mn-density) * 2px)) 16px;
+    border-block-start: 1px solid var(--mn-color-outline-variant);
+  }
+
+  @supports (corner-shape: squircle) {
+    .mn-card,
+    .mn-card::after,
+    .mn-callout {
+      corner-shape: var(--mn-corner-family);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .mn-card,
+    .mn-badge,
+    .mn-avatar,
+    .mn-callout,
+    .mn-list[data-mn-variant='segmented'] .mn-list-item,
+    .mn-table-container {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+    .mn-card-action[aria-pressed]::before,
+    .mn-card-action[aria-pressed]::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+    .mn-card-action[aria-pressed]::after {
+      background-color: HighlightText;
+    }
+    .mn-badge:empty,
+    .mn-badge[data-mn-dot] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      border-color: Highlight;
+    }
+    .mn-swipe-reveal,
+    .mn-swipe-action {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+    .mn-divider {
+      background-color: transparent;
+      border-block-start: 1px solid CanvasText;
+    }
+    .mn-divider[data-mn-orientation='vertical'] {
+      border-block-start: 0;
+      border-inline-start: 1px solid CanvasText;
+    }
+    .mn-callout::before {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+    .mn-table-container[aria-busy='true']::before {
+      --mn-color-primary: Highlight;
+      --mn-color-secondary-container: Canvas;
+      forced-color-adjust: none;
+    }
+    .mn-card::after {
+      content: none;
+    }
+    .mn-card:is([aria-pressed='true'], :has(> .mn-card-action[aria-pressed='true'])) {
+      border-color: Highlight;
+
+      &::after {
+        content: '';
+        border-color: Highlight;
+        background: none;
+      }
+    }
+    .mn-list-item:is([aria-selected='true'], [data-mn-selected], :where([data-mn-selectable] > :has(:is(.mn-checkbox, .mn-radio) > :checked))):not(:disabled, [aria-disabled='true']) {
+      --_lbg: Highlight;
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+    .mn-table tbody tr[aria-selected='true'] > :is(th, td) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    /* On the color of a chosen row, the box needs an edge of its own */
+    :is(.mn-list-item, .mn-table tbody tr[aria-selected='true']) .mn-checkbox > input[type='checkbox']:checked {
+      outline: 2px solid HighlightText;
+      outline-offset: -2px;
+    }
+  }
+
+  /* ==========================================================================
+   * DATA TABLE (search bar, list of columns, sorting, selection and pages)
+   * ========================================================================== */
+  .mn-data-table {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mn-data-table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .mn-data-table-toolbar > .mn-search-bar {
+    flex: 1 1 200px;
+    min-inline-size: 0;
+    max-inline-size: 360px;
+    margin-inline-end: auto;
+  }
+
+  /* How many match, at the end of the search bar */
+  .mn-data-table-count {
+    flex: none;
+    font-size: var(--mn-type-label-medium-size);
+    letter-spacing: var(--mn-type-label-medium-tracking);
+    color: var(--mn-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mn-data-table > .mn-paginator {
+    padding-block: 0;
+  }
+
+  /* The whole header of a sortable column is its button: the padding gives it 44px without a taller row */
+  .mn-table-sort {
+    display: inline-flex;
+    vertical-align: top;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 0;
+    margin-block: -12px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+
+  .mn-table-num > .mn-table-sort {
+    flex-direction: row-reverse;
+  }
+
+  .mn-table-sort > svg {
+    inline-size: 18px;
+    block-size: 18px;
+    opacity: 0.38;
+    transition: opacity var(--mn-motion-effects-fast), rotate var(--mn-motion-spatial-fast);
+  }
+
+  @media (hover: hover) {
+    [aria-sort='none'] > .mn-table-sort:not(:hover, :focus-visible) > svg {
+      opacity: 0;
+    }
+  }
+
+  :is([aria-sort='ascending'], [aria-sort='descending']) > .mn-table-sort > svg {
+    opacity: 1;
+  }
+
+  [aria-sort='descending'] > .mn-table-sort > svg {
+    rotate: 180deg;
+  }
+
+  .mn-table-sort:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: -4px;
+    border-radius: var(--mn-shape-xs);
+  }
+
+  .mn-table .mn-data-table-check-cell {
+    inline-size: 1%;
+    padding-inline-end: 0;
+  }
+
+  /* As tall as a line of text, so that the rows take the same room when they arrive */
+  .mn-table td > .mn-skeleton {
+    min-inline-size: 18px;
+    margin-block: calc((1lh - 1rem) / 2);
+  }
+
+  .mn-table .mn-data-table-empty {
+    padding-block: 24px;
+    color: var(--mn-color-on-surface-variant);
+    text-align: center;
+  }
+}

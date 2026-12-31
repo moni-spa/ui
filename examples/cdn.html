@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es" data-mn-scheme="auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Moni UI — Ejemplo Zero-Bundler (CDN / Local Dist)</title>
+    <link rel="stylesheet" href="../packages/core/dist/styles/moni-ui.min.css" />
+    <link rel="stylesheet" href="../packages/core/dist/styles/components/media.min.css" />
+  </head>
+  <body style="margin:0;padding:24px">
+    <main class="mn-container" style="display:flex;flex-direction:column;gap:20px">
+      <header class="mn-app-bar" style="border-radius:var(--mn-shape-lg)">
+        <div class="mn-app-bar-titles">
+          <h1 class="mn-app-bar-title">Moni UI Zero-Bundler</h1>
+          <p class="mn-app-bar-subtitle">0 KB JS en el primer pintado · CSS-first</p>
+        </div>
+        <button type="button" class="mn-button" data-mn-variant="filled" id="btn-toast">Probar Snackbar</button>
+      </header>
+
+      <div class="mn-callout" data-mn-variant="info">
+        <strong>Sin bundler ni frameworks</strong>
+        <p style="margin:4px 0 0">Este HTML carga directamente los artefactos ESM y CSS compilados en <code>dist/</code>.</p>
+      </div>
+
+      <section class="mn-card" data-mn-variant="outlined" style="gap:16px">
+        <div class="mn-row">
+          <button type="button" class="mn-button" data-mn-variant="filled">Filled</button>
+          <button type="button" class="mn-button" data-mn-variant="tonal">Tonal</button>
+          <button type="button" class="mn-button" data-mn-variant="outlined">Outlined</button>
+          <button type="button" class="mn-button" data-mn-variant="error">Eliminar</button>
+        </div>
+
+        <div class="mn-button-group" data-mn-variant="connected">
+          <button type="button" class="mn-button" aria-pressed="true">Compact</button>
+          <button type="button" class="mn-button" aria-pressed="false">Medium</button>
+          <button type="button" class="mn-button" aria-pressed="false">Expanded</button>
+        </div>
+
+        <div class="mn-progress-wavy" data-mn-value="0.68" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100"></div>
+      </section>
+    </main>
+
+    <script type="module">
+      import { enhanceAll, showSnackbar } from '../packages/core/dist/index.js';
+      enhanceAll(document.body);
+      document.getElementById('btn-toast')?.addEventListener('click', () => {
+        showSnackbar('¡Hola desde Moni UI sin bundler!', { closeButton: true, actionLabel: 'OK' });
+      });
+    </script>
+  </body>
+</html>

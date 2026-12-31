@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "paths": {
+      "@moni-labs/ui": ["./packages/core/src/index.ts"],
+      "@moni-labs/ui/*": ["./packages/core/src/*"],
+      "@moni-labs/ui-theme": ["./packages/theme/src/index.ts"],
+      "@moni-labs/ui-elements": ["./packages/elements/src/index.ts"],
+      "@moni-labs/ui-elements/frameworks": ["./packages/elements/src/frameworks/index.ts"],
+      "@moni-labs/ui-react": ["./packages/react/src/index.ts"],
+      "@moni-labs/ui-vue": ["./packages/vue/src/index.ts"],
+      "@moni-labs/ui-icons": ["./packages/icons/src/index.ts"],
+      "@moni-labs/ui-cli": ["./packages/cli/src/index.ts"]
+    },
+    "jsx": "react-jsx"
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "docs/src/**/*.ts",
+    "scripts/**/*.ts",
+    "tests/**/*.ts",
+    "tests/**/*.tsx"
+  ]
+}

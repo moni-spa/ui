@@ -1,0 +1,75 @@
+{
+  "name": "@moni-labs/ui-elements",
+  "version": "1.0.0",
+  "description": "Material Design 3 Expressive as web components: no dependencies, no shadow DOM, part of any form, and each one can be imported on its own.",
+  "keywords": [
+    "material-design",
+    "material-3",
+    "material-3-expressive",
+    "design-system",
+    "ui",
+    "web-components",
+    "custom-elements"
+  ],
+  "license": "MIT",
+  "author": "SebaBT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moni-spa/ui.git",
+    "directory": "packages/elements"
+  },
+  "homepage": "https://github.com/moni-spa/ui#readme",
+  "bugs": "https://github.com/moni-spa/ui/issues",
+  "type": "module",
+  "sideEffects": [
+    "./dist/register.js",
+    "./dist/register/*.js",
+    "./dist/autoload.js",
+    "./dist/cdn/*.js",
+    "./src/register.ts",
+    "./src/autoload.ts",
+    "./src/cdn/*.ts"
+  ],
+  "customElements": "./dist/custom-elements.json",
+  "web-types": "./dist/web-types.json",
+  "dependencies": {
+    "@moni-labs/ui": "workspace:*"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./register": {
+      "types": "./dist/register.d.ts",
+      "default": "./dist/register.js"
+    },
+    "./register/*": {
+      "types": "./dist/register/*.d.ts",
+      "default": "./dist/register/*.js"
+    },
+    "./autoload": {
+      "types": "./dist/autoload.d.ts",
+      "default": "./dist/autoload.js"
+    },
+    "./frameworks": {
+      "types": "./dist/frameworks/index.d.ts",
+      "default": "./dist/frameworks/index.js"
+    },
+    "./custom-elements.json": "./dist/custom-elements.json",
+    "./web-types.json": "./dist/web-types.json",
+    "./html-custom-data.json": "./dist/html-custom-data.json",
+    "./package.json": "./package.json",
+    "./*": {
+      "types": "./dist/elements/*.d.ts",
+      "default": "./dist/elements/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

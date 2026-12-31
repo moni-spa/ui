@@ -1,0 +1,553 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+/* Part of the room that the first pane takes: as a percentage of its own, the panes glide to a new place. */
+@property --_split {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+
+@layer mn.components {
+  /* Shell of an app: each piece goes to its place by what it is. It looks at its own width, not at that of the window */
+  .mn-shell {
+    container-type: inline-size;
+    container-name: mn-shell;
+    display: grid;
+    min-block-size: 100dvh;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+      'rail top aside'
+      'rail header aside'
+      'rail main aside'
+      'rail below aside'
+      'rail footer aside'
+      'rail bottom aside';
+    background-color: var(--mn-color-surface);
+    color: var(--mn-color-on-surface);
+  }
+
+  .mn-shell > [data-mn-slot='top'] {
+    grid-area: top;
+  }
+
+  .mn-shell > :is(header, .mn-app-bar) {
+    grid-area: header;
+  }
+
+  .mn-shell > :is(nav.mn-nav-rail, .mn-nav-drawer):not([data-mn-edge='end']) {
+    grid-area: rail;
+  }
+
+  .mn-shell > aside:not(.mn-nav-drawer),
+  .mn-shell > :is(nav.mn-nav-rail, .mn-nav-drawer)[data-mn-edge='end'] {
+    grid-area: aside;
+  }
+
+  .mn-shell > main {
+    --_mp: var(--mn-space-4);
+    grid-area: main;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding-inline-start: max(var(--_mp), var(--mn-safe-inline-start));
+    padding-inline-end: max(var(--_mp), var(--mn-safe-inline-end));
+    padding-block: var(--mn-space-4);
+  }
+
+  .mn-shell > footer {
+    grid-area: footer;
+  }
+
+  .mn-shell > :is(nav.mn-nav-bar, .mn-toolbar[data-mn-docked]) {
+    grid-area: bottom;
+  }
+
+  /* From 600px, the rail takes the place of the bottom bar */
+  @container mn-shell (inline-size >= 600px) {
+    .mn-shell > main {
+      --_mp: var(--mn-space-6);
+    }
+    .mn-shell > nav.mn-nav-bar:not([data-mn-force]) {
+      display: none;
+    }
+  }
+
+  /* Narrower, the bottom bar takes the place of the rail, and what was at the side goes under the content */
+  @container mn-shell (inline-size < 600px) {
+    .mn-shell > :is(nav.mn-nav-rail, .mn-nav-drawer):not([data-mn-force]) {
+      display: none;
+    }
+    .mn-shell > nav.mn-nav-bar {
+      position: sticky;
+      inset-block-end: 0;
+      z-index: var(--mn-z-nav, 15);
+      border-block-start: 1px solid var(--mn-color-outline-variant);
+    }
+    .mn-shell > aside:not(.mn-nav-drawer) {
+      grid-area: below;
+    }
+  }
+
+  /* A phone on its side has little height to share */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .mn-shell > nav.mn-nav-bar {
+      min-block-size: 48px;
+      padding-block: 4px max(4px, var(--mn-safe-bottom));
+    }
+    .mn-shell > main {
+      scroll-padding-bottom: 64px;
+    }
+  }
+
+  /* The three layouts of Material. A box cannot ask for its own width: on its own, a scaffold looks at the window and,
+     inside a shell, at the width of the shell */
+  .mn-scaffold {
+    container-type: inline-size;
+    container-name: mn-scaffold;
+    display: grid;
+    gap: var(--mn-space-4);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  @media (min-width: 840px) {
+    .mn-scaffold {
+      gap: var(--mn-space-6);
+    }
+    .mn-scaffold[data-mn-layout='list-detail'],
+    .mn-scaffold[data-mn-layout='three-pane'] {
+      grid-template-columns: minmax(280px, 360px) minmax(320px, 1fr);
+    }
+    .mn-scaffold[data-mn-layout='supporting-pane'] {
+      grid-template-columns: minmax(320px, 1fr) minmax(336px, 380px);
+    }
+    .mn-scaffold[data-mn-layout='feed'] {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .mn-scaffold[data-mn-layout='list-detail'] {
+      grid-template-columns: minmax(320px, 412px) minmax(320px, 1fr);
+    }
+  }
+
+  @media (min-width: 1600px) {
+    .mn-scaffold[data-mn-layout='three-pane'] {
+      grid-template-columns: minmax(280px, 360px) minmax(320px, 1fr) minmax(280px, 360px);
+    }
+  }
+
+  @container mn-shell (inline-size >= 840px) {
+    .mn-scaffold {
+      gap: var(--mn-space-6);
+    }
+    .mn-scaffold[data-mn-layout='list-detail'],
+    .mn-scaffold[data-mn-layout='three-pane'] {
+      grid-template-columns: minmax(280px, 360px) minmax(320px, 1fr);
+    }
+    .mn-scaffold[data-mn-layout='supporting-pane'] {
+      grid-template-columns: minmax(320px, 1fr) minmax(336px, 380px);
+    }
+    .mn-scaffold[data-mn-layout='feed'] {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+  }
+
+  @container mn-shell (inline-size >= 1200px) {
+    .mn-scaffold[data-mn-layout='list-detail'] {
+      grid-template-columns: minmax(320px, 412px) minmax(320px, 1fr);
+    }
+  }
+
+  @container mn-shell (inline-size >= 1600px) {
+    .mn-scaffold[data-mn-layout='three-pane'] {
+      grid-template-columns: minmax(280px, 360px) minmax(320px, 1fr) minmax(280px, 360px);
+    }
+  }
+
+  @container mn-shell (inline-size < 840px) {
+    .mn-scaffold {
+      gap: var(--mn-space-4);
+    }
+    .mn-scaffold:is([data-mn-layout='list-detail'], [data-mn-layout='supporting-pane'], [data-mn-layout='three-pane']) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Two panes with a divider that can be dragged */
+  .mn-split-pane {
+    --_split: 50%;
+    display: grid;
+    grid-template-columns: minmax(min(200px, 25%), var(--_split)) auto minmax(min(200px, 25%), 1fr);
+    min-block-size: 240px;
+    gap: 0;
+    transition: --_split var(--mn-motion-spatial-default);
+  }
+  .mn-split-pane:has(> .mn-drag-handle[data-mn-dragging]) {
+    transition: none;
+  }
+
+  .mn-split-pane[data-mn-orientation='vertical'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(min(120px, 25%), var(--_split)) auto minmax(min(120px, 25%), 1fr);
+  }
+
+  /* One of the panes is put away */
+  .mn-split-pane[data-mn-collapsed='start'] {
+    grid-template-columns: 0 auto minmax(0, 1fr);
+  }
+  .mn-split-pane[data-mn-collapsed='end'] {
+    grid-template-columns: minmax(0, 1fr) auto 0;
+  }
+  .mn-split-pane[data-mn-orientation='vertical'][data-mn-collapsed] {
+    grid-template: 0 auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .mn-split-pane[data-mn-orientation='vertical'][data-mn-collapsed='end'] {
+    grid-template-rows: minmax(0, 1fr) auto 0;
+  }
+  .mn-split-pane[data-mn-collapsed='start'] > :first-child,
+  .mn-split-pane[data-mn-collapsed='end'] > :last-child {
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  /* Without the script, one over the other where they do not fit side by side */
+  @media (max-width: 599.98px) {
+    .mn-split-pane:not([data-mn-orientation='vertical'], [data-mn-orientation='horizontal']) {
+      grid-template: auto auto auto / minmax(0, 1fr);
+    }
+    .mn-split-pane:not([data-mn-orientation='vertical'], [data-mn-orientation='horizontal']) > .mn-drag-handle {
+      inline-size: 100%;
+      min-block-size: 24px;
+      cursor: ns-resize;
+    }
+    .mn-split-pane:not([data-mn-orientation='vertical'], [data-mn-orientation='horizontal']) > .mn-drag-handle::before {
+      inline-size: 48px;
+      block-size: 4px;
+    }
+  }
+
+  .mn-drag-handle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 24px;
+    min-block-size: var(--mn-touch-target);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+
+  .mn-drag-handle::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    inline-size: var(--mn-touch-target);
+    translate: -50% 0;
+  }
+
+  .mn-drag-handle::before {
+    content: '';
+    inline-size: 4px;
+    block-size: 48px;
+    border-radius: var(--mn-shape-full);
+    background-color: var(--mn-color-outline);
+    transition:
+      inline-size var(--mn-motion-spatial-fast),
+      block-size var(--mn-motion-spatial-fast),
+      border-radius var(--mn-motion-spatial-fast),
+      background-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-drag-handle:is(:hover, :focus-visible, [data-mn-dragging])::before {
+    inline-size: 12px;
+    block-size: 52px;
+    border-radius: var(--mn-shape-md);
+    background-color: var(--mn-color-on-surface);
+  }
+
+  .mn-drag-handle:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: -2px;
+    border-radius: var(--mn-shape-md);
+  }
+
+  .mn-split-pane[data-mn-orientation='vertical'] > .mn-drag-handle {
+    inline-size: 100%;
+    min-block-size: 24px;
+    cursor: ns-resize;
+  }
+
+  .mn-split-pane[data-mn-orientation='vertical'] > .mn-drag-handle::after {
+    inset: 50% 0 auto;
+    inline-size: auto;
+    block-size: var(--mn-touch-target);
+    translate: 0 -50%;
+  }
+
+  .mn-split-pane[data-mn-orientation='vertical'] > .mn-drag-handle::before {
+    inline-size: 48px;
+    block-size: 4px;
+  }
+
+  .mn-split-pane[data-mn-orientation='vertical'] > .mn-drag-handle:is(:hover, :focus-visible, [data-mn-dragging])::before {
+    inline-size: 52px;
+    block-size: 12px;
+  }
+
+  @media (forced-colors: active) {
+    .mn-drag-handle::before {
+      background-color: CanvasText;
+    }
+    .mn-drag-handle:is(:hover, :focus-visible, [data-mn-dragging])::before {
+      background-color: Highlight;
+    }
+  }
+
+  /* A drawer beside the content, or over it */
+  .mn-drawer-container {
+    container-type: inline-size;
+    container-name: mn-drawer-container;
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-auto-flow: dense;
+    min-block-size: 320px;
+    overflow: hidden;
+  }
+
+  /* The content has the room that is left, whatever the drawer does */
+  .mn-drawer-container > :where(*) {
+    grid-column: 2;
+  }
+  .mn-drawer-container > .mn-nav-drawer {
+    grid-column: 1;
+  }
+  .mn-drawer-container > .mn-nav-drawer[data-mn-edge='end'] {
+    grid-column: 3;
+  }
+
+  /* Beside the content: once closed (inert) it slides out and gives its column back. --_dw is its width, set by the enhancer. */
+  .mn-drawer-container:is([data-mn-mode='side'], [data-mn-mode='push']) > .mn-nav-drawer {
+    transition: margin var(--mn-motion-spatial-default), visibility var(--mn-motion-spatial-default);
+  }
+
+  .mn-drawer-container:is([data-mn-mode='side'], [data-mn-mode='push']) > .mn-nav-drawer[inert] {
+    visibility: hidden;
+    margin-inline-start: calc(-1 * var(--_dw, 360px));
+  }
+
+  .mn-drawer-container:is([data-mn-mode='side'], [data-mn-mode='push']) > .mn-nav-drawer[inert][data-mn-edge='end'] {
+    margin-inline: 0 calc(-1 * var(--_dw, 360px));
+  }
+
+  /* Over the content, which waits under a scrim */
+  .mn-drawer-container[data-mn-mode='over'] > .mn-nav-drawer {
+    --_dd: -1;
+    position: absolute;
+    grid-column: auto;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: var(--mn-z-nav, 15);
+    box-shadow: var(--mn-elevation-3);
+    transition: translate var(--mn-motion-spatial-default), display var(--mn-motion-spatial-default) allow-discrete;
+  }
+
+  .mn-drawer-container[data-mn-mode='over'] > .mn-nav-drawer:dir(rtl) {
+    --_dd: 1;
+  }
+  .mn-drawer-container[data-mn-mode='over'] > .mn-nav-drawer[data-mn-edge='end'] {
+    --_dd: 1;
+    inset-inline: auto 0;
+  }
+  .mn-drawer-container[data-mn-mode='over'] > .mn-nav-drawer[data-mn-edge='end']:dir(rtl) {
+    --_dd: -1;
+  }
+
+  .mn-drawer-container[data-mn-mode='over']:not([data-mn-open]) > .mn-nav-drawer:not([data-mn-open]) {
+    display: none;
+    translate: calc(100% * var(--_dd));
+  }
+
+  @starting-style {
+    .mn-drawer-container[data-mn-mode='over'] > .mn-nav-drawer {
+      translate: calc(100% * var(--_dd));
+    }
+  }
+
+  .mn-drawer-container[data-mn-mode='over']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: calc(var(--mn-z-nav, 15) - 1);
+    background-color: color-mix(in srgb, var(--mn-color-scrim) 32%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--mn-motion-effects-default);
+  }
+
+  .mn-drawer-container[data-mn-mode='over'][data-mn-open]::after {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @container mn-drawer-container (inline-size < 840px) {
+    .mn-drawer-container[data-mn-mode='auto']:not([data-mn-open]) > .mn-nav-drawer:not([data-mn-open]) {
+      display: none;
+    }
+    .mn-drawer-container[data-mn-mode='auto'][data-mn-open] > .mn-nav-drawer,
+    .mn-drawer-container[data-mn-mode='auto'] > .mn-nav-drawer[data-mn-open] {
+      position: absolute;
+      grid-column: auto;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: var(--mn-z-nav, 15);
+      box-shadow: var(--mn-elevation-3);
+    }
+    .mn-drawer-container[data-mn-mode='auto'] > .mn-nav-drawer[data-mn-edge='end'] {
+      inset-inline: auto 0;
+    }
+  }
+}
+
+@layer mn.utilities {
+  .mn-container {
+    inline-size: 100%;
+    max-inline-size: 75rem;
+    margin-inline: auto;
+  }
+
+  .mn-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mn-space-3);
+  }
+
+  .mn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mn-space-3);
+  }
+
+  /* As many columns as fit, none narrower than `--mn-grid-min` */
+  .mn-grid {
+    display: grid;
+    gap: var(--mn-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--mn-grid-min, 240px)), 1fr));
+  }
+
+  /* Where the pieces of a row, a column or a grid go: along it (`justify`) and across it (`items`) */
+  .mn-justify-start { justify-content: flex-start; }
+  .mn-justify-center { justify-content: center; }
+  .mn-justify-end { justify-content: flex-end; }
+  .mn-justify-between { justify-content: space-between; }
+  .mn-items-start { align-items: flex-start; }
+  .mn-items-center { align-items: center; }
+  .mn-items-end { align-items: flex-end; }
+  .mn-items-baseline { align-items: baseline; }
+  .mn-items-stretch { align-items: stretch; }
+  .mn-nowrap { flex-wrap: nowrap; }
+  .mn-grow { flex: 1 1 auto; min-inline-size: 0; }
+  .mn-shrink-0 { flex-shrink: 0; }
+  .mn-w-full { inline-size: 100%; }
+
+  .mn-gap-0 { gap: 0; }
+  .mn-gap-1 { gap: var(--mn-space-1); }
+  .mn-gap-2 { gap: var(--mn-space-2); }
+  .mn-gap-3 { gap: var(--mn-space-3); }
+  .mn-gap-4 { gap: var(--mn-space-4); }
+  .mn-gap-5 { gap: var(--mn-space-5); }
+  .mn-gap-6 { gap: var(--mn-space-6); }
+  .mn-gap-8 { gap: var(--mn-space-8); }
+
+  .mn-p-0 { padding: 0; }
+  .mn-p-1 { padding: var(--mn-space-1); }
+  .mn-p-2 { padding: var(--mn-space-2); }
+  .mn-p-3 { padding: var(--mn-space-3); }
+  .mn-p-4 { padding: var(--mn-space-4); }
+  .mn-p-5 { padding: var(--mn-space-5); }
+  .mn-p-6 { padding: var(--mn-space-6); }
+  .mn-p-8 { padding: var(--mn-space-8); }
+
+  /* Room for the notch and the bar of the system */
+  .mn-safe-top { padding-block-start: var(--mn-safe-top); }
+  .mn-safe-bottom { padding-block-end: var(--mn-safe-bottom); }
+
+  /* The edges of a box that scrolls fade out */
+  .mn-scroll-fade-top,
+  .mn-scroll-fade-bottom {
+    position: sticky;
+    block-size: 32px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .mn-scroll-fade-top {
+    inset-block-start: 0;
+    margin-block-end: -32px;
+    background: linear-gradient(to bottom, var(--mn-color-surface), transparent);
+  }
+  .mn-scroll-fade-bottom {
+    inset-block-end: 0;
+    margin-block-start: -32px;
+    background: linear-gradient(to top, var(--mn-color-surface), transparent);
+  }
+  /* Each fade only shows while there is more content on its side.
+     Scroll-driven animations use longhands: the minifier would fold the timeline into the
+     animation shorthand, which browsers reject */
+  @supports (animation-timeline: scroll()) {
+    .mn-scroll-fade-top,
+    .mn-scroll-fade-bottom {
+      opacity: 0;
+      animation-name: mn-scroll-fade;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0 32px;
+    }
+    .mn-scroll-fade-bottom {
+      animation-direction: reverse;
+      animation-range: calc(100% - 32px) 100%;
+    }
+    @keyframes mn-scroll-fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  }
+
+  /* Shown only in one of the five window sizes, or hidden in it */
+  @media (max-width: 599.98px) {
+    .mn-hide-compact { display: none; }
+  }
+  @media (min-width: 600px) {
+    .mn-only-compact { display: none; }
+  }
+  @media (min-width: 600px) and (max-width: 839.98px) {
+    .mn-hide-medium { display: none; }
+  }
+  @media (max-width: 599.98px), (min-width: 840px) {
+    .mn-only-medium { display: none; }
+  }
+  @media (min-width: 840px) and (max-width: 1199.98px) {
+    .mn-hide-expanded { display: none; }
+  }
+  @media (max-width: 839.98px), (min-width: 1200px) {
+    .mn-only-expanded { display: none; }
+  }
+  @media (min-width: 1200px) and (max-width: 1599.98px) {
+    .mn-hide-large { display: none; }
+  }
+  @media (max-width: 1199.98px), (min-width: 1600px) {
+    .mn-only-large { display: none; }
+  }
+  @media (min-width: 1600px) {
+    .mn-hide-extra-large { display: none; }
+  }
+  @media (max-width: 1599.98px) {
+    .mn-only-extra-large { display: none; }
+  }
+}

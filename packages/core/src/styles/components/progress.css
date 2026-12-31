@@ -1,0 +1,581 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+@import '../generated/loading.css';
+
+/* What fills up, and what is ready beyond it: from 0 to 1. They move as numbers, and everything drawn with them follows */
+@property --_value {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --_buffer {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Animated positions of the line in a wait with no known end */
+@property --_head-1 {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --_tail-1 {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --_head-2 {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --_tail-2 {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer mn.components {
+  /* ==========================================================================
+   * LOADING INDICATOR. Its shape and how it moves are in generated/loading.css
+   * ========================================================================== */
+  .mn-loading-indicator {
+    --_size: var(--mn-loading-indicator-size, 48px);
+
+    flex-shrink: 0;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    border-radius: 50%;
+    color: var(--mn-color-primary);
+  }
+
+  .mn-loading-indicator[data-mn-contained] {
+    background-color: var(--mn-color-primary-container);
+    color: var(--mn-color-on-primary-container);
+  }
+
+  .mn-loading-indicator-shape {
+    inline-size: calc(var(--_size) * 38 / 48);
+  }
+
+  /* ==========================================================================
+   * PROGRESS: a line or a ring, flat or wavy
+   * ========================================================================== */
+  .mn-progress {
+    --_value: var(--mn-progress-value, 0);
+    --_track-h: 4px;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    block-size: var(--_track-h);
+    overflow: hidden;
+    transition:
+      --_value var(--mn-motion-spatial-default),
+      --_buffer var(--mn-motion-spatial-default);
+  }
+
+  /* A line fills up from the reading side, except in Hebrew, where it goes from left to right */
+  .mn-progress:lang(he) {
+    direction: ltr;
+  }
+
+  /* 4px, or 8 the thick one, flat or wavy */
+  .mn-progress[data-mn-thick],
+  .mn-progress-wavy[data-mn-thick] {
+    --_track-h: 8px;
+  }
+
+  /* The percentage, with data-mn-show-value: under the line, or inside the ring */
+  .mn-progress-value {
+    position: absolute;
+    inset-block-start: calc(100% + 2px);
+    inset-inline-end: 0;
+    color: var(--mn-color-on-surface);
+    font-size: var(--mn-type-label-medium-size);
+    font-weight: var(--mn-type-label-medium-weight);
+    line-height: var(--mn-type-label-medium-line-height);
+    letter-spacing: var(--mn-type-label-medium-tracking);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .mn-progress[data-mn-show-value],
+  .mn-progress-wavy[data-mn-show-value] {
+    overflow: visible;
+    margin-block-end: calc(var(--mn-type-label-medium-line-height) + 2px);
+  }
+
+  .mn-progress-circular > .mn-progress-value,
+  .mn-progress-circular-wavy > .mn-progress-value {
+    inset: 0;
+    display: grid;
+    place-items: center;
+    /* It grows with the ring */
+    font-size: max(var(--mn-type-label-small-size), calc(var(--_size) / 5));
+    font-weight: var(--mn-type-label-small-weight);
+    letter-spacing: 0;
+  }
+
+  .mn-progress-active {
+    block-size: 100%;
+    /* As soon as it starts it is at least a dot, and at 0 there is nothing */
+    inline-size: min(calc(var(--_value) * 10000px), max(var(--_track-h), calc(var(--_value) * 100%)));
+    border-radius: var(--mn-shape-full);
+    background-color: var(--mn-color-primary);
+  }
+
+  .mn-progress-track {
+    flex: 1 1 0;
+    /* 4px between both, except when one of them is not there */
+    margin-inline-start: clamp(0px, min(var(--_value) * 10000px, (1 - var(--_value)) * 10000px), 4px);
+    block-size: 100%;
+    border-radius: var(--mn-shape-full);
+    background-color: var(--mn-color-secondary-container);
+    position: relative;
+  }
+
+  /* The dot at the end: 4px, in the line of 4, or 2px in from the edge in the one of 8 */
+  .mn-progress-track::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    inline-size: var(--_track-h);
+    block-size: var(--_track-h);
+    border-radius: 50%;
+    translate: 0 -50%;
+    background-color: var(--mn-color-primary);
+  }
+
+  .mn-progress[data-mn-thick] .mn-progress-track::after {
+    inline-size: 4px;
+    block-size: 4px;
+    inset-inline-end: 2px;
+  }
+
+  .mn-progress-buffer {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    /* --_buffer is a part of the whole line, and the track starts where the value ends */
+    inline-size: calc((var(--_buffer) - var(--_value)) / (1 - var(--_value)) * 100%);
+    border-radius: var(--mn-shape-full);
+    background-color: color-mix(in srgb, var(--mn-color-primary) 26%, transparent);
+    pointer-events: none;
+  }
+
+  /* With no known end: two lines, each with a head and a tail that go on their own, and the three pieces of track
+     that are left, 4px away. Everything is a box as wide as the bar, cut with round ends: that way nothing
+     stretches, and the page is not laid out again */
+  .mn-progress[data-mn-indeterminate] {
+    /* 0 while a line is collapsed, its full visible length otherwise */
+    --_len-1: min(calc((var(--_head-1) - var(--_tail-1)) * 100000px), calc((var(--_head-1) - var(--_tail-1)) * (100% - var(--_track-h)) + var(--_track-h)));
+    --_len-2: min(calc((var(--_head-2) - var(--_tail-2)) * 100000px), calc((var(--_head-2) - var(--_tail-2)) * (100% - var(--_track-h)) + var(--_track-h)));
+    --_from-1: calc(var(--_tail-1) * (100% - var(--_track-h)));
+    --_from-2: calc(var(--_tail-2) * (100% - var(--_track-h)));
+    /* The pieces of track start 4px after a head and stop 4 before a tail */
+    --_after-1: min(calc(var(--_head-1) * 100000px), calc(var(--_head-1) * (100% - var(--_track-h)) + var(--_track-h) + 4px));
+    --_after-2: min(calc(var(--_head-2) * 100000px), calc(var(--_head-2) * (100% - var(--_track-h)) + var(--_track-h) + 4px));
+    --_before-1: max(calc(var(--_from-1) - 4px), calc(100% + (var(--_tail-1) - 1) * 100000px));
+    --_before-2: max(calc(var(--_from-2) - 4px), calc(100% + (var(--_tail-2) - 1) * 100000px));
+
+    animation: mn-linear-indeterminate 1750ms cubic-bezier(0.3, 0, 0.8, 0.15) infinite;
+  }
+
+  .mn-progress[data-mn-indeterminate]::before,
+  .mn-progress[data-mn-indeterminate]::after,
+  .mn-progress[data-mn-indeterminate] .mn-progress-active,
+  .mn-progress[data-mn-indeterminate] .mn-progress-track::before,
+  .mn-progress[data-mn-indeterminate] .mn-progress-track::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    inline-size: auto;
+    block-size: auto;
+    border-radius: 0;
+    translate: none;
+    background-color: var(--mn-color-secondary-container);
+    clip-path: inset(0 calc(100% - var(--_to)) 0 var(--_from) round var(--_track-h));
+    pointer-events: none;
+  }
+
+  .mn-progress[data-mn-indeterminate] .mn-progress-track {
+    position: static;
+    margin-inline-start: 0;
+    background-color: transparent;
+  }
+
+  .mn-progress[data-mn-indeterminate] .mn-progress-active {
+    --_from: var(--_from-1);
+    --_to: calc(var(--_from-1) + var(--_len-1));
+    background-color: var(--mn-color-primary);
+  }
+
+  .mn-progress[data-mn-indeterminate]::before {
+    --_from: var(--_from-2);
+    --_to: calc(var(--_from-2) + var(--_len-2));
+    background-color: var(--mn-color-primary);
+  }
+
+  .mn-progress[data-mn-indeterminate] .mn-progress-track::before {
+    --_from: var(--_after-1);
+    --_to: 100%;
+  }
+
+  .mn-progress[data-mn-indeterminate] .mn-progress-track::after {
+    --_from: var(--_after-2);
+    --_to: var(--_before-1);
+  }
+
+  .mn-progress[data-mn-indeterminate]::after {
+    --_from: 0%;
+    --_to: var(--_before-2);
+  }
+
+  .mn-progress[data-mn-indeterminate]:dir(rtl):not(:lang(he)) {
+    scale: -1 1;
+  }
+
+  /* The times of Compose. First line: head from 0 to 1000ms, tail from 250 to 1250. Second: head from 650 to 1500,
+     tail from 900 to 1750 */
+  @keyframes mn-linear-indeterminate {
+    0% {
+      --_head-1: 0;
+      --_tail-1: 0;
+      --_head-2: 0;
+      --_tail-2: 0;
+    }
+    14.2857% {
+      --_tail-1: 0;
+    }
+    37.1429% {
+      --_head-2: 0;
+    }
+    51.4286% {
+      --_tail-2: 0;
+    }
+    57.1429% {
+      --_head-1: 1;
+    }
+    71.4286% {
+      --_tail-1: 1;
+    }
+    85.7143% {
+      --_head-2: 1;
+    }
+    100% {
+      --_head-1: 1;
+      --_tail-1: 1;
+      --_head-2: 1;
+      --_tail-2: 1;
+    }
+  }
+
+  /* With a wave: the line and 3px at each side, 10px in all, or 14 the thick one */
+  .mn-progress-wavy {
+    --_track-h: 4px;
+
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: calc(var(--_track-h) + 6px);
+    overflow: visible;
+  }
+
+  .mn-progress-wavy svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  /* From right to left, the wave turns round; in Hebrew it does not */
+  .mn-progress-wavy:dir(rtl):not(:lang(he)) svg {
+    scale: -1 1;
+  }
+
+  .mn-progress-wavy:lang(he) {
+    direction: ltr;
+  }
+
+  .mn-progress-wavy:lang(he) svg {
+    scale: 1 1;
+  }
+
+  /* The dot at the end is its own piece, so that it is always round */
+  .mn-progress-wavy > [data-mn-stop] {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    inline-size: var(--_track-h);
+    block-size: var(--_track-h);
+    border-radius: 50%;
+    background-color: var(--mn-color-primary);
+    translate: 0 -50%;
+    /* The script makes it smaller as the line gets to it */
+    transform-origin: right center;
+    pointer-events: none;
+  }
+
+  .mn-progress-wavy:dir(rtl):not(:lang(he)) > [data-mn-stop] {
+    transform-origin: left center;
+  }
+
+  .mn-progress-wavy[data-mn-thick] > [data-mn-stop] {
+    inline-size: 4px;
+    block-size: 4px;
+    inset-inline-end: 2px;
+  }
+
+  /* With no known end there is no dot */
+  .mn-progress-wavy[data-mn-indeterminate] > [data-mn-stop] {
+    display: none;
+  }
+
+  /* Rings: 40px, or 44 with the thick line. The wavy ones, 48 and 52. With the percentage inside, 56 and 64 */
+  .mn-progress-circular,
+  .mn-progress-circular-wavy {
+    --_size: var(--mn-progress-size, 40px);
+
+    position: relative;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    color: var(--mn-color-primary);
+  }
+
+  .mn-progress-circular[data-mn-thick] {
+    --_size: var(--mn-progress-size, 44px);
+  }
+
+  .mn-progress-circular-wavy {
+    --_size: var(--mn-progress-size, 48px);
+  }
+
+  .mn-progress-circular-wavy[data-mn-thick] {
+    --_size: var(--mn-progress-size, 52px);
+  }
+
+  .mn-progress-circular[data-mn-show-value],
+  .mn-progress-circular-wavy[data-mn-show-value] {
+    --_size: var(--mn-progress-size, 56px);
+  }
+
+  .mn-progress-circular[data-mn-show-value][data-mn-thick],
+  .mn-progress-circular-wavy[data-mn-show-value][data-mn-thick] {
+    --_size: var(--mn-progress-size, 64px);
+  }
+
+  .mn-progress-ring {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  /*
+   * The flat ring. Its measures are parts of its width, so it keeps its proportions at any size: in 40px, a line of 4
+   * and 4 more between the round ends. The thick one, a line of 8 in 44.
+   */
+  .mn-progress-circular {
+    --_value: var(--mn-progress-value, 0);
+    --_line: 10%;
+    --_gap: 10%;
+    --_r: calc((100% - var(--_line)) / 2);
+    --_around: calc(6.28319 * var(--_r));
+    --_space: min(var(--_line) + var(--_gap), var(--_value) * 10000%);
+
+    transition: --_value var(--mn-motion-spatial-default);
+  }
+
+  .mn-progress-circular[data-mn-thick] {
+    --_line: 18.182%;
+    --_gap: 9.091%;
+  }
+
+  .mn-progress-circular > .mn-progress-ring > circle {
+    --_length: calc(var(--_around) * (1 - var(--_value)) - 2 * var(--_space));
+
+    cx: 50%;
+    cy: 50%;
+    r: var(--_r);
+    fill: none;
+    stroke: var(--mn-color-secondary-container);
+    /* With no length it would still paint its round ends */
+    stroke-width: clamp(0%, var(--_length) * 100, var(--_line));
+    stroke-linecap: round;
+    stroke-dasharray: max(0%, var(--_length)) var(--_around);
+    stroke-dashoffset: calc(-1 * (var(--_around) * var(--_value) + var(--_space)));
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+  }
+
+  .mn-progress-circular > .mn-progress-ring > circle:last-child {
+    --_length: calc(var(--_around) * var(--_value));
+
+    stroke: currentColor;
+    stroke-dashoffset: 0;
+  }
+
+  .mn-progress-ring > path {
+    transform-origin: 50% 50%;
+  }
+
+  /* The wave goes round while the ring fills up: one of its nine crests per second */
+  .mn-progress-circular-wavy[data-mn-running] > .mn-progress-ring > path {
+    animation: mn-wavy-spin-reverse 9s linear infinite;
+  }
+
+  @keyframes mn-wavy-spin-reverse {
+    from {
+      transform: rotate(360deg);
+      stroke-dashoffset: 0;
+    }
+    to {
+      transform: rotate(0deg);
+      stroke-dashoffset: -100;
+    }
+  }
+
+  /* In a button they stand where its icon would be: with its size, the color of the text and no track */
+  :is(.mn-button, .mn-fab) > .mn-loading-indicator {
+    --_size: var(--mn-loading-indicator-size, var(--_icon));
+
+    color: inherit;
+  }
+
+  :is(.mn-button, .mn-fab) > .mn-loading-indicator > .mn-loading-indicator-shape {
+    inline-size: 100%;
+  }
+
+  :is(.mn-button, .mn-fab) > :is(.mn-progress-circular, .mn-progress-circular-wavy) {
+    --_size: var(--mn-progress-size, var(--_icon));
+
+    color: inherit;
+  }
+
+  :is(.mn-button, .mn-fab) > * > .mn-progress-ring > :first-child {
+    display: none;
+  }
+
+  /*
+   * With no known end, as in Compose: 1080° in 6s, a push of 90° every 1.5s, and an arc that grows from 10% to 87% of
+   * the ring and back. At rest, 28%.
+   */
+  .mn-progress-circular[data-mn-indeterminate] {
+    --_value: 0.28;
+
+    animation: mn-circular-sweep 6s linear infinite;
+  }
+
+  .mn-progress-circular[data-mn-indeterminate] > .mn-progress-ring {
+    animation:
+      mn-loading-spin 2s linear infinite,
+      mn-circular-push 6s cubic-bezier(0.05, 0.7, 0.1, 1) infinite;
+  }
+
+  @keyframes mn-circular-sweep {
+    0%,
+    100% {
+      --_value: 0.1;
+    }
+    50% {
+      --_value: 0.87;
+      animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    }
+  }
+
+  @keyframes mn-circular-push {
+    0% {
+      transform: rotate(0deg);
+    }
+    5%,
+    25% {
+      transform: rotate(90deg);
+    }
+    30%,
+    50% {
+      transform: rotate(180deg);
+    }
+    55%,
+    75% {
+      transform: rotate(270deg);
+    }
+    80%,
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mn-progress[data-mn-indeterminate],
+    .mn-progress-circular[data-mn-indeterminate],
+    .mn-progress-circular[data-mn-indeterminate] > .mn-progress-ring {
+      animation: none;
+    }
+    .mn-progress[data-mn-indeterminate] {
+      --_tail-1: 0.18;
+      --_head-1: 0.72;
+    }
+    /* A wait with no known end stays still and fades in and out, so that it does not look stuck */
+    :is(.mn-progress, .mn-progress-wavy, .mn-progress-circular, .mn-progress-circular-wavy)[data-mn-indeterminate]
+      :is(.mn-progress-active, [data-mn-active], .mn-progress-ring > circle:last-child) {
+      animation: mn-loading-fade 2s ease-in-out infinite;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .mn-progress-active,
+    .mn-progress[data-mn-indeterminate] .mn-progress-active,
+    .mn-progress[data-mn-indeterminate]::before,
+    .mn-progress-wavy > [data-mn-stop] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+    .mn-loading-indicator[data-mn-contained] {
+      border: 1px solid CanvasText;
+    }
+    .mn-progress-track {
+      border: 1px solid CanvasText;
+      background-color: Canvas;
+    }
+    .mn-progress-buffer,
+    .mn-progress-track::after,
+    .mn-progress[data-mn-indeterminate] .mn-progress-track::before,
+    .mn-progress[data-mn-indeterminate] .mn-progress-track::after,
+    .mn-progress[data-mn-indeterminate]::after {
+      background-color: CanvasText;
+    }
+    .mn-progress[data-mn-indeterminate] .mn-progress-track {
+      border: 0;
+    }
+    .mn-progress-wavy svg [data-mn-inactive] {
+      stroke: CanvasText;
+    }
+    .mn-progress-wavy svg [data-mn-active] {
+      stroke: Highlight;
+    }
+    .mn-progress-value {
+      color: CanvasText;
+    }
+    .mn-progress-circular,
+    .mn-progress-circular-wavy {
+      color: Highlight;
+    }
+    :is(.mn-progress-circular, .mn-progress-circular-wavy) > .mn-progress-ring > circle:first-child {
+      stroke: CanvasText;
+    }
+  }
+}

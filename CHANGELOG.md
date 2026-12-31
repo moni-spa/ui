@@ -1,0 +1,24 @@
+# Changelog
+
+The format is that of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org).
+
+## Unreleased
+
+### Changed
+
+- The code is now at [moni-spa/ui](https://github.com/moni-spa/ui), and the packages link to it.
+
+## 1.0.0 - 2026-12-31
+
+The first version on npm:
+
+- Material Design 3 Expressive in CSS that works without JavaScript, with behaviors that are added when they are needed.
+- 23 `<mn-*>` tags with no shadow DOM, which take part in forms.
+- Components for React 18 and 19 and for Vue 3.5, with server rendering.
+- Themes from one color or a photo: 61 roles, light and dark, 3 levels of contrast and 9 variants.
+- The official springs, and 35 shapes that turn into one another.
+- Form validation, masks, a date field, data tables and a command palette.
+- Icons as SVG, and a loader for the rest of Material Symbols.
+- `moni-ui`, a command to start a project, add components, make themes and check the setup.
+- Data for editors: tags, attributes, classes and variables are completed as you type.
+- Docs in English and Spanish, also as text for AI assistants.

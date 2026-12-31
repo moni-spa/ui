@@ -1,0 +1,198 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.components {
+  /* ==========================================================================
+   * SELECT
+   * ========================================================================== */
+  .mn-select {
+    position: relative;
+    display: block;
+  }
+
+  .mn-select-trigger {
+    display: block;
+    padding-inline-end: 40px;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .mn-select-value {
+    display: block;
+    min-block-size: 1lh;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mn-select:not([data-mn-filled]) .mn-select-value {
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  /* In the place of the trailing icon of a field */
+  .mn-select-arrow {
+    position: absolute;
+    inset-block-start: calc(50% - 12px);
+    inset-inline-end: 16px;
+    inline-size: 24px;
+    block-size: 24px;
+    color: var(--mn-color-on-surface-variant);
+    fill: currentColor;
+    pointer-events: none;
+    transition: rotate var(--mn-motion-spatial-fast);
+  }
+
+  .mn-select[data-mn-open] .mn-select-arrow {
+    rotate: 180deg;
+  }
+
+  /* ==========================================================================
+   * COMBOBOX, and the options that both share
+   * ========================================================================== */
+  .mn-combobox {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+  }
+
+  .mn-listbox {
+    /* Also without popover, closed until its field opens it */
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 4px;
+    min-inline-size: 180px;
+    max-block-size: 280px;
+    overflow-y: auto;
+    border: 0;
+    border-radius: var(--mn-shape-lg);
+    background-color: var(--mn-color-surface-container);
+    color: var(--mn-color-on-surface);
+    box-shadow: var(--mn-elevation-3);
+    opacity: 0;
+    scale: 1 0.9;
+    transform-origin: top center;
+    transition:
+      opacity var(--mn-motion-effects-fast),
+      scale var(--mn-motion-spatial-fast),
+      display var(--mn-motion-effects-fast) allow-discrete,
+      overlay var(--mn-motion-effects-fast) allow-discrete;
+  }
+
+  .mn-listbox:is(:popover-open, [data-mn-open]) {
+    display: flex;
+    opacity: 1;
+    scale: 1 1;
+  }
+
+  @starting-style {
+    .mn-listbox:is(:popover-open, [data-mn-open]) {
+      opacity: 0;
+      scale: 1 0.88;
+    }
+  }
+
+  /* On a phone, with data-mn-mobile-sheet: at the bottom of the window, like a sheet */
+  .mn-listbox[data-mn-mobile-sheet] {
+    position: fixed;
+    inset: auto 0 0 0;
+    inline-size: 100%;
+    max-inline-size: 100vw;
+    max-block-size: 70dvh;
+    padding: 8px 8px max(12px, var(--mn-safe-bottom));
+    border-radius: var(--mn-shape-xl) var(--mn-shape-xl) 0 0;
+    transform-origin: bottom center;
+  }
+
+  .mn-option {
+    --_obg: transparent;
+    --_corner-above: var(--mn-shape-xs);
+    --_corner-below: var(--mn-shape-xs);
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: max(44px, calc(48px + var(--mn-density) * 2px));
+    padding-inline: 14px;
+    border-radius: var(--_corner-above) var(--_corner-above) var(--_corner-below) var(--_corner-below);
+    background-color: var(--_obg);
+    font-family: inherit;
+    font-size: var(--mn-type-body-large-size);
+    letter-spacing: var(--mn-type-body-large-tracking);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--mn-motion-effects-fast),
+      --_corner-above var(--mn-motion-effects-fast),
+      --_corner-below var(--mn-motion-effects-fast),
+      var(--_ripple-time);
+  }
+
+  /* What goes after the text is at the other end */
+  .mn-option > :not(svg, img) + :last-child {
+    margin-inline-start: auto;
+  }
+
+  .mn-option:nth-child(1 of .mn-option:not([hidden])) {
+    --_corner-above: var(--mn-shape-md);
+  }
+
+  .mn-option:nth-last-child(1 of .mn-option:not([hidden])) {
+    --_corner-below: var(--mn-shape-md);
+  }
+
+  .mn-option:not([aria-disabled='true']):is(:hover, [data-mn-active]) {
+    background-color: color-mix(in srgb, var(--_obg), currentColor var(--mn-state-hover));
+  }
+
+  .mn-option:not([aria-disabled='true']):active {
+    background-color: color-mix(in srgb, var(--_obg), currentColor var(--mn-state-press));
+  }
+
+  .mn-option[aria-selected='true'] {
+    --_obg: var(--mn-color-tertiary-container);
+    --_corner-above: var(--mn-shape-md);
+    --_corner-below: var(--mn-shape-md);
+    color: var(--mn-color-on-tertiary-container);
+  }
+
+  .mn-option[aria-disabled='true'] {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .mn-option[hidden] {
+    display: none;
+  }
+
+  .mn-listbox [data-mn-empty] {
+    padding: 10px 14px;
+    font-size: var(--mn-type-body-medium-size);
+    letter-spacing: var(--mn-type-body-medium-tracking);
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  /* What matches with what is written: the browser marks it, without elements around it */
+  ::highlight(mn-match) {
+    background-color: var(--mn-color-primary-container);
+    color: var(--mn-color-on-primary-container);
+  }
+
+  @media (forced-colors: active) {
+    .mn-listbox {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+    .mn-option[aria-selected='true'] {
+      --_obg: Highlight;
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+    /* Where the arrows are: the focus stays in the field */
+    .mn-option[data-mn-active] {
+      outline: 2px solid;
+      outline-offset: -4px;
+    }
+  }
+}

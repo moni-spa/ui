@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es" data-mn-motion="expressive" data-doc-initial-route="desarrollar/galeria-estados" data-doc-root="../../">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Playground y estados · Moni UI docs</title>
+    <meta name="description" content="Prueba un componente con todas sus opciones y mira sus estados juntos." />
+    <meta property="og:title" content="Playground y estados · Moni UI docs" />
+    <meta property="og:description" content="Prueba un componente con todas sus opciones y mira sus estados juntos." />
+    <meta property="og:type" content="article" />
+    <link rel="describedby" type="text/plain" href="../../llms.txt" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%236750A4'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../../assets/moni-ui.min.css" />
+    <link rel="stylesheet" href="../../assets/utilities.min.css" />
+    <link rel="stylesheet" href="../../assets/media.min.css" />
+    <link rel="stylesheet" href="../../assets/grid-12.min.css" />
+    <link rel="stylesheet" href="../../assets/docs-shell.css" />
+  </head>
+  <body>
+    <a href="#doc-view" id="doc-skip-link" class="doc-skip-link">Saltar al contenido</a>
+
+    <div id="doc-shell" class="doc-shell" data-subnav-open="false">
+      <!-- Primary Left Navigation Rail -->
+      <nav id="doc-rail" class="doc-rail" aria-label="Navegación principal">
+        <button id="doc-rail-search" type="button" class="doc-rail-search" aria-label="Buscar en la documentación (Ctrl+K)" title="Buscar (Ctrl+K)">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: currentColor"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z" /></svg>
+        </button>
+
+        <button id="doc-rail-drawer-toggle" type="button" class="doc-rail-circle-btn" aria-expanded="false" aria-controls="doc-subnav" aria-label="Abrir índice de sección" title="Abrir índice de sección">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill: currentColor"><path d="M3 18h13v-2H3v2m0-5h10v-2H3v2m0-7v2h13V6H3m18 9.59L17.42 12 21 8.41 19.59 7l-5 5 5 5L21 15.59Z" /></svg>
+        </button>
+
+        <div id="doc-rail-nav" class="doc-rail-nav"></div>
+
+        <hr class="mn-divider" style="inline-size:36px;margin:4px 0" />
+        <a id="rail-workbench" href="#/desarrollar/workbench" class="mn-nav-item" aria-current="false" title="QA Workbench">
+          <span class="mn-nav-item-pill"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:currentColor;flex-shrink:0"><path d="M3 17v2h6v-2H3ZM3 5v2h10V5H3Zm10 16v-2h8v-2h-8v-2h-2v6h2ZM7 9v2H3v2h4v2h2V9H7Zm14 4v-2H11v2h10Zm-6-4h2V7h4V5h-4V3h-2v6Z" /></svg></span>
+          <span>Workbench</span>
+        </a>
+        <a id="rail-lab" href="#/desarrollar/lab" class="mn-nav-item" aria-current="false" title="Visual &amp; Grid Lab">
+          <span class="mn-nav-item-pill"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:currentColor;flex-shrink:0"><path d="M3 3h8v8H3V3Zm2 2v4h4V5H5Zm8-2h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm8-2h8v8h-8v-8Zm2 2v4h4v-4h-4Z" /></svg></span>
+          <span>Lab</span>
+        </a>
+
+        <div class="doc-rail-themes">
+          <button id="doc-rail-lang" type="button" class="doc-rail-circle-btn" aria-label="Cambiar idioma, ES" title="Cambiar idioma (English)">ES</button>
+          <button id="doc-rail-motion" type="button" class="doc-rail-circle-btn" aria-pressed="false" aria-label="Alternar movimiento reducido" title="Movimiento expresivo activado">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill: currentColor"><path d="M6 19h4V5H6v14Zm8-14v14h4V5h-4Z" /></svg>
+          </button>
+          <button id="doc-rail-studio" type="button" class="doc-rail-circle-btn" commandfor="doc-studio-sheet" command="show-modal" aria-label="Abrir Theme Studio" title="Theme Studio">
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="fill: currentColor"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8Zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12Zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8Zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8Zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5Z" /></svg>
+          </button>
+          <button id="doc-rail-mode" type="button" class="doc-rail-circle-btn" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro">
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="fill: currentColor"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z" /></svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Accessible Click / Keyboard / Hover Slide-Over Secondary Drawer -->
+      <aside id="doc-subnav" class="doc-subnav" aria-label="Navegación de sección">
+        <div class="doc-subnav-head">
+          <strong id="doc-subnav-title" class="mn-title-medium mn-emphasized">Sección</strong>
+          <div class="mn-row mn-gap-1">
+            <button id="doc-subnav-expand-all" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" data-mn-size="xs" aria-label="Expandir o contraer grupos" title="Expandir o contraer grupos" hidden>
+              <svg viewBox="0 0 24 24"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83Zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17Z" /></svg>
+            </button>
+            <button id="doc-subnav-close" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" data-mn-size="xs" aria-label="Cerrar panel" title="Cerrar (Esc)">
+              <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="doc-subnav-search-wrap">
+          <input id="doc-subnav-filter" type="search" class="doc-subnav-search" placeholder="Filtrar menú…" aria-label="Filtrar menú de sección" autocomplete="off" />
+        </div>
+        <div id="doc-subnav-body" class="doc-subnav-body"></div>
+        <div class="doc-subnav-footer">
+          <a href="#/desarrollar/demos" class="mn-button" data-mn-variant="tonal" data-mn-size="xs" data-shell-i18n="shell.demos">Demos</a>
+          <a href="#/desarrollar/herramientas" class="mn-button" data-mn-variant="text" data-mn-size="xs" data-shell-i18n="shell.qaHub">Hub QA</a>
+          <a href="#/desarrollar/lab" class="mn-button" data-mn-variant="text" data-mn-size="xs" data-shell-i18n="shell.lab">Lab</a>
+          <a href="#/desarrollar/workbench" class="mn-button" data-mn-variant="text" data-mn-size="xs" data-shell-i18n="shell.workbench">Workbench</a>
+        </div>
+      </aside>
+      <div id="doc-subnav-backdrop" class="doc-subnav-backdrop" aria-hidden="true"></div>
+
+      <!-- Mobile-Only Header Bar (< 600px) -->
+      <header id="doc-topbar" class="doc-mobile-header">
+        <button id="doc-mobile-menu-btn" type="button" class="mn-button mn-icon-button doc-mobile-only" data-mn-variant="standard" commandfor="doc-mobile-drawer" command="show-modal" aria-label="Abrir menú de navegación">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z" /></svg>
+        </button>
+        <div id="doc-breadcrumb" class="doc-mobile-crumbs">
+          <span class="mn-title-medium mn-emphasized">Moni UI</span>
+        </div>
+        <button id="doc-mobile-lang" type="button" class="mn-button" data-mn-variant="text" data-mn-size="xs" aria-label="Cambiar idioma, ES">ES</button>
+        <button id="doc-search-trigger" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" aria-label="Buscar en la documentación">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z" /></svg>
+        </button>
+        <button id="doc-quick-mode" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" aria-label="Cambiar a modo oscuro">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="fill: currentColor"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z" /></svg>
+        </button>
+        <button id="doc-mobile-studio" type="button" class="mn-button mn-icon-button" data-mn-variant="tonal" commandfor="doc-studio-sheet" command="show-modal" aria-label="Abrir Theme Studio">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8Zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12Zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8Zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8Zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5Z" /></svg>
+        </button>
+      </header>
+
+      <!-- Main Edge-to-Edge Canvas -->
+      <div class="doc-column">
+        <main id="doc-view" class="doc-main" tabindex="-1"><article class="doc-ssr-fallback"><h1>Playground y estados</h1><p>Prueba un componente con todas sus opciones y mira sus estados juntos.</p><ul><li>playground</li><li>knobs</li><li>galeria</li><li>estados</li><li>matriz</li><li>hover</li></ul><nav aria-label="Related documentation"><ul><li><a href="../../desarrollar/">Desarrollar</a></li><li><a href="../../desarrollar/frameworks/">React, Vue y otros</a></li><li><a href="../../desarrollar/web-components/">Web components</a></li><li><a href="../../desarrollar/enhancers/">JavaScript</a></li><li><a href="../../desarrollar/estilos-css/">CSS</a></li><li><a href="../../desarrollar/tailwind/">Tailwind CSS</a></li></ul></nav></article></main>
+      </div>
+
+      <!-- Active Custom Prefix Pill (visible only when prefix != mn) -->
+      <div id="doc-prefix-badge" class="doc-prefix-float" hidden>
+        <a id="doc-prefix-badge-link" href="#/desarrollar/prefijo"></a>
+        <button id="doc-prefix-badge-reset" type="button" class="doc-prefix-reset" aria-label="Restablecer prefijo a mn" title="Restablecer a mn">×</button>
+      </div>
+
+      <!-- Mobile Bottom Navigation Bar (< 600px) -->
+      <nav id="doc-bottom-nav" class="mn-nav-bar doc-bottom-nav" data-mn-force aria-label="Navegación principal móvil"></nav>
+    </div>
+
+    <!-- Cross-document modal scrim for embedded Workbench/Lab iframes -->
+    <div id="doc-tool-modal-scrim" class="doc-tool-modal-scrim" data-open="false" aria-hidden="true">
+      <div class="doc-tool-modal-scrim-pane" data-pane="top"></div>
+      <div class="doc-tool-modal-scrim-pane" data-pane="bottom"></div>
+      <div class="doc-tool-modal-scrim-pane" data-pane="left"></div>
+      <div class="doc-tool-modal-scrim-pane" data-pane="right"></div>
+    </div>
+
+    <!-- Mobile Full Navigation Drawer (<dialog>) -->
+    <dialog id="doc-mobile-drawer" class="mn-nav-drawer" closedby="any" aria-label="Menú completo de documentación">
+      <div class="mn-nav-drawer-header" style="justify-content: space-between; margin-block-end: 8px">
+        <strong class="mn-title-large mn-emphasized" style="color: var(--mn-color-primary)">Moni UI docs</strong>
+        <button id="doc-mobile-drawer-close" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" commandfor="doc-mobile-drawer" command="close" aria-label="Cerrar menú">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" /></svg>
+        </button>
+      </div>
+      <div style="padding: 0 4px 10px">
+        <input id="doc-mobile-nav-filter" type="search" class="doc-subnav-search" placeholder="Filtrar páginas y componentes…" aria-label="Filtrar menú móvil" autocomplete="off" />
+      </div>
+      <div id="doc-mobile-nav" class="mn-stack mn-gap-1"></div>
+      <hr class="mn-divider" style="margin-block: 12px" />
+      <div class="mn-row mn-gap-2" style="padding-inline: 8px; flex-wrap: wrap">
+        <a href="#/desarrollar/demos" class="mn-button" data-mn-variant="tonal" data-mn-size="s" data-shell-i18n="shell.demos">Demos</a>
+        <a href="#/desarrollar/herramientas" class="mn-button" data-mn-variant="outlined" data-mn-size="s" data-shell-i18n="shell.qaHub">Hub QA</a>
+        <a href="#/desarrollar/lab" class="mn-button" data-mn-variant="outlined" data-mn-size="s" data-shell-i18n="comp.openLabShort">Visual Lab</a>
+        <a href="#/desarrollar/workbench" class="mn-button" data-mn-variant="outlined" data-mn-size="s" data-shell-i18n="shell.workbench">Workbench</a>
+      </div>
+    </dialog>
+
+    <!-- Global Search View Dialog (Ctrl+K / /) -->
+    <dialog id="doc-search-dialog" class="mn-search-view" data-mn-manual closedby="any" aria-label="Buscar en la documentación">
+      <div class="mn-search-view-header">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z" /></svg>
+        <input
+          id="doc-search-input"
+          type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="true"
+          aria-controls="doc-search-results"
+          placeholder="Buscar en Moni UI…"
+          autocomplete="off"
+          aria-label="Buscar en la documentación"
+        />
+        <span id="doc-search-status" class="mn-label-small mn-text-muted" role="status" aria-live="polite" style="white-space: nowrap"></span>
+        <button id="doc-search-clear" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" data-mn-size="xs" aria-label="Limpiar búsqueda" hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2Zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59Z" /></svg>
+        </button>
+        <button id="doc-search-close" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" commandfor="doc-search-dialog" command="close" aria-label="Cerrar búsqueda">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" /></svg>
+        </button>
+      </div>
+      <div id="doc-search-filters" class="doc-search-filters" role="group" aria-label="Filtrar resultados por tipo">
+        <button type="button" class="mn-chip" data-search-kind="all" aria-pressed="true">Todos</button>
+        <button type="button" class="mn-chip" data-search-kind="component" aria-pressed="false">Componentes</button>
+        <button type="button" class="mn-chip" data-search-kind="page" aria-pressed="false">Guías</button>
+        <button type="button" class="mn-chip" data-search-kind="token" aria-pressed="false">Tokens</button>
+        <button type="button" class="mn-chip" data-search-kind="tool" aria-pressed="false">Herramientas</button>
+        <button type="button" class="mn-chip" data-search-kind="api" aria-pressed="false">API</button>
+      </div>
+      <div id="doc-search-results" class="mn-search-view-results" role="listbox" aria-label="Resultados de búsqueda"></div>
+      <div class="doc-search-footer">
+        <span class="mn-row mn-gap-2">
+          <span><kbd class="doc-kbd">↑</kbd> <kbd class="doc-kbd">↓</kbd> <span id="doc-search-hint-nav">Navegar</span></span>
+          <span><kbd class="doc-kbd">Enter</kbd> <span id="doc-search-hint-open">Abrir</span></span>
+          <span><kbd class="doc-kbd">Esc</kbd> <span id="doc-search-hint-close">Cerrar</span></span>
+        </span>
+        <span id="doc-search-pos" class="mn-label-small"></span>
+      </div>
+    </dialog>
+
+    <!-- Theme Studio Side Sheet (End Edge) -->
+    <dialog id="doc-studio-sheet" class="mn-sheet" data-mn-edge="end" closedby="any" aria-label="Theme Studio">
+      <div class="mn-row mn-justify-between" style="margin-block-end: 14px">
+        <strong id="st-title" class="mn-title-large mn-emphasized">Theme Studio</strong>
+        <div class="mn-row mn-gap-1">
+          <button id="st-reset" type="button" class="mn-button" data-mn-variant="text" data-mn-size="xs" title="Restablecer valores por defecto">
+            Restablecer
+          </button>
+          <button id="st-close" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" commandfor="doc-studio-sheet" command="close" aria-label="Cerrar Studio">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mn-stack mn-gap-3">
+        <!-- Live Palette Preview -->
+        <div class="mn-stack" style="gap: 6px">
+          <span id="st-label-palette" class="mn-label-medium mn-text-muted">Vista previa de paleta</span>
+          <div id="st-palette-preview" class="doc-studio-palette"></div>
+        </div>
+
+        <div class="mn-stack mn-gap-2">
+          <div class="mn-row mn-justify-between">
+            <span id="st-label-seed" class="mn-label-large mn-emphasized">Color semilla</span>
+            <code id="st-seed-hex" class="mn-label-small mn-text-muted">#6750A4</code>
+          </div>
+          <div class="mn-row mn-gap-2" style="flex-wrap: wrap">
+            <label class="mn-field-swatch" style="inline-size:34px;block-size:34px">
+              <input id="st-seed" type="color" value="#6750A4" aria-label="Color semilla" />
+            </label>
+            <button type="button" class="doc-swatch-dot" data-st-swatch="#6750A4" style="background:#6750A4" title="Violeta #6750A4" aria-label="Violeta #6750A4"></button>
+            <button type="button" class="doc-swatch-dot" data-st-swatch="#006874" style="background:#006874" title="Turquesa #006874" aria-label="Turquesa #006874"></button>
+            <button type="button" class="doc-swatch-dot" data-st-swatch="#B3261E" style="background:#B3261E" title="Carmesí #B3261E" aria-label="Carmesí #B3261E"></button>
+            <button type="button" class="doc-swatch-dot" data-st-swatch="#2E6C00" style="background:#2E6C00" title="Bosque #2E6C00" aria-label="Bosque #2E6C00"></button>
+            <button type="button" class="doc-swatch-dot" data-st-swatch="#005AC1" style="background:#005AC1" title="Cobalto #005AC1" aria-label="Cobalto #005AC1"></button>
+            <button type="button" class="doc-swatch-dot" data-st-swatch="#9C4146" style="background:#9C4146" title="Terracota #9C4146" aria-label="Terracota #9C4146"></button>
+          </div>
+        </div>
+
+        <!-- Extract Seed from Image (extractSeedFromImage) -->
+        <div class="mn-stack" style="gap: 6px">
+          <span id="st-label-image" class="mn-label-medium mn-text-muted">Extraer semilla desde imagen</span>
+          <label id="st-image-dropzone" class="doc-studio-dropzone" for="st-image-input">
+            <input id="st-image-input" type="file" accept="image/*" class="mn-sr-only" aria-describedby="st-image-drop-hint st-image-status" />
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill: var(--mn-color-primary)"><path d="M9 16h6v-6h4l-7-7-7 7h4v6Zm-4 2h14v2H5v-2Z" /></svg>
+            <span id="st-image-drop-label" class="mn-label-medium mn-emphasized">Arrastra una imagen o haz clic para subir</span>
+            <span id="st-image-drop-hint" class="mn-label-small mn-text-muted">PNG, JPG, WebP o SVG · local en tu navegador</span>
+          </label>
+          <div class="mn-row mn-gap-1" style="flex-wrap: wrap; align-items: center">
+            <span id="st-image-sample-label" class="mn-label-small mn-text-muted">O prueba una imagen de ejemplo:</span>
+            <button id="st-img-sample-sunset" type="button" class="mn-chip" data-st-sample-img="sunset" style="min-block-size:28px;padding-inline:10px;font-size:0.74rem">Atardecer</button>
+            <button id="st-img-sample-forest" type="button" class="mn-chip" data-st-sample-img="forest" style="min-block-size:28px;padding-inline:10px;font-size:0.74rem">Bosque</button>
+            <button id="st-img-sample-ocean" type="button" class="mn-chip" data-st-sample-img="ocean" style="min-block-size:28px;padding-inline:10px;font-size:0.74rem">Océano</button>
+          </div>
+          <div id="st-image-preview-wrap" class="doc-studio-img-preview" hidden>
+            <img id="st-image-thumb" class="doc-studio-img-thumb" alt="Vista previa de imagen seleccionada" />
+            <div class="mn-stack" style="gap: 4px; flex: 1 1 auto; min-inline-size: 0">
+              <div class="mn-row mn-gap-2" style="align-items: center">
+                <span id="st-image-swatch" class="doc-studio-img-swatch"></span>
+                <code id="st-image-hex" class="mn-label-medium mn-emphasized">#6750A4</code>
+              </div>
+              <div class="mn-row mn-gap-1" style="flex-wrap: wrap">
+                <button id="st-image-apply" type="button" class="mn-button" data-mn-variant="filled" data-mn-size="xs">Aplicar semilla</button>
+                <button id="st-image-clear" type="button" class="mn-button" data-mn-variant="text" data-mn-size="xs">Quitar</button>
+              </div>
+            </div>
+          </div>
+          <span id="st-image-status" class="mn-label-small mn-text-muted" role="status" aria-live="polite"></span>
+        </div>
+
+        <label class="mn-stack" style="gap: 4px">
+          <span id="st-label-variant" class="mn-label-large mn-emphasized">Variante HCT</span>
+          <select id="st-variant" class="doc-studio-select"></select>
+        </label>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+          <label class="mn-stack" style="gap: 4px">
+            <span id="st-label-scheme" class="mn-label-medium mn-emphasized">Esquema</span>
+            <select id="st-scheme" class="doc-studio-select">
+              <option id="st-opt-scheme-auto" value="auto" selected>Automático</option>
+              <option id="st-opt-scheme-light" value="light">Claro</option>
+              <option id="st-opt-scheme-dark" value="dark">Oscuro</option>
+            </select>
+          </label>
+
+          <label class="mn-stack" style="gap: 4px">
+            <span id="st-label-contrast" class="mn-label-medium mn-emphasized">Contraste</span>
+            <select id="st-contrast" class="doc-studio-select">
+              <option id="st-opt-contrast-standard" value="standard" selected>Estándar</option>
+              <option id="st-opt-contrast-medium" value="medium">Medio</option>
+              <option id="st-opt-contrast-high" value="high">Alto</option>
+            </select>
+          </label>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+          <label class="mn-stack" style="gap: 4px">
+            <span id="st-label-motion" class="mn-label-medium mn-emphasized">Movimiento</span>
+            <select id="st-motion" class="doc-studio-select">
+              <option id="st-opt-motion-expressive" value="expressive" selected>Expresivo</option>
+              <option id="st-opt-motion-standard" value="standard">Estándar</option>
+              <option id="st-opt-motion-reduced" value="reduced">Reducido</option>
+            </select>
+          </label>
+
+          <label class="mn-stack" style="gap: 4px">
+            <span id="st-label-density" class="mn-label-medium mn-emphasized">Densidad</span>
+            <select id="st-density" class="doc-studio-select">
+              <option id="st-opt-density-0" value="0" selected>Normal (0)</option>
+              <option id="st-opt-density-1" value="-1">Compacta (-1)</option>
+              <option id="st-opt-density-2" value="-2">Densa (-2)</option>
+              <option id="st-opt-density-3" value="-3">Muy densa (-3)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="mn-row mn-justify-between mn-gap-2" style="flex-wrap: wrap">
+          <label class="mn-switch"><input id="st-rtl" type="checkbox" /> <span id="st-label-rtl">Dirección RTL</span></label>
+          <label class="mn-switch"><input id="st-focus" type="checkbox" /> <span id="st-label-focus">Foco reforzado</span></label>
+        </div>
+
+        <hr class="mn-divider" />
+
+        <!-- Export CSS / JSON / Tailwind / Shareable URL -->
+        <div class="mn-stack mn-gap-2">
+          <span id="st-label-export" class="mn-label-medium mn-text-muted">Exportar y compartir</span>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
+            <button id="st-export-css" type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="xs">Exportar CSS</button>
+            <button id="st-export-json" type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="xs">Exportar JSON</button>
+            <button id="st-export-tw" type="button" class="mn-button" data-mn-variant="outlined" data-mn-size="xs">Exportar Tailwind</button>
+            <button id="st-copy-url" type="button" class="mn-button" data-mn-variant="outlined" data-mn-size="xs">Copiar enlace</button>
+          </div>
+        </div>
+
+        <hr class="mn-divider" />
+
+        <div class="mn-stack mn-gap-2">
+          <a id="st-prefix-link" href="#/desarrollar/prefijo" class="mn-button" data-mn-variant="outlined" data-mn-size="s">
+            Configurar prefijo de código
+          </a>
+          <div class="mn-row mn-gap-2">
+            <a href="#/desarrollar/lab" class="mn-button mn-grow" data-mn-variant="tonal" data-mn-size="s" data-shell-i18n="comp.openLabShort">Visual Lab</a>
+            <a href="#/desarrollar/workbench" class="mn-button mn-grow" data-mn-variant="text" data-mn-size="s" data-shell-i18n="shell.workbench">Workbench</a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="../../assets/docs.js"></script>
+  </body>
+</html>

@@ -1,0 +1,103 @@
+# Moni UI
+
+> Material Design 3 Expressive for any web project: CSS classes, custom elements, and components for React and Vue, all with the same stylesheet. It has no dependencies.
+
+Version 1.0.0. To write an interface with Moni UI:
+
+- Import the styles once: `import '@moni-labs/ui/styles'`.
+- React and Vue have their own components, with the same names and props in both: `import { Button } from '@moni-labs/ui-react'` or `'@moni-labs/ui-vue'`. Use them instead of writing the classes by hand.
+- In any other project, write HTML with the classes of each page, and import `@moni-labs/ui/autoload` once: it looks after the keys, the focus and the menus. The tags (`<mn-slider>`) also need `@moni-labs/ui-elements/autoload`.
+- A class is the component (`.mn-button`), and its options are attributes: `data-mn-variant="tonal"`, `data-mn-size="l"`. What is chosen, open or off is said with the usual ones: `aria-pressed`, `aria-selected`, `open`, `disabled`.
+- Use only the classes, attributes and props that these pages name. There are no others.
+- Take the colors from the theme, always a background with its text: `var(--mn-color-primary)` with `var(--mn-color-on-primary)`. Dark mode and contrast then work on their own.
+- A project can have its own prefix instead of `mn`: it is in its `moni-ui.json` or in `configureMoni({ prefix })`.
+
+## Get started
+
+- [Installation](empezar/instalacion/index.md): How to install Moni UI with HTML, its own tags, React or Vue, or use it from a CDN.
+- [Quickstart](empezar/primeros-pasos/index.md): Four steps with live examples: CSS alone, behavior, custom tags, and light and dark.
+- [How it works](empezar/arquitectura/index.md): The three pieces of Moni UI, which one to use in your project, and how it lives with your CSS.
+- [Themes and configuration](empezar/temas/index.md): How to set your color, remember dark mode, and change the texts and what the components do by default.
+- [Why Moni UI](empezar/por-que-moni-ui/index.md): What makes Moni UI different, how it compares with other libraries, and when another one suits you better.
+- [Browsers and questions](empezar/soporte-faq/index.md): Which browsers it works in, what changes in each one, what to look at when something fails, and frequent questions.
+- [Coming from another library](empezar/migracion/index.md): How to move from Material Web or Beer CSS to Moni UI screen by screen, with both on the page at once.
+- [What is new](empezar/changelog-roadmap/index.md): What this version of Moni UI brings, and what to expect from the next ones.
+
+## Components
+
+- [App bars](componentes/app-bars/index.md): Shows which screen you are on, how to go back and what you can do there.
+- [Badges](componentes/badges/index.md): A dot or a number that says there is something new.
+- [Button groups](componentes/button-groups/index.md): Buttons that belong together: related actions, or options to choose from.
+- [Buttons](componentes/buttons/index.md): Buttons prompt most actions in a UI.
+- [Extended FABs](componentes/extended-fabs/index.md): Extended FABs pair an icon and label for the primary action.
+- [FAB menu](componentes/fab-menu/index.md): FAB menus expand two to six related actions from a FAB.
+- [FABs](componentes/fabs/index.md): FABs help people take primary actions.
+- [Icon buttons](componentes/icon-buttons/index.md): Icon buttons help people take minor actions with one tap.
+- [Split buttons](componentes/split-buttons/index.md): Split buttons pair a primary action with a menu of related options.
+- [Cards](componentes/cards/index.md): Cards display content and actions about a single subject.
+- [Carousel](componentes/carousel/index.md): Images in a row that change size as you swipe.
+- [Checkbox & radio](componentes/checkbox/index.md): Checkboxes to pick several things, and radio buttons to settle on just one.
+- [Chips](componentes/chips/index.md): Compact labels to filter a list or keep what you have added.
+- [Date & time](componentes/date-time-pickers/index.md): Calendars, clocks, and wheels to choose a day, a stretch of days, or a time.
+- [Dialogs](componentes/dialogs/index.md): Windows that ask for a decision before going on.
+- [Accordion & dividers](componentes/accordion-divider/index.md): Sections that open and close, and lines that separate.
+- [Lists](componentes/lists/index.md): Rows of text and images to read, pick and sort.
+- [Progress & loading](componentes/progress-indicators/index.md): Lines and rings that fill up, and a shape that keeps changing during a wait.
+- [Menus](componentes/menus/index.md): Lists that open over the screen with the actions or options of something.
+- [Navigation bar & rail](componentes/navigation-bar/index.md): The main sections of the app, always at hand and in the same place.
+- [Navigation drawer](componentes/navigation-drawer/index.md): A side panel with every section of the app, beside the content or open over it.
+- [Search](componentes/search/index.md): Finds something by a word: a bar, the recent searches and results while typing.
+- [Sheets](componentes/sheets/index.md): Panels that come in from the bottom or the side with something extra.
+- [Sliders](componentes/sliders/index.md): A bar to raise or lower a value, like brightness or volume, and see the change while dragging.
+- [Snackbar](componentes/snackbar/index.md): Short notices on the screen, with an optional action.
+- [Switch](componentes/switch/index.md): Turns a setting on or off right away, with nothing to save.
+- [Tabs](componentes/tabs/index.md): Views at the same level that change with a tap, without leaving the screen.
+- [Text fields](componentes/text-fields/index.md): Where people write: a name, an email, a number, a note, or a whole form.
+- [Toolbars](componentes/toolbars/index.md): Toolbars display frequent actions relevant to the current page.
+- [Tooltips](componentes/tooltips/index.md): A short explanation on hover or focus.
+- [Avatar, callout & skeleton](componentes/avatar-callout/index.md): People you recognize, notices next to what they affect and gaps while something loads.
+- [Breadcrumb & stepper](componentes/navigation-extras/index.md): Paths, steps, trees, pages, and indexes that keep people from getting lost in large sites.
+- [Combobox](componentes/combobox/index.md): A field with its list: type a few letters and choose among what matches.
+- [Command palette](componentes/command-palette/index.md): A window with a search box to do anything without leaving the keyboard.
+- [Data table](componentes/data-table/index.md): Rows and columns to compare data, sort it and pick several at once.
+- [Layouts](componentes/layout-containers/index.md): One screen that shares out its content according to the width it has.
+- [Select](componentes/select/index.md): A field that opens a list to choose a single option.
+- [Verification code](componentes/otp-input/index.md): One box per digit to type the code that comes by email or message.
+
+## In your project
+
+- [React, Vue and others](desarrollar/frameworks/index.md): The Moni UI components in React, Next and Vue, and how to use it in Svelte, Solid, Angular, Astro or HTMX.
+- [Web components](desarrollar/web-components/index.md): The 23 tags of Moni UI: how to import only the ones you use, their values, their events, and forms.
+- [JavaScript](desarrollar/enhancers/index.md): How to bring the HTML of Moni UI to life: on its own, one by one or all at once, with its options and its events.
+- [CSS](desarrollar/estilos-css/index.md): The stylesheets of Moni UI, what each one weighs, and how to change a component with your CSS.
+- [Tailwind CSS](desarrollar/tailwind/index.md): The Moni UI components with the classes of Tailwind 4, and its colors, type and shapes as new classes.
+
+## Guides
+
+- [Forms](desarrollar/formularios/index.md): The errors of each field, what each control sends, and the format of what is typed.
+- [What opens on top](desarrollar/eventos-overlays/index.md): Dialogs, menus and notices: what opens each one, which one stays on top, and how to know that it has closed.
+- [To build your own](desarrollar/layout-observadores/index.md): The pieces that the library uses inside, for your own components: keys, screen readers, gestures, place and window.
+- [Accessibility](desarrollar/accesibilidad/index.md): What the library already does for whoever uses the keyboard, a screen reader or more contrast, and what is up to you.
+- [Server and security](desarrollar/ssr-seguridad/index.md): What arrives drawn from the server, the theme without a flicker, and a strict security policy.
+- [Weight and performance](desarrollar/rendimiento/index.md): What each part weighs, how to ship only what you use, and what Moni UI does to be fast.
+- [Your prefix](desarrollar/prefijo/index.md): The classes, the tags and the variables, with the name of your brand instead of Moni UI.
+
+## Styles
+
+- [Color](estilos/color/index.md): What each color says, how to use it in your CSS, areas with another theme, and contrast.
+- [Typography](estilos/tipografia/index.md): The fifteen sizes, how to change the typeface, and helpers for long texts.
+- [Shapes](estilos/formas/index.md): The corners of the components, and 35 shapes that turn into one another.
+- [Motion](estilos/movimiento/index.md): The springs that move the components, and how to use them in your page.
+- [Elevation & surfaces](estilos/elevacion/index.md): Shadows, surfaces, states, and text over photos.
+- [Spacing & density](estilos/espaciado-densidad/index.md): Sizes, density, columns, and window sizes.
+- [Icons](estilos/iconos/index.md): The ones it brings, and how to use those of any other collection.
+- [Classes and variables](estilos/clases-y-variables/index.md): Every class, attribute and variable of the CSS, with a search box.
+
+## Reference and trials
+
+- [API](desarrollar/api/index.md): Everything that can be imported from each package, with a search box and the page that explains it.
+- [Editors and assistants](desarrollar/mcp/index.md): Let the editor complete the tags, the attributes and the variables, and let your AI assistant know the library.
+
+## Everything in one file
+
+- [llms-full.txt](llms-full.txt): Every page but the measurements of the components.

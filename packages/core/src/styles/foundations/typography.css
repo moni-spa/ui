@@ -1,0 +1,97 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.utilities {
+  /* The letter of the 15 styles, and the weight of the emphasized ones */
+  :is(.mn-display-large, .mn-display-medium, .mn-display-small, .mn-headline-large, .mn-headline-medium, .mn-headline-small, .mn-title-large) {
+    font-family: var(--mn-font-brand);
+  }
+  :is(.mn-title-medium, .mn-title-small, .mn-body-large, .mn-body-medium, .mn-body-small, .mn-label-large, .mn-label-medium, .mn-label-small) {
+    font-family: var(--mn-font-plain);
+  }
+  :is(.mn-display-large, .mn-display-medium, .mn-display-small, .mn-headline-large, .mn-headline-medium, .mn-headline-small, .mn-title-large, .mn-title-medium, .mn-title-small, .mn-body-large, .mn-body-medium, .mn-body-small, .mn-label-large, .mn-label-medium, .mn-label-small).mn-emphasized {
+    font-weight: var(--_ew);
+  }
+
+  /* Display */
+  .mn-display-large { font-size: var(--mn-type-display-large-size); line-height: var(--mn-type-display-large-line-height); letter-spacing: var(--mn-type-display-large-tracking); font-weight: var(--mn-type-display-large-weight); --_ew: var(--mn-type-display-large-emphasized-weight); }
+  .mn-display-medium { font-size: var(--mn-type-display-medium-size); line-height: var(--mn-type-display-medium-line-height); letter-spacing: var(--mn-type-display-medium-tracking); font-weight: var(--mn-type-display-medium-weight); --_ew: var(--mn-type-display-medium-emphasized-weight); }
+  .mn-display-small { font-size: var(--mn-type-display-small-size); line-height: var(--mn-type-display-small-line-height); letter-spacing: var(--mn-type-display-small-tracking); font-weight: var(--mn-type-display-small-weight); --_ew: var(--mn-type-display-small-emphasized-weight); }
+
+  /* Headline */
+  .mn-headline-large { font-size: var(--mn-type-headline-large-size); line-height: var(--mn-type-headline-large-line-height); letter-spacing: var(--mn-type-headline-large-tracking); font-weight: var(--mn-type-headline-large-weight); --_ew: var(--mn-type-headline-large-emphasized-weight); }
+  .mn-headline-medium { font-size: var(--mn-type-headline-medium-size); line-height: var(--mn-type-headline-medium-line-height); letter-spacing: var(--mn-type-headline-medium-tracking); font-weight: var(--mn-type-headline-medium-weight); --_ew: var(--mn-type-headline-medium-emphasized-weight); }
+  .mn-headline-small { font-size: var(--mn-type-headline-small-size); line-height: var(--mn-type-headline-small-line-height); letter-spacing: var(--mn-type-headline-small-tracking); font-weight: var(--mn-type-headline-small-weight); --_ew: var(--mn-type-headline-small-emphasized-weight); }
+
+  /* Title */
+  .mn-title-large { font-size: var(--mn-type-title-large-size); line-height: var(--mn-type-title-large-line-height); letter-spacing: var(--mn-type-title-large-tracking); font-weight: var(--mn-type-title-large-weight); --_ew: var(--mn-type-title-large-emphasized-weight); }
+  .mn-title-medium { font-size: var(--mn-type-title-medium-size); line-height: var(--mn-type-title-medium-line-height); letter-spacing: var(--mn-type-title-medium-tracking); font-weight: var(--mn-type-title-medium-weight); --_ew: var(--mn-type-title-medium-emphasized-weight); }
+  .mn-title-small { font-size: var(--mn-type-title-small-size); line-height: var(--mn-type-title-small-line-height); letter-spacing: var(--mn-type-title-small-tracking); font-weight: var(--mn-type-title-small-weight); --_ew: var(--mn-type-title-small-emphasized-weight); }
+
+  /* Body */
+  .mn-body-large { font-size: var(--mn-type-body-large-size); line-height: var(--mn-type-body-large-line-height); letter-spacing: var(--mn-type-body-large-tracking); font-weight: var(--mn-type-body-large-weight); --_ew: var(--mn-type-body-large-emphasized-weight); }
+  .mn-body-medium { font-size: var(--mn-type-body-medium-size); line-height: var(--mn-type-body-medium-line-height); letter-spacing: var(--mn-type-body-medium-tracking); font-weight: var(--mn-type-body-medium-weight); --_ew: var(--mn-type-body-medium-emphasized-weight); }
+  .mn-body-small { font-size: var(--mn-type-body-small-size); line-height: var(--mn-type-body-small-line-height); letter-spacing: var(--mn-type-body-small-tracking); font-weight: var(--mn-type-body-small-weight); --_ew: var(--mn-type-body-small-emphasized-weight); }
+
+  /* Label */
+  .mn-label-large { font-size: var(--mn-type-label-large-size); line-height: var(--mn-type-label-large-line-height); letter-spacing: var(--mn-type-label-large-tracking); font-weight: var(--mn-type-label-large-weight); --_ew: var(--mn-type-label-large-emphasized-weight); }
+  .mn-label-medium { font-size: var(--mn-type-label-medium-size); line-height: var(--mn-type-label-medium-line-height); letter-spacing: var(--mn-type-label-medium-tracking); font-weight: var(--mn-type-label-medium-weight); --_ew: var(--mn-type-label-medium-emphasized-weight); }
+  .mn-label-small { font-size: var(--mn-type-label-small-size); line-height: var(--mn-type-label-small-line-height); letter-spacing: var(--mn-type-label-small-tracking); font-weight: var(--mn-type-label-small-weight); --_ew: var(--mn-type-label-small-emphasized-weight); }
+
+  /* The axes of a variable font, such as Google Sans Flex. A round letter needs nothing else */
+  .mn-type-expressive,
+  .mn-type-round {
+    font-optical-sizing: auto;
+    font-variation-settings:
+      'wdth' var(--mn-font-wdth),
+      'GRAD' var(--mn-font-grad),
+      'ROND' var(--mn-font-rond),
+      'slnt' var(--mn-font-slnt);
+    transition: font-variation-settings var(--mn-motion-effects-fast);
+  }
+
+  .mn-type-round,
+  .mn-emphasized {
+    --mn-font-rond: 100;
+  }
+
+  .mn-text-trim { text-box: trim-both cap alphabetic; }
+  .mn-m-0 { margin: 0; }
+  .mn-text-start { text-align: start; }
+  .mn-text-center { text-align: center; }
+  .mn-text-end { text-align: end; }
+  .mn-italic { font-style: italic; }
+  .mn-underline { text-decoration: underline; text-underline-offset: 0.18em; }
+  .mn-uppercase { text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .mn-display-fluid {
+    font-family: var(--mn-font-brand);
+    font-size: clamp(2rem, 7vw, var(--mn-type-display-large-size));
+    line-height: 1.12;
+    letter-spacing: var(--mn-type-display-large-tracking);
+  }
+
+  .mn-tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mn-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mn-line-clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--mn-line-clamp, 2);
+    overflow: hidden;
+  }
+
+  .mn-link {
+    color: var(--mn-color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  /* On the soft color of a callout, the one of its text is the readable one */
+  .mn-callout .mn-link { color: inherit; }
+}

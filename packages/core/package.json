@@ -1,0 +1,101 @@
+{
+  "name": "@moni-labs/ui",
+  "version": "1.0.0",
+  "description": "Material Design 3 Expressive for any page: CSS that works without JavaScript, 35 shapes, springs, and behaviors with no dependencies.",
+  "keywords": [
+    "material-design",
+    "material-3",
+    "material-3-expressive",
+    "design-system",
+    "ui",
+    "css",
+    "components",
+    "springs",
+    "shapes",
+    "accessibility",
+    "no-dependencies"
+  ],
+  "license": "MIT",
+  "author": "SebaBT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moni-spa/ui.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/moni-spa/ui#readme",
+  "bugs": "https://github.com/moni-spa/ui/issues",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./dist/autoload.js",
+    "./src/autoload.ts"
+  ],
+  "web-types": "./dist/web-types.json",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./autoload": {
+      "types": "./dist/autoload.d.ts",
+      "default": "./dist/autoload.js"
+    },
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "default": "./dist/internal.js"
+    },
+    "./styles": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles/moni-ui.min.css"
+    },
+    "./styles/full": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles/moni-ui.css"
+    },
+    "./styles/scoped": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles/moni-ui.scoped.min.css"
+    },
+    "./styles/base": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles/base.min.css"
+    },
+    "./styles/tokens": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles/tokens.min.css"
+    },
+    "./styles/shapes": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles/shapes.min.css"
+    },
+    "./styles/utilities": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles/components/utilities.min.css"
+    },
+    "./styles/tailwind": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles/tailwind.css"
+    },
+    "./styles/themes/*": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles/themes/*"
+    },
+    "./styles/components/*": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles/components/*"
+    },
+    "./tokens/catalogue.json": "./dist/tokens/catalogue.json",
+    "./web-types.json": "./dist/web-types.json",
+    "./html-custom-data.json": "./dist/html-custom-data.json",
+    "./css-custom-data.json": "./dist/css-custom-data.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

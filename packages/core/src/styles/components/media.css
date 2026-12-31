@@ -1,0 +1,102 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.components {
+  /**
+   * Pictures with a fixed ratio, translucent panels, and the veil that lets a text be read on a photo. It is not part of
+   * the full stylesheet: load `components/media.min.css` where it is needed.
+   */
+  .mn-media {
+    display: block;
+    inline-size: 100%;
+    object-fit: cover;
+    border-radius: var(--mn-shape-md);
+  }
+  .mn-media[data-mn-aspect='16:9'] { aspect-ratio: 16 / 9; }
+  .mn-media[data-mn-aspect='4:3'] { aspect-ratio: 4 / 3; }
+  .mn-media[data-mn-aspect='1:1'] { aspect-ratio: 1; }
+  .mn-media[data-mn-aspect='3:4'] { aspect-ratio: 3 / 4; }
+  .mn-media[data-mn-aspect='9:16'] { aspect-ratio: 9 / 16; }
+  .mn-media[data-mn-shape='circle'] { border-radius: 50%; }
+
+  .mn-glass {
+    --_blur: 12px;
+    background-color: color-mix(in srgb, var(--mn-color-surface-container) 74%, transparent);
+    backdrop-filter: blur(var(--_blur)) saturate(1.2);
+    border: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 55%, transparent);
+  }
+  .mn-glass[data-mn-blur='s'] { --_blur: 6px; }
+  .mn-glass[data-mn-blur='l'] { --_blur: 20px; }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .mn-glass {
+      background-color: var(--mn-color-surface-container);
+      backdrop-filter: none;
+    }
+  }
+
+  /* The veil that lets a text be read on a photo. The text goes inside: behind it there is never less than 56%, the least
+     that white letters need on a white photo */
+  .mn-scrim {
+    --_towards: to top;
+
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-block-size: 50%;
+    padding: 48px 20px 16px;
+    border-radius: inherit;
+    background: linear-gradient(
+      var(--_towards),
+      color-mix(in srgb, var(--mn-color-scrim) 72%, transparent),
+      color-mix(in srgb, var(--mn-color-scrim) 56%, transparent) calc(100% - 48px),
+      color-mix(in srgb, var(--mn-color-scrim) 20%, transparent) calc(100% - 20px),
+      transparent
+    );
+    color: var(--mn-color-on-scrim);
+    text-shadow: 0 1px 2px color-mix(in srgb, var(--mn-color-scrim) 45%, transparent);
+    pointer-events: none;
+  }
+  .mn-scrim > * {
+    margin: 0;
+    pointer-events: auto;
+  }
+  .mn-scrim[data-mn-edge='top'] {
+    --_towards: to bottom;
+
+    inset: 0 0 auto;
+    justify-content: flex-start;
+    padding-block: 16px 48px;
+  }
+  .mn-scrim:is([data-mn-edge='start'], [data-mn-edge='end']) {
+    inset-block: 0;
+    min-inline-size: 50%;
+    padding-block: 16px;
+  }
+  .mn-scrim[data-mn-edge='start'] {
+    --_towards: to right;
+
+    inset-inline: 0 auto;
+    padding-inline: 20px 48px;
+  }
+  .mn-scrim[data-mn-edge='end'] {
+    --_towards: to left;
+
+    inset-inline: auto 0;
+    padding-inline: 48px 20px;
+  }
+  .mn-scrim[data-mn-edge='start']:dir(rtl) { --_towards: to left; }
+  .mn-scrim[data-mn-edge='end']:dir(rtl) { --_towards: to right; }
+
+  @media (forced-colors: active) {
+    .mn-glass {
+      background-color: Canvas;
+      backdrop-filter: none;
+      border: 1px solid CanvasText;
+    }
+    .mn-scrim {
+      background: none;
+    }
+  }
+}

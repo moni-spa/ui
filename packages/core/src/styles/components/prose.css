@@ -1,0 +1,135 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+/* An article: what hangs right from `.mn-prose` or from a `<section>` of it. In the base layer, so that what has a class keeps its own look */
+@layer mn.base {
+  .mn-prose {
+    max-inline-size: 65ch;
+    overflow-wrap: break-word;
+    font-family: var(--mn-font-plain);
+    font-size: var(--mn-type-body-large-size);
+    line-height: var(--mn-type-body-large-line-height);
+    letter-spacing: var(--mn-type-body-large-tracking);
+  }
+
+  :is(.mn-prose, .mn-prose > section) {
+    & > * {
+      margin-block: 0 var(--mn-space-4);
+    }
+    & > :is(h1, h2, h3) {
+      font-family: var(--mn-font-brand);
+      font-weight: var(--mn-type-headline-small-weight);
+      text-wrap: balance;
+    }
+    & > h1 {
+      font-size: var(--mn-type-headline-large-size);
+      line-height: var(--mn-type-headline-large-line-height);
+      letter-spacing: var(--mn-type-headline-large-tracking);
+    }
+    & > h2 {
+      margin-block: var(--mn-space-10) var(--mn-space-3);
+      font-size: var(--mn-type-headline-small-size);
+      line-height: var(--mn-type-headline-small-line-height);
+      letter-spacing: var(--mn-type-headline-small-tracking);
+    }
+    & > h3 {
+      margin-block: var(--mn-space-8) var(--mn-space-2);
+      font-size: var(--mn-type-title-large-size);
+      line-height: var(--mn-type-title-large-line-height);
+      letter-spacing: var(--mn-type-title-large-tracking);
+    }
+    & > h4 {
+      margin-block: var(--mn-space-6) var(--mn-space-1);
+      font-size: var(--mn-type-title-medium-size);
+      letter-spacing: var(--mn-type-title-medium-tracking);
+      font-weight: var(--mn-type-title-medium-emphasized-weight);
+    }
+    & > :is(ul, ol) {
+      padding-inline-start: 1.5em;
+      & li {
+        margin-block-end: var(--mn-space-2);
+      }
+      & li > :is(ul, ol) {
+        margin-block-start: var(--mn-space-2);
+      }
+      & ::marker {
+        color: var(--mn-color-on-surface-variant);
+      }
+    }
+    & > :is(figure, blockquote) {
+      margin-inline: 0;
+    }
+    & > blockquote {
+      padding-inline-start: var(--mn-space-4);
+      border-inline-start: 3px solid var(--mn-color-primary);
+      color: var(--mn-color-on-surface-variant);
+    }
+    & > :is(img, picture, video),
+    & > :is(figure, p, picture) > :is(img, video) {
+      max-inline-size: 100%;
+      block-size: auto;
+      border-radius: var(--mn-shape-lg);
+    }
+    & > hr {
+      margin-block: var(--mn-space-8);
+      border: 0;
+      border-block-start: 1px solid var(--mn-color-outline-variant);
+    }
+    & > pre {
+      direction: ltr;
+      text-align: start;
+      overflow-x: auto;
+      padding: var(--mn-space-4);
+      border-radius: var(--mn-shape-md);
+      background-color: var(--mn-color-surface-container);
+    }
+    & > table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: var(--mn-type-body-medium-size);
+      letter-spacing: var(--mn-type-body-medium-tracking);
+      & :is(th, td) {
+        padding: var(--mn-space-3) var(--mn-space-4);
+        border-block-end: 1px solid var(--mn-color-outline-variant);
+        text-align: start;
+      }
+    }
+    /* After the rest, so that an article starts and ends on its edges */
+    & > :first-child {
+      margin-block-start: 0;
+    }
+    & > :last-child {
+      margin-block-end: 0;
+    }
+  }
+
+  .mn-prose {
+    & > * + section {
+      margin-block-start: var(--mn-space-10);
+    }
+    & a:not([class]) {
+      color: var(--mn-color-primary);
+      text-underline-offset: 0.18em;
+    }
+    & :is(code, kbd):not([class]) {
+      font-family: var(--mn-font-mono);
+      font-size: 0.875em;
+    }
+    & :not(pre) > :is(code, kbd):not([class]) {
+      padding: 0.1em 0.35em;
+      border-radius: var(--mn-shape-xs);
+      line-height: 1;
+      background-color: var(--mn-color-surface-container-highest);
+    }
+    & mark {
+      background-color: var(--mn-color-tertiary-container);
+      color: var(--mn-color-on-tertiary-container);
+    }
+    & figcaption {
+      margin-block-start: var(--mn-space-2);
+      font-size: var(--mn-type-body-small-size);
+      line-height: var(--mn-type-body-small-line-height);
+      letter-spacing: var(--mn-type-body-small-tracking);
+      color: var(--mn-color-on-surface-variant);
+    }
+  }
+}

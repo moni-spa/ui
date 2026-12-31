@@ -1,0 +1,1319 @@
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+/* How far a destination is selected and how far a rail is expanded, from 0 to 1. Springs drive both
+   numbers and the geometry below is computed from them, so every part moves together. */
+@property --_nav-on {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --_nav-open {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer mn.components {
+  /* ==========================================================================
+   * APP BAR: small, medium or large
+   * ========================================================================== */
+  .mn-app-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--mn-z-sticky, 10);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 64px;
+    padding-inline: max(16px, var(--mn-safe-inline-start)) max(16px, var(--mn-safe-inline-end));
+    padding-block: max(8px, var(--mn-safe-top)) 8px;
+    background-color: var(--mn-color-surface);
+    color: var(--mn-color-on-surface);
+    transition:
+      background-color var(--mn-motion-effects-default),
+      box-shadow var(--mn-motion-effects-default),
+      translate var(--mn-motion-spatial-default);
+  }
+
+  @media (max-width: 399.98px) {
+    .mn-app-bar {
+      padding-inline: 12px;
+      gap: 8px;
+    }
+  }
+
+  .mn-app-bar[data-mn-scrolled] {
+    background-color: var(--mn-color-surface-container);
+    box-shadow: none;
+  }
+
+  .mn-app-bar-titles {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* On a narrow screen it is the title that gives way, not the buttons */
+  :is(.mn-app-bar, .mn-app-bar-top-row) > :not(.mn-app-bar-titles, .mn-app-bar-title, .mn-search-bar) {
+    flex-shrink: 0;
+  }
+  :is(.mn-app-bar, .mn-app-bar-top-row) > .mn-app-bar-title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .mn-app-bar-title {
+    margin: 0;
+    font-family: var(--mn-font-brand);
+    font-size: var(--mn-type-title-large-size);
+    line-height: var(--mn-type-title-large-line-height);
+    letter-spacing: var(--mn-type-title-large-tracking);
+    font-weight: var(--mn-type-title-large-weight);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* A logo in the place of the text */
+  .mn-app-bar-title > :is(img, svg) {
+    display: block;
+    block-size: 28px;
+    inline-size: auto;
+  }
+
+  /* The second line: label-medium, label-large and title-medium */
+  .mn-app-bar-subtitle {
+    margin: 0;
+    font-size: var(--mn-type-label-medium-size);
+    line-height: var(--mn-type-label-medium-line-height);
+    font-weight: var(--mn-type-label-medium-weight);
+    letter-spacing: var(--mn-type-label-medium-tracking);
+    color: var(--mn-color-on-surface-variant);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A button without a background moves 8px towards the edge, so that its icon is 16px away from it. The ones with
+     a background stay at 16px */
+  .mn-app-bar > .mn-icon-button:not([data-mn-variant='filled'], [data-mn-variant='tonal'], [data-mn-variant='outlined']):first-child,
+  .mn-app-bar-top-row > .mn-icon-button:not([data-mn-variant='filled'], [data-mn-variant='tonal'], [data-mn-variant='outlined']):first-child {
+    margin-inline-start: -8px;
+  }
+  .mn-app-bar > .mn-icon-button:not([data-mn-variant='filled'], [data-mn-variant='tonal'], [data-mn-variant='outlined']):last-child,
+  .mn-app-bar-top-row > .mn-icon-button:not([data-mn-variant='filled'], [data-mn-variant='tonal'], [data-mn-variant='outlined']):last-child {
+    margin-inline-end: -8px;
+  }
+  /* An avatar takes the room of an icon button: its center is 28px from the edge, and 48px from the button beside it */
+  :is(.mn-app-bar, .mn-app-bar-top-row) > .mn-avatar {
+    margin-inline: 4px;
+    &:first-child {
+      margin-inline-start: -4px;
+    }
+    &:last-child {
+      margin-inline-end: -4px;
+    }
+    .mn-icon-button + & {
+      margin-inline-start: 0;
+    }
+  }
+  /* From the center of a button to the next one, 48px */
+  .mn-app-bar > .mn-icon-button + .mn-icon-button,
+  .mn-app-bar-top-row > .mn-icon-button + .mn-icon-button {
+    margin-inline-start: -4px;
+  }
+
+  /* The title in the middle, with both sides as wide as each other */
+  .mn-app-bar[data-mn-centered] {
+    text-align: center;
+    &:has(> :is(.mn-app-bar-titles, .mn-app-bar-title)),
+    > .mn-app-bar-top-row:has(> .mn-app-bar-title) {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      > :is(.mn-app-bar-titles, .mn-app-bar-title) {
+        grid-column: 2;
+      }
+      > :last-child {
+        justify-self: end;
+      }
+      > .mn-icon-button {
+        max-inline-size: none;
+      }
+      /* With several actions, the title leaves on its other side the room that they take */
+      &:has(> :is(.mn-app-bar-titles, .mn-app-bar-title) + * + *) {
+        display: flex;
+        > :is(.mn-app-bar-titles, .mn-app-bar-title) {
+          margin-inline-start: 48px;
+        }
+      }
+      &:has(> :is(.mn-app-bar-titles, .mn-app-bar-title) + * + * + *) > :is(.mn-app-bar-titles, .mn-app-bar-title) {
+        margin-inline-start: 96px;
+      }
+    }
+  }
+
+  .mn-app-bar[data-mn-scroll-behavior='transparent']:not([data-mn-scrolled]) {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  /* Transparent: when the page scrolls, it is the buttons that get a background */
+  .mn-app-bar[data-mn-scroll-behavior='float'] {
+    background-color: transparent;
+    box-shadow: none;
+  }
+  .mn-app-bar[data-mn-scroll-behavior='float'][data-mn-scrolled] {
+    background-color: transparent;
+    box-shadow: none;
+  }
+  .mn-app-bar[data-mn-scroll-behavior='float'][data-mn-scrolled] .mn-icon-button {
+    background-color: var(--mn-color-surface-container-highest);
+  }
+
+  .mn-app-bar[data-mn-scroll-behavior='hide'][data-mn-hidden]:not(:has(:focus-visible)) {
+    translate: 0 -100%;
+    pointer-events: none;
+  }
+
+  /* With a search bar in it instead of a title: 56px inside 64px, in the middle and with its text centered */
+  .mn-app-bar:has(> .mn-search-bar) {
+    padding-block: max(4px, var(--mn-safe-top)) 4px;
+  }
+  .mn-app-bar > .mn-search-bar {
+    --_sb: var(--mn-color-surface-container);
+    flex: 1 1 0;
+    min-inline-size: 0;
+    max-inline-size: max(312px, 50%);
+    margin-inline: auto;
+    justify-content: center;
+  }
+  .mn-app-bar[data-mn-scrolled] > .mn-search-bar {
+    --_sb: var(--mn-color-surface-container-highest);
+  }
+  .mn-app-bar > .mn-search-bar > input:placeholder-shown:not(:focus) {
+    text-align: center;
+  }
+
+  .mn-app-bar-top-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    inline-size: 100%;
+    min-block-size: 48px;
+  }
+  /* What comes after the first button goes to the end */
+  .mn-app-bar-top-row > :first-child {
+    margin-inline-end: auto;
+  }
+
+  .mn-app-bar-bottom-row {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    padding-inline: 0;
+    padding-block: 4px 0;
+  }
+
+  /* Two rows: 112px, or 136 with a second line, and 120 or 152 the large one. The title can take two lines */
+  .mn-app-bar:is([data-mn-variant='medium'], [data-mn-variant='large']):has(> .mn-app-bar-top-row) {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+  }
+
+  .mn-app-bar[data-mn-variant='medium'] {
+    min-block-size: 112px;
+    align-items: flex-end;
+    padding-block-end: 12px;
+  }
+  .mn-app-bar[data-mn-variant='medium']:has(.mn-app-bar-subtitle) {
+    min-block-size: 136px;
+  }
+  .mn-app-bar[data-mn-variant='medium'] .mn-app-bar-title {
+    font-size: var(--mn-type-headline-medium-size);
+    line-height: var(--mn-type-headline-medium-line-height);
+    letter-spacing: var(--mn-type-headline-medium-tracking);
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .mn-app-bar[data-mn-variant='medium'] .mn-app-bar-subtitle {
+    font-size: var(--mn-type-label-large-size);
+    line-height: var(--mn-type-label-large-line-height);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    font-weight: var(--mn-type-label-large-weight);
+  }
+
+  .mn-app-bar[data-mn-variant='large'] {
+    min-block-size: 120px;
+    align-items: flex-end;
+    padding-block-end: 12px;
+  }
+  .mn-app-bar[data-mn-variant='large']:has(.mn-app-bar-subtitle) {
+    min-block-size: 152px;
+  }
+  .mn-app-bar[data-mn-variant='large'] .mn-app-bar-title {
+    font-size: var(--mn-type-display-small-size);
+    line-height: var(--mn-type-display-small-line-height);
+    letter-spacing: var(--mn-type-display-small-tracking);
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .mn-app-bar[data-mn-variant='large'] .mn-app-bar-subtitle {
+    font-size: var(--mn-type-title-medium-size);
+    line-height: var(--mn-type-title-medium-line-height);
+    letter-spacing: var(--mn-type-title-medium-tracking);
+    font-weight: var(--mn-type-title-medium-weight);
+  }
+
+  /* Compress behavior: [data-mn-scrolled] (>8px) only elevates; [data-mn-compressed] (>40px) collapses.
+     Height interpolates between the natural (auto) content height and 64px so the sticky bar and the
+     content below it move smoothly; the bottom row fades/slides away while the title typography morphs.
+     overflow-anchor: none on the scroll target (set by enhanceAppBar) avoids scrollTop feedback. */
+  .mn-app-bar[data-mn-scroll-behavior='compress'] {
+    interpolate-size: allow-keywords;
+    block-size: auto;
+    overflow: clip;
+    transition:
+      block-size var(--mn-motion-spatial-fast-clamped),
+      min-block-size var(--mn-motion-spatial-fast-clamped),
+      padding-block-end var(--mn-motion-spatial-fast-clamped),
+      background-color var(--mn-motion-effects-default),
+      box-shadow var(--mn-motion-effects-default),
+      translate var(--mn-motion-spatial-default);
+  }
+  .mn-app-bar[data-mn-scroll-behavior='compress'] .mn-app-bar-title {
+    transition:
+      font-size var(--mn-motion-spatial-fast-clamped),
+      line-height var(--mn-motion-spatial-fast-clamped);
+  }
+  /* A second title, in the row of the buttons, shows once the big one has gone */
+  .mn-app-bar[data-mn-scroll-behavior='compress'] .mn-app-bar-top-row > .mn-app-bar-title {
+    display: block;
+    font-size: var(--mn-type-title-large-size);
+    line-height: var(--mn-type-title-large-line-height);
+    letter-spacing: var(--mn-type-title-large-tracking);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--mn-motion-effects-fast);
+  }
+  .mn-app-bar[data-mn-scroll-behavior='compress'][data-mn-compressed] .mn-app-bar-top-row > .mn-app-bar-title {
+    opacity: 1;
+  }
+  .mn-app-bar[data-mn-scroll-behavior='compress'] .mn-app-bar-bottom-row {
+    transition:
+      opacity var(--mn-motion-effects-fast),
+      translate var(--mn-motion-spatial-fast),
+      padding var(--mn-motion-spatial-fast-clamped),
+      visibility 0s linear;
+  }
+  .mn-app-bar[data-mn-scroll-behavior='compress'][data-mn-compressed] {
+    block-size: 64px;
+    min-block-size: 64px;
+    padding-block-end: 8px;
+  }
+  .mn-app-bar[data-mn-scroll-behavior='compress'][data-mn-compressed] .mn-app-bar-bottom-row {
+    padding-block: 0;
+    opacity: 0;
+    translate: 0 -4px;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--mn-motion-effects-fast),
+      translate var(--mn-motion-spatial-fast),
+      padding var(--mn-motion-spatial-fast-clamped),
+      visibility 0s linear var(--mn-motion-effects-fast-duration);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .mn-app-bar[data-mn-scroll-behavior='compress'] {
+      /* Longhands: the minifier would fold the timeline into the shorthand, which browsers reject */
+      animation-name: mn-app-bar-scroll-elevate;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 64px;
+    }
+    @keyframes mn-app-bar-scroll-elevate {
+      from { background-color: var(--mn-color-surface); }
+      to { background-color: var(--mn-color-surface-container); }
+    }
+  }
+  .mn-app-bar[data-mn-scroll-behavior='compress'][data-mn-compressed] .mn-app-bar-title {
+    font-size: var(--mn-type-title-large-size);
+    line-height: var(--mn-type-title-large-line-height);
+    letter-spacing: var(--mn-type-title-large-tracking);
+    display: block;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mn-app-bar[data-mn-scroll-behavior='compress'],
+    .mn-app-bar[data-mn-scroll-behavior='compress'] .mn-app-bar-title,
+    .mn-app-bar[data-mn-scroll-behavior='compress'] .mn-app-bar-bottom-row,
+    .mn-app-bar[data-mn-scroll-behavior='compress'][data-mn-compressed] .mn-app-bar-bottom-row {
+      transition-duration: 1ms;
+      transition-delay: 0s;
+    }
+  }
+
+  /* On a phone on its side, the tall ones take less height */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .mn-app-bar:is([data-mn-variant='medium'], [data-mn-variant='large']) {
+      min-block-size: 56px;
+      padding-block: 4px 6px;
+      gap: 2px;
+    }
+    .mn-app-bar:is([data-mn-variant='medium'], [data-mn-variant='large']):has(.mn-app-bar-subtitle) {
+      min-block-size: 56px;
+    }
+    .mn-app-bar:is([data-mn-variant='medium'], [data-mn-variant='large']) .mn-app-bar-top-row {
+      min-block-size: 40px;
+    }
+    .mn-app-bar:is([data-mn-variant='medium'], [data-mn-variant='large']) .mn-app-bar-bottom-row {
+      padding-block: 0 2px;
+    }
+    .mn-app-bar:is([data-mn-variant='medium'], [data-mn-variant='large']) .mn-app-bar-title {
+      font-size: var(--mn-type-title-large-size);
+      line-height: var(--mn-type-title-large-line-height);
+      letter-spacing: var(--mn-type-title-large-tracking);
+    }
+  }
+
+  /* ==========================================================================
+   * NAVIGATION BAR: 64px. The text goes under the icon or, with room, beside it
+   * ========================================================================== */
+  .mn-nav-bar {
+    container-type: inline-size;
+    container-name: mn-nav-bar;
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    gap: 4px;
+    min-block-size: 64px;
+    padding-inline: max(8px, var(--mn-safe-inline-start)) max(8px, var(--mn-safe-inline-end));
+    padding-block: 6px max(6px, var(--mn-safe-bottom));
+    background-color: var(--mn-color-surface-container);
+    color: var(--mn-color-on-surface-variant);
+    overflow: auto hidden;
+    scrollbar-width: none;
+    transition: translate var(--mn-motion-spatial-default);
+  }
+
+  .mn-nav-bar[data-mn-hidden]:not(:has(:focus-visible)) {
+    translate: 0 100%;
+    pointer-events: none;
+  }
+
+  .mn-nav-item {
+    --_nav-on: 0;
+    --_layer: transparent;
+    --_indicator: var(--mn-color-secondary-container);
+
+    position: relative;
+    isolation: isolate;
+    flex: 1 1 0;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-inline-size: 48px;
+    max-inline-size: 100%;
+    min-block-size: 48px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--mn-shape-full);
+    background: transparent;
+    background-size: 0 0; /* the pill paints the ripple */
+    color: var(--mn-color-on-surface-variant);
+    font-family: var(--mn-font-plain);
+    font-size: var(--mn-type-label-medium-size);
+    line-height: var(--mn-type-label-medium-line-height);
+    font-weight: var(--mn-type-label-medium-weight);
+    letter-spacing: var(--mn-type-label-medium-tracking);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      --_nav-on var(--mn-motion-spatial-default),
+      color var(--mn-motion-effects-fast),
+      background-color var(--mn-motion-effects-fast),
+      var(--_ripple-time);
+  }
+
+  .mn-nav-item > span:not(.mn-nav-item-pill) {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mn-nav-item-pill {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 56px;
+    block-size: 32px;
+    border-radius: var(--mn-shape-full);
+    background-color: var(--_layer);
+    background-image: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    transition: background-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-nav-item-pill svg,
+  .mn-tab > svg {
+    inline-size: 24px;
+    block-size: 24px;
+    flex-shrink: 0;
+  }
+
+  /* Active indicator: it opens from the middle and fades in with the selection, and closes the same way.
+     Vertical destinations draw it in the pill behind the icon, horizontal ones behind icon and label. */
+  .mn-nav-item::before,
+  .mn-nav-item-pill::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: calc(50% * (1 - var(--_nav-on)));
+    border-radius: var(--mn-shape-full);
+    background-color: var(--_indicator);
+    background-image: inherit;
+    opacity: var(--_nav-on);
+    transition: background-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-nav-item::before {
+    display: none;
+  }
+
+  .mn-nav-item:is([aria-current='page'], [aria-selected='true']) {
+    --_nav-on: 1;
+    color: var(--mn-color-secondary);
+  }
+
+  .mn-nav-item:is([aria-current='page'], [aria-selected='true']) .mn-nav-item-pill {
+    color: var(--mn-color-on-secondary-container);
+  }
+
+  .mn-nav-item:hover {
+    --_layer: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-hover), transparent);
+  }
+
+  .mn-nav-item:focus-visible {
+    --_layer: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-focus), transparent);
+  }
+
+  .mn-nav-item:active {
+    --_layer: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-press), transparent);
+  }
+
+  .mn-nav-item:is([aria-current='page'], [aria-selected='true']):hover {
+    --_indicator: color-mix(in srgb, var(--mn-color-secondary-container), var(--mn-color-on-secondary-container) var(--mn-state-hover));
+  }
+
+  .mn-nav-item:is([aria-current='page'], [aria-selected='true']):focus-visible {
+    --_indicator: color-mix(in srgb, var(--mn-color-secondary-container), var(--mn-color-on-secondary-container) var(--mn-state-focus));
+  }
+
+  .mn-nav-item:is([aria-current='page'], [aria-selected='true']):active {
+    --_indicator: color-mix(in srgb, var(--mn-color-secondary-container), var(--mn-color-on-secondary-container) var(--mn-state-press));
+  }
+
+  .mn-nav-item:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.38;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .mn-nav-item:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: var(--mn-focus-offset);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mn-nav-bar {
+      transition-duration: 1ms;
+    }
+  }
+
+  /* From 600px (584 without its padding), icon and text go in a row: 40px, and 48 to press */
+  @container mn-nav-bar (inline-size >= 584px) {
+    /* Destinations share 60% / 70% / 80% of the bar for 3 / 4 / 5 of them, so the rest stays free on both ends */
+    .mn-nav-item {
+      --_cell: 20cqi;
+
+      flex: 0 0 auto;
+      flex-direction: row;
+      gap: 4px;
+      min-block-size: 40px;
+      block-size: 40px;
+      padding: 0 16px;
+      margin-inline: max(0px, calc((var(--_cell) - 92px) / 2));
+      background-color: var(--_layer);
+      background-size: auto;
+    }
+    .mn-nav-bar:has(> :nth-child(4 of .mn-nav-item:not([hidden]))) > .mn-nav-item {
+      --_cell: 17.5cqi;
+    }
+    .mn-nav-bar:has(> :nth-child(5 of .mn-nav-item:not([hidden]))) > .mn-nav-item {
+      --_cell: 16cqi;
+    }
+    .mn-nav-item::before {
+      display: block;
+    }
+    .mn-nav-item::after {
+      content: '';
+      position: absolute;
+      inset-block: -4px;
+      inset-inline: 0;
+    }
+    .mn-nav-item:is([aria-current='page'], [aria-selected='true']) {
+      color: var(--mn-color-on-secondary-container);
+    }
+    .mn-nav-item .mn-nav-item-pill {
+      inline-size: auto;
+      block-size: auto;
+      background: none;
+    }
+    .mn-nav-item .mn-nav-item-pill::before {
+      display: none;
+    }
+  }
+
+  /* ==========================================================================
+   * NAVIGATION RAIL: 96px folded and 256 open, which can go from 220 to 360
+   *
+   * Everything hangs from the start edge: the icons of the menu button, the FAB and the destinations share a line
+   * 48px away from it in both states, so opening the rail only makes room for the labels.
+   * ========================================================================== */
+  .mn-nav-rail {
+    --_nav-open: 0;
+    --_row: 0; /* where --_nav-open is heading: 0 icon over label, 1 icon next to label */
+    --_moving: clamp(0, max(var(--_nav-open) - var(--_row), var(--_row) - var(--_nav-open)) * 9999, 1);
+    --_wide: clamp(220px, var(--mn-nav-rail-expanded-width, 256px), 360px);
+
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    /* Inside a flex box it does not shrink */
+    flex-shrink: 0;
+    gap: calc(4px * (1 - var(--_nav-open)));
+    inline-size: calc(96px + (var(--_wide) - 96px) * var(--_nav-open) + var(--mn-safe-inline-start));
+    padding-block: max(44px, var(--mn-safe-top)) max(16px, var(--mn-safe-bottom));
+    padding-inline: calc(4px + var(--mn-safe-inline-start)) 4px;
+    background-color: var(--mn-color-surface-container-low);
+    border-inline-end: 0;
+    box-shadow: inset -1px 0 0 var(--mn-color-outline-variant);
+    transition:
+      background-color var(--mn-motion-effects-default),
+      --_nav-open var(--mn-motion-spatial-default);
+  }
+  .mn-nav-rail:dir(rtl) {
+    box-shadow: inset 1px 0 0 var(--mn-color-outline-variant);
+  }
+
+  /* Over the page, always open */
+  dialog.mn-nav-rail {
+    inline-size: min(var(--_wide), 86vw);
+    border-start-end-radius: var(--mn-shape-lg);
+    border-end-end-radius: var(--mn-shape-lg);
+    background-color: var(--mn-color-surface-container);
+    color: var(--mn-color-on-surface);
+    box-shadow: var(--mn-elevation-2);
+  }
+
+  dialog.mn-nav-rail[data-mn-edge='end'] {
+    border-start-start-radius: var(--mn-shape-lg);
+    border-end-start-radius: var(--mn-shape-lg);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /* ==========================================================================
+   * NAVIGATION DRAWER: part of the page, or over it in a <dialog>. 360px
+   * ========================================================================== */
+  .mn-nav-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    inline-size: min(360px, 86vw);
+    block-size: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-inline: max(12px, var(--mn-safe-inline-start)) max(12px, var(--mn-safe-inline-end));
+    padding-block: max(16px, var(--mn-safe-top)) max(28px, calc(var(--mn-safe-bottom) + 16px));
+    background-color: var(--mn-color-surface-container-low);
+    color: var(--mn-color-on-surface);
+    border-inline-end: 0;
+    box-shadow: inset -1px 0 0 var(--mn-color-outline-variant);
+    border-start-end-radius: var(--mn-shape-lg);
+    border-end-end-radius: var(--mn-shape-lg);
+  }
+  .mn-nav-drawer:where(:dir(rtl)) {
+    box-shadow: inset 1px 0 0 var(--mn-color-outline-variant);
+  }
+
+  /* In a sheet it takes its width, without another frame */
+  .mn-sheet .mn-nav-drawer {
+    inline-size: 100%;
+    block-size: auto;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    background-color: transparent;
+    overflow: visible;
+  }
+
+  /* A modal one keeps its own shadow */
+  .mn-nav-drawer:where([data-mn-edge='end']) {
+    border-inline-end: 0;
+    border-inline-start: 0;
+    box-shadow: inset 1px 0 0 var(--mn-color-outline-variant);
+    border-start-start-radius: var(--mn-shape-lg);
+    border-end-start-radius: var(--mn-shape-lg);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .mn-nav-drawer:where([data-mn-edge='end']:dir(rtl)) {
+    box-shadow: inset -1px 0 0 var(--mn-color-outline-variant);
+  }
+
+  dialog.mn-nav-drawer {
+    box-shadow: var(--mn-elevation-1);
+  }
+
+  /* The rail and the drawer over the page, in a <dialog>. They leave faster than they come */
+  dialog:is(.mn-nav-rail, .mn-nav-drawer) {
+    --_dd: -1;
+    position: fixed;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    max-block-size: 100dvh;
+    margin: 0;
+    border: 0;
+    translate: calc(100% * var(--_dd)) 0;
+    transition:
+      translate var(--mn-motion-effects-fast),
+      display var(--mn-motion-effects-fast) allow-discrete,
+      overlay var(--mn-motion-effects-fast) allow-discrete;
+  }
+  dialog:is(.mn-nav-rail, .mn-nav-drawer)[data-mn-edge='end'] {
+    --_dd: 1;
+    inset-inline: auto 0;
+  }
+  dialog:is(.mn-nav-rail, .mn-nav-drawer):dir(rtl) { --_dd: 1; }
+  dialog:is(.mn-nav-rail, .mn-nav-drawer)[data-mn-edge='end']:dir(rtl) { --_dd: -1; }
+
+  dialog:is(.mn-nav-rail, .mn-nav-drawer):not([open]) {
+    display: none;
+  }
+  dialog:is(.mn-nav-rail, .mn-nav-drawer)[open] {
+    translate: none;
+    transition:
+      translate var(--mn-motion-spatial-default),
+      display var(--mn-motion-spatial-default) allow-discrete,
+      overlay var(--mn-motion-spatial-default) allow-discrete;
+  }
+
+  dialog:is(.mn-nav-rail, .mn-nav-drawer)::backdrop {
+    background-color: color-mix(in srgb, var(--mn-color-scrim) 32%, transparent);
+    opacity: 0;
+    transition:
+      opacity var(--mn-motion-effects-default),
+      display var(--mn-motion-effects-default) allow-discrete,
+      overlay var(--mn-motion-effects-default) allow-discrete;
+  }
+  dialog:is(.mn-nav-rail, .mn-nav-drawer)[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog:is(.mn-nav-rail, .mn-nav-drawer)[open] {
+      translate: calc(100% * var(--_dd)) 0;
+    }
+    dialog:is(.mn-nav-rail, .mn-nav-drawer)[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Its title, its destinations of 56px and the groups that open and close */
+  .mn-nav-drawer-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 56px;
+    padding-inline: 16px 8px;
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  .mn-nav-drawer-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    inline-size: 100%;
+    min-block-size: max(48px, calc(56px + var(--mn-density) * var(--mn-density-step)));
+    padding-block: 8px;
+    padding-inline: 16px 24px;
+    border: 0;
+    border-radius: var(--mn-shape-full);
+    background: transparent;
+    color: var(--mn-color-on-surface-variant);
+    font-family: var(--mn-font-plain);
+    font-size: var(--mn-type-label-large-size);
+    line-height: var(--mn-type-label-large-line-height);
+    letter-spacing: var(--mn-type-label-large-tracking);
+    font-weight: var(--mn-type-label-large-weight);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--mn-motion-effects-fast),
+      color var(--mn-motion-effects-fast),
+      var(--_ripple-time);
+  }
+
+  .mn-nav-drawer-item > svg {
+    inline-size: 24px;
+    block-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .mn-nav-drawer-item:not(:disabled, [aria-disabled='true']):hover {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-hover), transparent);
+    color: var(--mn-color-on-surface);
+  }
+
+  .mn-nav-drawer-item:not(:disabled, [aria-disabled='true']):active {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-press), transparent);
+    color: var(--mn-color-on-surface);
+  }
+
+  .mn-nav-drawer-item:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.38;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .mn-nav-drawer-item:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: -3px;
+  }
+
+  .mn-nav-drawer-item:is([aria-current='page'], [aria-selected='true']) {
+    background-color: var(--mn-color-secondary-container);
+    color: var(--mn-color-on-secondary-container);
+  }
+
+  .mn-nav-drawer-item:is([aria-current='page'], [aria-selected='true']):not(:disabled, [aria-disabled='true']):hover {
+    background-color: color-mix(in srgb, var(--mn-color-secondary-container), var(--mn-color-on-secondary-container) var(--mn-state-hover));
+    color: var(--mn-color-on-secondary-container);
+  }
+
+  .mn-nav-drawer-item:is([aria-current='page'], [aria-selected='true']):not(:disabled, [aria-disabled='true']):active {
+    background-color: color-mix(in srgb, var(--mn-color-secondary-container), var(--mn-color-on-secondary-container) var(--mn-state-press));
+    color: var(--mn-color-on-secondary-container);
+  }
+
+  .mn-nav-drawer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .mn-nav-drawer details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-block-size: var(--mn-touch-target);
+    padding-inline: 16px;
+    border-radius: var(--mn-shape-full);
+    color: var(--mn-color-on-surface-variant);
+    font-size: var(--mn-type-title-small-size);
+    letter-spacing: var(--mn-type-title-small-tracking);
+    font-weight: var(--mn-type-title-small-weight);
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-nav-drawer details > summary:hover {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-hover), transparent);
+  }
+
+  .mn-nav-drawer details > summary:focus-visible {
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    outline-offset: -3px;
+  }
+
+  .mn-nav-drawer details > summary::after {
+    content: '';
+    inline-size: 8px;
+    block-size: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    translate: 0 -2px;
+    rotate: 45deg;
+    transition: rotate var(--mn-motion-spatial-fast), translate var(--mn-motion-spatial-fast);
+    flex-shrink: 0;
+  }
+
+  .mn-nav-drawer details[open] > summary::after {
+    translate: 0 2px;
+    rotate: 225deg;
+  }
+
+  .mn-nav-drawer details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  :is(.mn-nav-rail[data-mn-expanded], dialog.mn-nav-rail) {
+    --_nav-open: 1;
+    --_row: 1;
+    padding-inline: calc(20px + var(--mn-safe-inline-start)) 20px;
+  }
+
+  /* Collapsed: children are centered. While the rail is still changing width (--_moving) they are
+     centered in the 88px next to the start edge instead of in the whole rail. */
+  .mn-nav-rail:not([data-mn-expanded], dialog) > * {
+    align-self: center;
+    max-inline-size: 88px;
+    margin-inline-end: calc((100% - 88px) * var(--_moving));
+  }
+
+  /* Its FAB lies flat on it, and folds with it like one with data-mn-collapsed */
+  .mn-nav-rail > .mn-fab {
+    --_shadow: var(--mn-elevation-0);
+    --_shadow-hover: var(--mn-elevation-1);
+  }
+
+  .mn-nav-rail:not([data-mn-expanded], dialog) > .mn-fab {
+    align-self: flex-start;
+    gap: 0;
+    inline-size: fit-content;
+    max-inline-size: none;
+    padding-inline: calc((var(--_size) - var(--_icon)) / 2);
+    margin-inline: calc(50% + (44px - 50%) * var(--_moving) - var(--_size) / 2) 0;
+  }
+
+  .mn-nav-rail:not([data-mn-expanded], dialog) > .mn-fab > span {
+    inline-size: 0;
+    opacity: 0;
+  }
+
+  /* The menu button takes a 56px row; the header ends 40px above the first destination */
+  .mn-nav-rail > .mn-icon-button {
+    margin-block: 8px calc(8px + 4px * var(--_nav-open));
+  }
+
+  .mn-nav-rail > :is(.mn-icon-button, .mn-fab):has(+ :not(.mn-icon-button, .mn-fab)) {
+    margin-block-end: calc(36px + 4px * var(--_nav-open));
+  }
+
+  :is(.mn-nav-rail[data-mn-expanded], dialog.mn-nav-rail) > .mn-icon-button {
+    margin-inline-start: 8px;
+  }
+
+  /* The destinations in the middle of the room that the buttons at the top leave */
+  .mn-nav-rail[data-mn-centered] {
+    &::before,
+    &::after {
+      content: '';
+      margin-block: auto;
+    }
+    > :is(.mn-icon-button, .mn-fab):not(.mn-nav-item ~ *) {
+      order: -1;
+    }
+  }
+
+  .mn-nav-rail-section {
+    display: none;
+    inline-size: 100%;
+    padding: 12px 16px 4px;
+    font-size: var(--mn-type-title-small-size);
+    line-height: var(--mn-type-title-small-line-height);
+    font-weight: var(--mn-type-title-small-weight);
+    letter-spacing: var(--mn-type-title-small-tracking);
+    color: var(--mn-color-on-surface-variant);
+  }
+
+  :is(.mn-nav-rail[data-mn-expanded], dialog.mn-nav-rail, .mn-nav-drawer) .mn-nav-rail-section {
+    display: block;
+  }
+
+  /* Destinations of a rail. The label moves from under the icon to its side: it fades out of the first
+     place and into the second one, and --_side says in which of the two it is drawn now. */
+  .mn-nav-rail .mn-nav-item {
+    --_side: clamp(0, (var(--_nav-open) - 0.5) * 9999, 1);
+
+    flex: 0 0 auto;
+    inline-size: 88px;
+    max-inline-size: calc(100% + 360px * var(--_moving));
+    min-block-size: calc(max(48px, 56px + var(--mn-density) * var(--mn-density-step)) + 8px * (1 - var(--_nav-open)));
+    padding: 0 2px;
+    font-size: calc(var(--mn-type-label-medium-size) + (var(--mn-type-label-large-size) - var(--mn-type-label-medium-size)) * var(--_side));
+    line-height: calc(var(--mn-type-label-medium-line-height) + (var(--mn-type-label-large-line-height) - var(--mn-type-label-medium-line-height)) * var(--_side));
+    letter-spacing: calc(var(--mn-type-label-medium-tracking) + (var(--mn-type-label-large-tracking) - var(--mn-type-label-medium-tracking)) * var(--_side));
+  }
+
+  /* The whole width of the rail is the target */
+  .mn-nav-rail .mn-nav-item::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: -20px -360px;
+  }
+
+  .mn-nav-rail .mn-nav-item-pill {
+    translate: 0 calc(-10px * (var(--_row) - var(--_nav-open)));
+  }
+
+  .mn-nav-rail .mn-nav-item-pill::before {
+    inset-block: calc(-12px * var(--_nav-open));
+    inset-inline-end: calc(50% * (1 - var(--_nav-on)) - 64px * var(--_nav-open));
+  }
+
+  .mn-nav-rail .mn-nav-item > span:not(.mn-nav-item-pill) {
+    --_nx: 1;
+
+    opacity: calc(4 * (var(--_nav-open) - 0.5) * (var(--_nav-open) - 0.5));
+    translate:
+      calc(var(--_nx) * ((var(--_side) - var(--_row)) * (20px + 50%) - var(--_side) * 48px * (1 - var(--_nav-open))))
+      calc((var(--_row) - var(--_side)) * 18px);
+  }
+  .mn-nav-rail .mn-nav-item:dir(rtl) > span:not(.mn-nav-item-pill) {
+    --_nx: -1;
+  }
+
+  /* Expanded rail: 56dp pills hugging icon + label. data-mn-indicator="full" stretches them like a drawer. */
+  :is(.mn-nav-rail[data-mn-expanded], dialog.mn-nav-rail, .mn-nav-drawer) .mn-nav-item {
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+    inline-size: fit-content;
+    padding: 0 16px;
+    background-color: var(--_layer);
+    background-size: auto;
+  }
+
+  :is(.mn-nav-rail[data-mn-expanded], dialog.mn-nav-rail)[data-mn-indicator='full'] .mn-nav-item {
+    inline-size: 100%;
+  }
+
+  .mn-nav-drawer .mn-nav-item {
+    gap: 12px;
+    inline-size: 100%;
+    min-block-size: max(48px, calc(56px + var(--mn-density) * var(--mn-density-step)));
+    font-size: var(--mn-type-label-large-size);
+    line-height: var(--mn-type-label-large-line-height);
+    letter-spacing: var(--mn-type-label-large-tracking);
+  }
+
+  :is(.mn-nav-rail[data-mn-expanded], dialog.mn-nav-rail, .mn-nav-drawer) .mn-nav-item:is([aria-current='page'], [aria-selected='true']) {
+    color: var(--mn-color-on-secondary-container);
+  }
+
+  :is(.mn-nav-rail[data-mn-expanded], dialog.mn-nav-rail, .mn-nav-drawer) .mn-nav-item .mn-nav-item-pill {
+    inline-size: auto;
+    block-size: auto;
+    background: none;
+  }
+
+  :is(.mn-nav-rail[data-mn-expanded], dialog.mn-nav-rail, .mn-nav-drawer) .mn-nav-item .mn-nav-item-pill::before {
+    display: none;
+  }
+
+  :is(.mn-nav-rail[data-mn-expanded], dialog.mn-nav-rail, .mn-nav-drawer) .mn-nav-item::before {
+    display: block;
+  }
+
+  .mn-nav-drawer .mn-nav-item::before {
+    inset-inline: 0;
+  }
+
+  /* From the 56x32 pill around the icon to the whole destination */
+  :is(.mn-nav-rail[data-mn-expanded], dialog.mn-nav-rail) .mn-nav-item::before {
+    inset-block: calc((50% - 26px) * (1 - var(--_nav-open))) calc((50% - 6px) * (1 - var(--_nav-open)));
+    inset-inline: 0 calc(100% - (56px + (100% - 56px) * var(--_nav-open)) * var(--_nav-on));
+  }
+
+  /* ==========================================================================
+   * TABS: with the line under the content, under the whole tab, or in one piece
+   * ========================================================================== */
+  .mn-tabs {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    border-block-end: 0;
+    /* 1px divider under the tabs; the negative spread keeps its ends clean on fractional pixels */
+    box-shadow: inset 0 -2px 0 -1px var(--mn-color-outline-variant);
+    background-color: var(--mn-color-surface);
+    overflow: auto hidden;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    anchor-scope: --_active-tab;
+  }
+
+  .mn-tab {
+    position: relative;
+    flex: 1 1 0;
+    min-inline-size: max-content;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-block-size: max(48px, calc(48px + var(--mn-density) * var(--mn-density-step)));
+    padding-inline: 16px;
+    scroll-margin-inline: 24px;
+    border: 0;
+    background: transparent;
+    color: var(--mn-color-on-surface-variant);
+    font-family: var(--mn-font-plain);
+    font-size: var(--mn-type-title-small-size);
+    line-height: var(--mn-type-title-small-line-height);
+    letter-spacing: var(--mn-type-title-small-tracking);
+    font-weight: var(--mn-type-title-small-weight);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      color var(--mn-motion-effects-fast),
+      background-color var(--mn-motion-effects-fast),
+      var(--_ripple-time);
+  }
+
+  /* Badges sit 4px after the label */
+  .mn-tab > .mn-badge {
+    margin-inline-start: -4px;
+  }
+
+  /* Primary tabs are grids: their tracks hug the content, which gives the indicator its width */
+  .mn-tabs:not([data-mn-variant='secondary'], [data-mn-variant='segmented']) > .mn-tab {
+    display: inline-grid;
+    grid-template-columns: repeat(3, max-content);
+    align-content: center;
+    gap: 0;
+  }
+  .mn-tabs:not([data-mn-variant='secondary'], [data-mn-variant='segmented']) > .mn-tab > .mn-badge {
+    margin-inline-start: 4px;
+  }
+
+  /* Icon + label stack vertically: 9 + 24 + 2 + 20 + 9 = 64dp (an icon alone keeps the 48dp of a label),
+     with the badge over the icon's top corner */
+  .mn-tabs:not([data-mn-variant='secondary'], [data-mn-variant='segmented']) > .mn-tab:has(> svg) {
+    grid-template: 24px / max-content;
+    justify-items: center;
+    gap: 2px;
+    padding-block: 9px;
+  }
+  .mn-tabs:not([data-mn-variant='secondary'], [data-mn-variant='segmented']) > .mn-tab:has(> svg) > .mn-badge {
+    position: absolute;
+    grid-area: 1 / 1 / 2 / 2;
+    place-self: start;
+    inset-block-start: 0;
+    inset-inline-start: calc(50% + 6px);
+    margin-inline-start: 0;
+  }
+
+  /* When they scroll, the first one starts 52px in, and 16 on a phone */
+  .mn-tabs[data-mn-scrollable] {
+    padding-inline: 52px;
+  }
+  @media (max-width: 599.98px) {
+    .mn-tabs[data-mn-scrollable] {
+      padding-inline: 16px;
+    }
+  }
+  .mn-tabs[data-mn-scrollable] > .mn-tab {
+    flex: 0 0 auto;
+    min-inline-size: 90px;
+  }
+
+  /* Segmented tabs, in one piece like a pill */
+  .mn-tabs[data-mn-variant='segmented'] {
+    padding: 4px;
+    gap: 4px;
+    border-block-end: 0;
+    box-shadow: none;
+    border-radius: var(--mn-shape-full);
+    background-color: var(--mn-color-surface-container);
+  }
+  .mn-tabs[data-mn-variant='segmented'] > .mn-tab {
+    border-radius: var(--mn-shape-full);
+    min-block-size: 40px;
+  }
+  .mn-tabs[data-mn-variant='segmented'] > .mn-tab::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    min-block-size: var(--mn-touch-target);
+    block-size: 100%;
+    translate: 0 -50%;
+  }
+  .mn-tabs[data-mn-variant='segmented'] > .mn-tab[aria-selected='true'] {
+    background-color: var(--mn-color-secondary-container);
+    color: var(--mn-color-on-secondary-container);
+  }
+  .mn-tabs[data-mn-variant='segmented']::after {
+    display: none;
+  }
+
+  .mn-tab:not(:disabled, [aria-disabled='true']):hover {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-hover), transparent);
+  }
+
+  .mn-tab:not(:disabled, [aria-disabled='true']):active {
+    background-color: color-mix(in srgb, var(--mn-color-on-surface) var(--mn-state-press), transparent);
+  }
+
+  .mn-tabs:not([data-mn-variant='secondary'], [data-mn-variant='segmented']) > .mn-tab[aria-selected='true']:not(:disabled, [aria-disabled='true']):hover {
+    background-color: color-mix(in srgb, var(--mn-color-primary) var(--mn-state-hover), transparent);
+  }
+
+  .mn-tabs:not([data-mn-variant='secondary'], [data-mn-variant='segmented']) > .mn-tab[aria-selected='true']:not(:disabled, [aria-disabled='true']):active {
+    background-color: color-mix(in srgb, var(--mn-color-primary) var(--mn-state-press), transparent);
+  }
+
+  .mn-tabs[data-mn-variant='segmented'] > .mn-tab[aria-selected='true']:not(:disabled, [aria-disabled='true']):hover {
+    background-color: color-mix(in srgb, var(--mn-color-secondary-container), var(--mn-color-on-secondary-container) var(--mn-state-hover));
+  }
+
+  .mn-tabs[data-mn-variant='segmented'] > .mn-tab[aria-selected='true']:not(:disabled, [aria-disabled='true']):active {
+    background-color: color-mix(in srgb, var(--mn-color-secondary-container), var(--mn-color-on-secondary-container) var(--mn-state-press));
+  }
+
+  .mn-tab:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .mn-tab:focus-visible {
+    outline: none;
+  }
+
+  .mn-tab:focus-visible::before {
+    content: '';
+    position: absolute;
+    inset: 4px 4px 8px;
+    border-radius: var(--mn-shape-md);
+    outline: var(--mn-focus-width) solid var(--mn-focus-color);
+    pointer-events: none;
+  }
+
+  .mn-tab[aria-selected='true'] {
+    color: var(--mn-color-primary);
+  }
+  .mn-tabs[data-mn-variant='secondary'] > .mn-tab[aria-selected='true'] {
+    color: var(--mn-color-on-surface);
+  }
+
+  /* Active indicator: as wide as the tab content minus 2px per side, never under 24px */
+  .mn-tabs:not([data-mn-variant='segmented']) > .mn-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    grid-column: 1 / -1;
+    inset-block-end: 0;
+    inset-inline: min(2px, (100% - 24px) / 2);
+    block-size: 3px;
+    border-radius: 3px 3px 0 0;
+    background-color: var(--mn-color-primary);
+  }
+
+  .mn-tabs[data-mn-variant='secondary'] > .mn-tab[aria-selected='true']::after {
+    inset-inline: 0;
+    block-size: 2px;
+    border-radius: 0;
+  }
+
+  /* Where the browser can anchor it, one line glides from tab to tab instead of one for each */
+  @supports (anchor-name: --_active-tab) {
+    .mn-tabs:not([data-mn-variant='segmented']) > .mn-tab[aria-selected='true']::after {
+      anchor-name: --_active-tab;
+      background-color: transparent;
+    }
+    .mn-tabs::after {
+      content: '';
+      position: absolute;
+      position-anchor: --_active-tab;
+      inset-block-end: 0;
+      inset-inline-start: anchor(start);
+      inline-size: anchor-size(width);
+      block-size: 3px;
+      border-radius: 3px 3px 0 0;
+      background-color: var(--mn-color-primary);
+      pointer-events: none;
+      transition:
+        inset-inline-start var(--mn-motion-spatial-fast),
+        inline-size var(--mn-motion-spatial-fast);
+    }
+    .mn-tabs[data-mn-variant='secondary']::after {
+      block-size: 2px;
+      border-radius: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .mn-app-bar[data-mn-scrolled] {
+      border-block-end: 1px solid CanvasText;
+    }
+    .mn-nav-drawer,
+    .mn-nav-rail {
+      border-inline-end: 1px solid CanvasText;
+    }
+    .mn-nav-drawer[data-mn-edge='end'],
+    dialog.mn-nav-rail[data-mn-edge='end'] {
+      border-inline-end: 0;
+      border-inline-start: 1px solid CanvasText;
+    }
+    .mn-tabs:not([data-mn-variant='segmented']) {
+      border-block-end: 1px solid CanvasText;
+    }
+    .mn-nav-drawer-item:is([aria-current='page'], [aria-selected='true']) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    /* Repeated class: outranks the hover and press colors of the active destination */
+    .mn-nav-item.mn-nav-item.mn-nav-item:is([aria-current='page'], [aria-selected='true']) {
+      --_indicator: Highlight;
+    }
+    .mn-nav-item:is([aria-current='page'], [aria-selected='true']) .mn-nav-item-pill,
+    :is(.mn-nav-rail[data-mn-expanded], dialog.mn-nav-rail, .mn-nav-drawer) .mn-nav-item:is([aria-current='page'], [aria-selected='true']) {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+    @container mn-nav-bar (inline-size >= 584px) {
+      .mn-nav-item:is([aria-current='page'], [aria-selected='true']) {
+        forced-color-adjust: none;
+        color: HighlightText;
+      }
+    }
+    .mn-tabs::after,
+    .mn-tabs:not([data-mn-variant='segmented']) > .mn-tab[aria-selected='true']::after {
+      background-color: Highlight;
+    }
+    .mn-tabs[data-mn-variant='segmented'] > .mn-tab[aria-selected='true'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

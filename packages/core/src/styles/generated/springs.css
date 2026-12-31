@@ -1,0 +1,96 @@
+/* Written by scripts/generate-springs.ts */
+@layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
+
+@layer mn.tokens {
+  :root,
+  [data-mn-motion='expressive'] {
+    /* Springs: spatial for what moves or changes its size, effects for colors and opacity */
+    --mn-motion-spatial-fast-duration: 326ms;
+    --mn-motion-spatial-fast-easing: linear(0, 0.0068 1.3%, 0.028 2.7%, 0.0638 4.2%, 0.1176 5.9%, 0.2404 9%, 0.5479 15.8%, 0.6867 19.1%, 0.8137 22.6%, 0.9134 26%, 0.9584 27.9%, 0.9961 29.8%, 1.052 33.7%, 1.0843 37.9%, 1.0948 42.6%, 1.0836 48.5%, 1.0297 61.7%, 1.0082 68.6%, 0.9951 76.3%, 0.991 85.2%, 0.9955 99.9%, 1);
+    --mn-motion-spatial-fast: var(--mn-motion-spatial-fast-duration) var(--mn-motion-spatial-fast-easing);
+    --mn-motion-spatial-fast-clamped-easing: linear(0, 0.0015 0.6%, 0.0059 1.2%, 0.0129 1.8%, 0.0242 2.5%, 0.0557 3.9%, 0.1005 5.4%, 0.1544 6.9%, 0.2191 8.5%, 0.2978 10.3%, 0.4942 14.6%, 0.5829 16.6%, 0.6707 18.7%, 0.7477 20.7%, 0.8267 23%, 0.8948 25.3%, 0.9518 27.6%, 0.9772 28.8%, 0.9997 30%, 1);
+    --mn-motion-spatial-fast-clamped: var(--mn-motion-spatial-fast-duration) var(--mn-motion-spatial-fast-clamped-easing);
+    --mn-motion-spatial-default-duration: 373ms;
+    --mn-motion-spatial-default-easing: linear(0, 0.0056 1.5%, 0.0212 3%, 0.0467 4.6%, 0.0843 6.4%, 0.1756 9.9%, 0.4743 19.8%, 0.5504 22.5%, 0.6184 25.1%, 0.6893 28.1%, 0.7498 31%, 0.8041 34%, 0.8502 37%, 0.8933 40.4%, 0.9286 43.9%, 0.9572 47.6%, 0.9793 51.5%, 0.9956 55.7%, 1.0068 60.4%, 1.0152 72%, 1.0048 99.9%, 1);
+    --mn-motion-spatial-default: var(--mn-motion-spatial-default-duration) var(--mn-motion-spatial-default-easing);
+    --mn-motion-spatial-slow-duration: 514ms;
+    --mn-motion-spatial-slow-easing: var(--mn-motion-spatial-default-easing);
+    --mn-motion-spatial-slow: var(--mn-motion-spatial-slow-duration) var(--mn-motion-spatial-slow-easing);
+    --mn-motion-effects-fast-duration: 121ms;
+    --mn-motion-effects-fast-easing: linear(0, 0.0051 1.4%, 0.0203 2.9%, 0.047 4.6%, 0.0834 6.4%, 0.164 9.7%, 0.3591 16.9%, 0.4494 20.4%, 0.5365 24.1%, 0.6135 27.8%, 0.6771 31.3%, 0.7332 34.9%, 0.7821 38.6%, 0.8239 42.4%, 0.8655 47.1%, 0.8997 52.1%, 0.9279 57.6%, 0.9503 63.7%, 0.9784 77%, 0.9887 87.1%, 0.9951 99.9%, 1);
+    --mn-motion-effects-fast: var(--mn-motion-effects-fast-duration) var(--mn-motion-effects-fast-easing);
+    --mn-motion-effects-default-duration: 186ms;
+    --mn-motion-effects-default-easing: var(--mn-motion-effects-fast-easing);
+    --mn-motion-effects-default: var(--mn-motion-effects-default-duration) var(--mn-motion-effects-default-easing);
+    --mn-motion-effects-slow-duration: 263ms;
+    --mn-motion-effects-slow-easing: var(--mn-motion-effects-fast-easing);
+    --mn-motion-effects-slow: var(--mn-motion-effects-slow-duration) var(--mn-motion-effects-slow-easing);
+
+    /* The durations and the curves of Material, for what has no spring */
+    --mn-duration-short1: 50ms;
+    --mn-duration-short2: 100ms;
+    --mn-duration-short3: 150ms;
+    --mn-duration-short4: 200ms;
+    --mn-duration-medium1: 250ms;
+    --mn-duration-medium2: 300ms;
+    --mn-duration-medium3: 350ms;
+    --mn-duration-medium4: 400ms;
+    --mn-duration-long1: 450ms;
+    --mn-duration-long2: 500ms;
+    --mn-duration-long3: 550ms;
+    --mn-duration-long4: 600ms;
+    --mn-duration-extra-long1: 700ms;
+    --mn-duration-extra-long2: 800ms;
+    --mn-duration-extra-long3: 900ms;
+    --mn-duration-extra-long4: 1000ms;
+    --mn-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --mn-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+    --mn-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+    --mn-easing-emphasized: linear(0, 0.002, 0.01 3.6%, 0.034, 0.074 9.1%, 0.128 11.4%, 0.194 13.4%, 0.271 15%, 0.344 16.1%, 0.544, 0.66 20.6%, 0.717 22.4%, 0.765 24.6%, 0.808 27.3%, 0.845 30.4%, 0.883 35.1%, 0.916 40.6%, 0.942 47.2%, 0.963 55%, 0.979 64%, 0.991 74.4%, 0.998 86.4%, 1);
+    --mn-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --mn-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --mn-easing-linear: linear;
+  }
+
+  /* Without a bounce */
+  [data-mn-motion='standard'] {
+    --mn-motion-spatial-fast-duration: 182ms;
+    --mn-motion-spatial-fast-easing: linear(0, 0.0056 1.6%, 0.0221 3.3%, 0.0507 5.2%, 0.0919 7.3%, 0.1799 11%, 0.3892 18.9%, 0.4827 22.6%, 0.5705 26.4%, 0.6466 30.1%, 0.7079 33.5%, 0.7625 37%, 0.8102 40.6%, 0.851 44.3%, 0.8917 48.9%, 0.9246 53.8%, 0.951 59.2%, 0.9708 65.1%, 0.9846 71.5%, 0.9939 79%, 1.0014 99.9%, 1);
+    --mn-motion-spatial-fast: var(--mn-motion-spatial-fast-duration) var(--mn-motion-spatial-fast-easing);
+    --mn-motion-spatial-fast-clamped-easing: linear(0, 0.0056 1.6%, 0.0221 3.3%, 0.0507 5.2%, 0.0919 7.3%, 0.1799 11%, 0.4827 22.6%, 0.5705 26.4%, 0.6466 30.1%, 0.7079 33.5%, 0.7625 37%, 0.8102 40.6%, 0.851 44.3%, 0.8917 48.9%, 0.9252 53.9%, 0.9514 59.3%, 0.9711 65.2%, 0.9852 71.9%, 0.9945 79.7%, 1);
+    --mn-motion-spatial-fast-clamped: var(--mn-motion-spatial-fast-duration) var(--mn-motion-spatial-fast-clamped-easing);
+    --mn-motion-spatial-default-duration: 258ms;
+    --mn-motion-spatial-default-easing: var(--mn-motion-spatial-fast-easing);
+    --mn-motion-spatial-default: var(--mn-motion-spatial-default-duration) var(--mn-motion-spatial-default-easing);
+    --mn-motion-spatial-slow-duration: 394ms;
+    --mn-motion-spatial-slow-easing: var(--mn-motion-spatial-fast-easing);
+    --mn-motion-spatial-slow: var(--mn-motion-spatial-slow-duration) var(--mn-motion-spatial-slow-easing);
+  }
+
+  /* Whoever asks for less motion: nothing moves, and what appears still fades in */
+  @media (prefers-reduced-motion: reduce) {
+    :root,
+    [data-mn-motion] {
+      --mn-motion-spatial-fast-duration: 1ms;
+      --mn-motion-spatial-fast-easing: linear;
+      --mn-motion-spatial-fast: 1ms linear;
+      --mn-motion-spatial-fast-clamped-easing: linear;
+      --mn-motion-spatial-fast-clamped: 1ms linear;
+      --mn-motion-spatial-default-duration: 1ms;
+      --mn-motion-spatial-default-easing: linear;
+      --mn-motion-spatial-default: 1ms linear;
+      --mn-motion-spatial-slow-duration: 1ms;
+      --mn-motion-spatial-slow-easing: linear;
+      --mn-motion-spatial-slow: 1ms linear;
+      --mn-motion-effects-fast-duration: 80ms;
+      --mn-motion-effects-fast-easing: linear;
+      --mn-motion-effects-fast: 80ms linear;
+      --mn-motion-effects-default-duration: 120ms;
+      --mn-motion-effects-default-easing: linear;
+      --mn-motion-effects-default: 120ms linear;
+      --mn-motion-effects-slow-duration: 150ms;
+      --mn-motion-effects-slow-easing: linear;
+      --mn-motion-effects-slow: 150ms linear;
+    }
+  }
+}

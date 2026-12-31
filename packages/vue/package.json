@@ -1,0 +1,48 @@
+{
+  "name": "@moni-labs/ui-vue",
+  "version": "1.0.0",
+  "description": "Material Design 3 Expressive for Vue 3: every component with its types, v-model, slots, and server rendering.",
+  "keywords": [
+    "material-design",
+    "material-3",
+    "material-3-expressive",
+    "design-system",
+    "ui",
+    "vue",
+    "vue3",
+    "vue-components",
+    "nuxt"
+  ],
+  "license": "MIT",
+  "author": "SebaBT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moni-spa/ui.git",
+    "directory": "packages/vue"
+  },
+  "homepage": "https://github.com/moni-spa/ui#readme",
+  "bugs": "https://github.com/moni-spa/ui/issues",
+  "type": "module",
+  "sideEffects": false,
+  "dependencies": {
+    "@moni-labs/ui": "workspace:*",
+    "@moni-labs/ui-elements": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": ">=3.5"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
