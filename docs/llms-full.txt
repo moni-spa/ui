@@ -2,7 +2,7 @@
 
 > Material Design 3 Expressive for any web project: CSS classes, custom elements, and components for React and Vue, all with the same stylesheet. It has no dependencies.
 
-Version 1.0.0. To write an interface with Moni UI:
+Version 1.0.1. To write an interface with Moni UI:
 
 - Import the styles once: `import '@moni-labs/ui/styles'`.
 - React and Vue have their own components, with the same names and props in both: `import { Button } from '@moni-labs/ui-react'` or `'@moni-labs/ui-vue'`. Use them instead of writing the classes by hand.
@@ -130,7 +130,7 @@ npx @moni-labs/ui-cli init --seed=#006874
 ## Before you ship
 
 - All the styles together are 45 KB. With a few components, you can import only theirs.
-- From a CDN, write the whole version (`@1.0.0`): that way nothing changes until you decide it.
+- From a CDN, write the whole version (`@1.0.1`): that way nothing changes until you decide it.
 - It works from Chrome 125, Firefox 128 and Safari 17.5. What changes in each one.
 
 ---
@@ -699,7 +699,7 @@ The most used, before and after. The rest is in Components.
 
 What this version brings, and what to expect from the next ones.
 
-## Moni UI 1.0.0
+## Moni UI 1.0
 
 The first stable version. What you see on these pages is what there is.
 
@@ -713,7 +713,7 @@ The first stable version. What you see on these pages is what there is.
 
 The numbers say what to expect, and the three of them mean the same in every package.
 
-- `1.0.1`: Fixes faults. Update without looking.
+- `1.0.2`: Fixes faults. Update without looking.
 - `1.1.0`: Adds things. What you already have stays the same.
 - `2.0.0`: May ask you for some change, and will say which one.
 

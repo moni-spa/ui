@@ -114,5 +114,5 @@ npx @moni-labs/ui-cli init --seed=#006874
 ## Before you ship
 
 - All the styles together are 45 KB. With a few components, you can import [only theirs](../../desarrollar/estilos-css/index.md).
-- From a CDN, write the whole version (`@1.0.0`): that way nothing changes until you decide it.
+- From a CDN, write the whole version (`@1.0.1`): that way nothing changes until you decide it.
 - It works from Chrome 125, Firefox 128 and Safari 17.5. [What changes in each one](../soporte-faq/index.md).

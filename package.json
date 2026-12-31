@@ -1,6 +1,6 @@
 {
   "name": "moni-ui-workspace",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Moni UI: Material Design 3 Expressive for any website, with HTML and CSS, web components, React or Vue.",
   "type": "module",

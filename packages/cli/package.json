@@ -1,6 +1,6 @@
 {
   "name": "@moni-labs/ui-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Material Design 3 Expressive in your project: its stylesheet, its colors and components to start from, for React, Vue or HTML.",
   "keywords": [
     "material-design",
@@ -12,7 +12,7 @@
     "theme"
   ],
   "license": "MIT",
-  "author": "SebaBT",
+  "author": "Moni SPA",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/moni-spa/ui.git",

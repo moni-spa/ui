@@ -1,6 +1,6 @@
 {
   "name": "@moni-labs/ui-elements",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Material Design 3 Expressive as web components: no dependencies, no shadow DOM, part of any form, and each one can be imported on its own.",
   "keywords": [
     "material-design",
@@ -12,7 +12,7 @@
     "custom-elements"
   ],
   "license": "MIT",
-  "author": "SebaBT",
+  "author": "Moni SPA",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/moni-spa/ui.git",

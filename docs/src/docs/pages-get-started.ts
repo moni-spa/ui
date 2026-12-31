@@ -1506,7 +1506,7 @@ ${field}
 
         ${docSection(
           'version-actual',
-          `Moni UI ${VERSION}`,
+          'Moni UI 1.0',
           tr('La primera versión estable. Lo que ves en estas páginas es lo que hay.', 'The first stable version. What you see on these pages is what there is.'),
           docList([
             tr('Todos los componentes de Material 3 Expressive para la web, y otros que faltan allí: tablas de datos, listas con búsqueda, paleta de comandos y campos de fecha.', 'Every component of Material 3 Expressive for the web, and some that are missing there: data tables, lists with search, a command palette and date fields.'),
@@ -1523,7 +1523,7 @@ ${field}
           tr('Los números dicen qué esperar, y los tres se leen igual en todos los paquetes.', 'The numbers say what to expect, and the three of them mean the same in every package.'),
           propList(
             [
-              { name: '1.0.1', description: tr('Arregla fallos. Actualiza sin mirar.', 'Fixes faults. Update without looking.') },
+              { name: '1.0.2', description: tr('Arregla fallos. Actualiza sin mirar.', 'Fixes faults. Update without looking.') },
               { name: '1.1.0', description: tr('Añade cosas. Lo que ya tienes sigue igual.', 'Adds things. What you already have stays the same.') },
               { name: '2.0.0', description: tr('Puede pedirte algún cambio, y dirá cuál.', 'May ask you for some change, and will say which one.') },
             ],

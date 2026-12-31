@@ -1,6 +1,6 @@
 {
   "name": "@moni-labs/ui-icons",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Material icons as SVG, in seven packs, and a loader for the rest of Material Symbols, for Material Design 3 Expressive.",
   "keywords": [
     "material-design",
@@ -10,7 +10,7 @@
     "svg"
   ],
   "license": "MIT",
-  "author": "SebaBT",
+  "author": "Moni SPA",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/moni-spa/ui.git",

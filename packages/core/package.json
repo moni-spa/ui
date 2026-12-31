@@ -1,6 +1,6 @@
 {
   "name": "@moni-labs/ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Material Design 3 Expressive for any page: CSS that works without JavaScript, 35 shapes, springs, and behaviors with no dependencies.",
   "keywords": [
     "material-design",
@@ -16,7 +16,7 @@
     "no-dependencies"
   ],
   "license": "MIT",
-  "author": "SebaBT",
+  "author": "Moni SPA",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/moni-spa/ui.git",

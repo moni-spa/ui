@@ -2,11 +2,14 @@
 
 The format is that of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org).
 
-## Unreleased
+## 1.0.1 - 2026-12-31
 
 ### Changed
 
 - The code is now at [moni-spa/ui](https://github.com/moni-spa/ui), and the packages link to it.
+- The license is in the name of Moni SPA. It is still MIT.
+
+The components do not change.
 
 ## 1.0.0 - 2026-12-31
 

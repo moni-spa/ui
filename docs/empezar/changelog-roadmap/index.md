@@ -2,7 +2,7 @@
 
 What this version brings, and what to expect from the next ones.
 
-## Moni UI 1.0.0
+## Moni UI 1.0
 
 The first stable version. What you see on these pages is what there is.
 
@@ -16,7 +16,7 @@ The first stable version. What you see on these pages is what there is.
 
 The numbers say what to expect, and the three of them mean the same in every package.
 
-- `1.0.1`: Fixes faults. Update without looking.
+- `1.0.2`: Fixes faults. Update without looking.
 - `1.1.0`: Adds things. What you already have stays the same.
 - `2.0.0`: May ask you for some change, and will say which one.
 

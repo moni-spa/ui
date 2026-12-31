@@ -21,7 +21,7 @@
     },
     "packages/cli": {
       "name": "@moni-labs/ui-cli",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "bin": {
         "moni-ui": "./dist/bin.js",
       },
@@ -32,25 +32,25 @@
     },
     "packages/core": {
       "name": "@moni-labs/ui",
-      "version": "1.0.0",
+      "version": "1.0.1",
     },
     "packages/elements": {
       "name": "@moni-labs/ui-elements",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": {
         "@moni-labs/ui": "workspace:*",
       },
     },
     "packages/icons": {
       "name": "@moni-labs/ui-icons",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": {
         "@moni-labs/ui": "workspace:*",
       },
     },
     "packages/react": {
       "name": "@moni-labs/ui-react",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": {
         "@moni-labs/ui": "workspace:*",
         "@moni-labs/ui-elements": "workspace:*",
@@ -65,7 +65,7 @@
     },
     "packages/theme": {
       "name": "@moni-labs/ui-theme",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "devDependencies": {
         "@material/material-color-utilities": "^0.4.0",
         "@moni-labs/ui": "workspace:*",
@@ -76,7 +76,7 @@
     },
     "packages/vue": {
       "name": "@moni-labs/ui-vue",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": {
         "@moni-labs/ui": "workspace:*",
         "@moni-labs/ui-elements": "workspace:*",
