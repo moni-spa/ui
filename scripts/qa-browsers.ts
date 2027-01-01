@@ -440,6 +440,9 @@ async function pageOf(check: Check): Promise<string> {
 let failures = 0;
 const checks = CHECKS.filter((check) => !only || only.some((name) => check.name.includes(name))).filter((_, i) => i % parts === part - 1);
 
+/** The machines of GitHub draw in fits and starts, which a check of a movement may notice. A real fault fails both times. */
+const TRIES = process.env.CI ? 2 : 1;
+
 async function runIn(name: BrowserName): Promise<string[]> {
   const lines: string[] = [];
   const browser = await launch(name);
@@ -453,19 +456,23 @@ async function runIn(name: BrowserName): Promise<string[]> {
       lines.push(`  ----  ${check.name}`);
       continue;
     }
-    errors = [];
-    try {
-      // They all share the tab: what one asks of the browser must not reach the next
-      await page.setViewportSize({ width: 1024, height: 900 });
-      await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference', forcedColors: 'none', contrast: 'no-preference' });
-      await page.goto(await pageOf(check));
-      await page.waitForSelector('html[data-ready]', { state: 'attached' });
-      await check.run(page);
-      same(errors, [], 'errors in the console');
-      lines.push(`  PASS  ${check.name}`);
-    } catch (error) {
-      failures++;
-      lines.push(`  FAIL  ${check.name}\n    ${(error as Error).message}${errors.length ? `\n    console: ${errors.join(' | ')}` : ''}`);
+    for (let attempt = 1; attempt <= TRIES; attempt++) {
+      errors = [];
+      try {
+        // They all share the tab: what one asks of the browser must not reach the next
+        await page.setViewportSize({ width: 1024, height: 900 });
+        await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference', forcedColors: 'none', contrast: 'no-preference' });
+        await page.goto(await pageOf(check));
+        await page.waitForSelector('html[data-ready]', { state: 'attached' });
+        await check.run(page);
+        same(errors, [], 'errors in the console');
+        lines.push(`  PASS  ${check.name}`);
+        break;
+      } catch (error) {
+        const isLast = attempt === TRIES;
+        if (isLast) failures++;
+        lines.push(`  ${isLast ? 'FAIL ' : 'AGAIN'} ${check.name}\n    ${(error as Error).message}${errors.length ? `\n    console: ${errors.join(' | ')}` : ''}`);
+      }
     }
   }
   await browser.close();

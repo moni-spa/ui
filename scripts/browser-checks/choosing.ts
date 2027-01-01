@@ -1,5 +1,5 @@
 /** Things to choose from: chips that filter or that were added, and the rows of a list. */
-import { box, focused, focusOn, same, sent, still, type Check } from './check.ts';
+import { box, focused, focusOn, same, sent, soon, still, type Check } from './check.ts';
 
 const chip = (text: string, attributes = '') => `<button type="button" class="mn-chip" ${attributes}><span>${text}</span></button>`;
 const added = (text: string) =>
@@ -131,7 +131,7 @@ export const CHOOSING_CHECKS: Check[] = [
       same(chosen === other, false, 'the chosen one has its color without any code');
       await page.click('#large');
       await page.mouse.move(0, 0);
-      same([await color('small'), await color('large'), await page.getByRole('option').count(), await page.getByRole('radio', { name: 'Large', checked: true }).count()], [other, chosen, 0, 1], 'and the browser chooses');
+      await soon(page, async () => [await color('small'), await color('large'), await page.getByRole('option').count(), await page.getByRole('radio', { name: 'Large', checked: true }).count()], [other, chosen, 0, 1], 'and the browser chooses');
 
       await page.focus('#budget');
       await page.keyboard.press('ArrowDown');
