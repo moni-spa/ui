@@ -595,13 +595,13 @@ document.getElementById('three').addEventListener('dismiss', (e) => e.preventDef
         page.locator('#panel').evaluate(async (el, hidden) => {
           const look = () => {
             const { display, opacity } = getComputedStyle(el);
-            // By the time it is read, it may already have moved a hair
-            return [display, Math.round(Number(opacity) * 10) / 10];
+            return [display, Number(opacity)] as const;
           };
           (el as HTMLElement).hidden = hidden;
-          const [first, moves] = [look(), el.getAnimations().length > 1];
+          const [[display, opacity], moves] = [look(), el.getAnimations().length > 1];
           await Promise.allSettled(el.getAnimations().map((move) => move.finished));
-          return [first, moves, look()];
+          // By the time it is read, it may already have moved a little: it only has to be nearer to where it starts
+          return [[display, Math.round(opacity)], moves, look()];
         }, hidden);
       same(await turn(true), [stays ? ['block', 1] : ['none', 0], stays, ['none', 0]], 'it is still there when it starts to leave');
       same(await turn(false), [['block', 0], true, ['block', 1]], 'and it comes in from nothing');
