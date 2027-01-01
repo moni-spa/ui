@@ -6,10 +6,12 @@
 
 Material Design 3 Expressive para cualquier web. El CSS funciona sin JavaScript; los comportamientos, las etiquetas `<mn-*>` y los componentes de React y Vue se añaden cuando hacen falta. El núcleo no tiene dependencias.
 
-<picture>
+**[Ver la documentación](https://moni-spa.github.io/ui/)**
+
+<a href="https://moni-spa.github.io/ui/"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/preview-dark.webp">
   <img src="assets/preview-light.webp" alt="Portada de la documentación de Moni UI, con botones, un buscador, un interruptor y una tarjeta de instalación">
-</picture>
+</picture></a>
 
 ## Qué incluye
 
