@@ -461,6 +461,7 @@ async function runIn(name: BrowserName): Promise<string[]> {
       try {
         // They all share the tab: what one asks of the browser must not reach the next
         await page.setViewportSize({ width: 1024, height: 900 });
+        await page.mouse.move(0, 0);
         await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference', forcedColors: 'none', contrast: 'no-preference' });
         await page.goto(await pageOf(check));
         await page.waitForSelector('html[data-ready]', { state: 'attached' });
