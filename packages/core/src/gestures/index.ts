@@ -229,6 +229,11 @@ export function createGestureRecognizer(
     if (e.pointerId === activePointer) { reset(); options.onCancel?.(); }
   };
 
+  /** `lostpointercapture` bubbles: ignore implicit touch capture leaving a child when `element` claims it. */
+  const onLostCapture = (e: PointerEvent) => {
+    if (e.target === element) onCancelEvent(e);
+  };
+
   const onClickCapture = (e: MouseEvent) => {
     if (!suppressClick) return;
     suppressClick = false;
@@ -245,7 +250,7 @@ export function createGestureRecognizer(
     const fn = on ? 'addEventListener' : 'removeEventListener';
     element[fn]('pointerdown', onPointerDown as EventListener);
     element[fn]('dragstart', onDragStart);
-    element[fn]('lostpointercapture', onCancelEvent as EventListener);
+    element[fn]('lostpointercapture', onLostCapture as EventListener);
     if (options.suppressClickAfterDrag) element[fn]('click', onClickCapture as EventListener, true);
   };
   toggleRoot(true);

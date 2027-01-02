@@ -112,6 +112,15 @@ export const SHARD_05_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
             { label: 'Button', detail: '· takes the place of the icon' },
           ],
         },
+        {
+          title: 'Determinate indicator',
+          description: 'With a value, the shape morphs from circle to burst while rotating 180°. Move the slider to try it.',
+          legend: [{ label: 'Uncontained' }, { label: 'Contained' }],
+        },
+        {
+          title: 'Pull to refresh',
+          description: 'Drag the list down to pull out the indicator and refresh the albums.',
+        },
       ],
       guidelines: [
         {
@@ -179,6 +188,10 @@ export const SHARD_05_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
           title: 'In Vue',
           description: 'The same: without a value, it moves until the first one arrives.',
         },
+        {
+          title: 'Pull to refresh',
+          description: 'With `enhancePullToRefresh()`, the gesture pulls out the contained indicator and calls `onRefresh`. Call `setRefreshing(false)` when done.',
+        },
       ],
       attributes: [
         'The line, flat or wavy. Its name goes in `aria-label`.',
@@ -195,11 +208,16 @@ export const SHARD_05_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         'On `.mn-loading-indicator`. Inside a tinted circle.',
         'How wide the loading indicator is, from 24 to 240px. In a button, as wide as its icon.',
         'The shape that changes. Write it yourself if the page doesn’t use JavaScript.',
+        'Container that pulls down a loading indicator from the top to refresh content.',
+        'On `.mn-pull-to-refresh`. Keeps the indicator visible while refreshing.',
+        'On `.mn-pull-to-refresh`. Adjusted pull distance in pixels before triggering a refresh.',
+        'On `.mn-pull-to-refresh`. Disables the pull-to-refresh gesture.',
         'The progress and the track of the line, and the drawing of the ring. They’re also created on their own; write them yourself if the page doesn’t use JavaScript.',
       ],
       jsApi: [
         'For the line and the ring, flat or wavy. It draws what’s missing inside and follows the value. Returns how to remove it.',
-        'Adds the shape and the name, if they’re missing. Returns how to remove it.',
+        'Options: `value` and `max`. Adds the shape and the name, and drives determinate morphing. Returns how to remove it, with `getValue()` and `setValue(value)`.',
+        'Options: `threshold`, `refreshing`, `disabled`, `scrollTarget` and `onRefresh`. Returns how to remove it, with `isRefreshing()` and `setRefreshing(on)`.',
       ],
       notes: [
         'The line takes all the width it has. Give it at least 40px.',
@@ -398,6 +416,13 @@ export const SHARD_05_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         'Anatomía de los indicadores: avance, separación, precarga, pista, punto final, porcentaje, onda, y la forma y el contenedor del indicador de carga',
         'Anatomy of the indicators: progress, gap, buffer, track, end dot, percentage, wave, and the shape and the container of the loading indicator',
       ],
+      ['"Preparando álbum"', '"Preparing album"'],
+      ['"Progreso del indicador"', '"Indicator progress"'],
+      ['>Al día<', '>Up to date<'],
+      ['>Costa norte<', '>North coast<'],
+      ['>Julio · 18 fotos<', '>July · 18 photos<'],
+      ['>Junio · 11 fotos<', '>June · 11 photos<'],
+      ['>Actualizar<', '>Refresh<'],
     ],
   },
 };

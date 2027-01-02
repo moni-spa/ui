@@ -383,6 +383,35 @@ export const SHARD_14_COMPONENTS: readonly ComponentDocDef[] = [
 </div>`,
         },
         {
+          id: 'mn-horizontal',
+          title: 'Acciones rápidas',
+          description: 'Un grupo horizontal coloca acciones frecuentes en fila: las flechas izquierda y derecha las recorren y abajo salta al resto.',
+          preview: `
+            <div class="mn-menu" data-mn-open role="menu" aria-label="Acciones rápidas" style="position: static; inline-size: 268px; max-inline-size: 100%; max-block-size: none; margin: 0; --_bg: light-dark(var(--mn-color-surface-container-low), var(--mn-color-surface-container-high))">
+              <div class="mn-menu-group" data-mn-orientation="horizontal" role="group" aria-label="Edición">
+                <button type="button" class="mn-menu-item" role="menuitem">${icon(ICONS.copy, 20)}<span>Copiar</span></button>
+                <button type="button" class="mn-menu-item" role="menuitem">${icon(ICONS.share, 20)}<span>Compartir</span></button>
+                <button type="button" class="mn-menu-item" role="menuitem">${icon(ICONS.download, 20)}<span>Guardar</span></button>
+              </div>
+              <div class="mn-menu-group" role="group" aria-label="Más acciones">
+                <button type="button" class="mn-menu-item" role="menuitem">${icon(ICONS.edit, 20)}<span>Renombrar</span></button>
+                <button type="button" class="mn-menu-item" role="menuitem">${icon(ICONS.delete, 20)}<span>Eliminar</span></button>
+              </div>
+            </div>
+          `,
+          code: `<div class="mn-menu" id="item-menu" popover role="menu">
+  <div class="mn-menu-group" data-mn-orientation="horizontal" role="group" aria-label="Edición">
+    <button type="button" class="mn-menu-item" role="menuitem">Copiar</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Compartir</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Guardar</button>
+  </div>
+  <div class="mn-menu-group" role="group" aria-label="Más acciones">
+    <button type="button" class="mn-menu-item" role="menuitem">Renombrar</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Eliminar</button>
+  </div>
+</div>`,
+        },
+        {
           id: 'mn-context-menu',
           title: 'Botón derecho',
           description: 'Haz clic derecho en cualquier punto de la foto: el menú se abre justo ahí.',
@@ -495,13 +524,28 @@ renameItem.addEventListener('click', () => rename(file));`,
   <button type="button" class="mn-menu-item" role="menuitemcheckbox" aria-checked="true">Ver la regla</button>
 </div>`,
         },
+        {
+          title: 'Fila horizontal de acciones',
+          description: 'Con `data-mn-orientation="horizontal"`, un `.mn-menu-group` se dispone en fila y responde a las flechas izquierda y derecha.',
+          lang: 'HTML',
+          code: `<div class="mn-menu" id="quick-menu" popover role="menu">
+  <div class="mn-menu-group" data-mn-orientation="horizontal" role="group" aria-label="Edición">
+    <button type="button" class="mn-menu-item" role="menuitem">Copiar</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Compartir</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Guardar</button>
+  </div>
+  <div class="mn-menu-group" role="group" aria-label="Más acciones">
+    <button type="button" class="mn-menu-item" role="menuitem">Eliminar</button>
+  </div>
+</div>`,
+        },
       ],
       attributes: [
         { name: '.mn-menu', type: 'clase', description: 'El menú. Con popover, está cerrado hasta que lo abre su botón.' },
         { name: '.mn-menu-item', type: 'clase', description: 'Una opción: un `<button>` o un `<a>`, con su icono y su texto.' },
         { name: '.mn-menu-item-supporting / .mn-menu-item-trailing', type: 'clase', description: 'En una opción: una segunda línea, dentro de su texto, y lo que va al final, como unas teclas.' },
         { name: '.mn-menu-label', type: 'clase', description: 'El título de las opciones que lo siguen.' },
-        { name: '.mn-menu-group', type: 'clase', description: 'Un grupo de opciones en su propia tarjeta.' },
+        { name: '.mn-menu-group', type: 'clase', description: 'Un grupo de opciones en su propia tarjeta. Con `data-mn-orientation="horizontal"`, fila segmentada de acciones rápidas.' },
         { name: '.mn-menu-divider / .mn-menu-gap', type: 'clase', description: 'Una línea, o un hueco que se vuelve línea al desplazar la lista.' },
         { name: 'data-mn-variant', type: '"standard" | "vibrant"', defaultVal: '"standard"', description: 'En .mn-menu. El vibrante lleva más color.' },
         {

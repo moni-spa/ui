@@ -118,10 +118,10 @@ Photos of different shapes in one row, each one whole and at the same height.
 
 ### Endless
 
-After the last photo comes the first. Set it in motion and stop it whenever you like.
+With `infinite`, the row scrolls endlessly in both directions and photos come back without rewinding.
 
 ```html
-<mn-carousel variant="hero-centered" item-width="420" loop aria-label="Tour">
+<mn-carousel variant="hero-centered" item-width="420" infinite aria-label="Tour">
   <div class="mn-carousel-track">...</div>
 </mn-carousel>
 <button class="mn-button mn-icon-button" aria-label="Play">
@@ -276,6 +276,7 @@ Pictures or cards that slide past. It fires `change` with a `CarouselDetail`.
 - `variant` (`"multi-browse" | "hero" | "hero-centered" | "uncontained" | "uncontained-multi-aspect" | "fullscreen"`, default `"multi-browse"`): How many items show at once and how large each one is.
 - `orientation` (`"horizontal" | "vertical"`, default `"horizontal"`): Slides to the sides or up and down. `vertical` is only for `fullscreen`.
 - `loop` (`boolean`): After the last one comes the first.
+- `infinite` (`boolean`): Scrolls endlessly in both directions, repeating items seamlessly.
 - `autoplay-ms` (`number`): Milliseconds between slides. Without it, it only moves when asked to.
 - `item-width` (`number`, default `280`): Width to aim for in the large items, in pixels.
 - `gap` (`number`): Pixels between items. By default, 8, and 16 with `fullscreen`.
@@ -294,6 +295,7 @@ Pictures or cards that slide past.
 - `variant` (`"multi-browse" | "hero" | "hero-centered" | "uncontained" | "uncontained-multi-aspect" | "fullscreen"`, default `"multi-browse"`): How many items show at once and how large each one is.
 - `orientation` (`"horizontal" | "vertical"`, default `"horizontal"`): Slides to the sides or up and down. `vertical` is only for `fullscreen`.
 - `loop` (`boolean`): After the last one comes the first.
+- `infinite` (`boolean`): Scrolls endlessly in both directions, repeating items seamlessly.
 - `autoplayMs` (`number`): Milliseconds between slides. Without it, it only moves when asked to.
 - `itemWidth` (`number`, default `280`): Width to aim for in the large items, in pixels.
 - `gap` (`number`): Pixels between items. By default, 8, and 16 with `fullscreen`.
@@ -336,6 +338,7 @@ The text over the picture of a `CarouselItem`.
 - `data-mn-item-width` (`number`, default `280`): On `.mn-carousel`. The width the large photos aim for, in pixels.
 - `data-mn-gap` (`number`, default `8`): On `.mn-carousel`. Pixels between photos. In full-screen, 16.
 - `data-mn-loop` (`boolean`): On `.mn-carousel`. After the last one comes the first.
+- `data-mn-infinite` (`boolean`): On `.mn-carousel`. Scrolls endlessly in both directions, repeating photos seamlessly without rewinding.
 - `data-mn-autoplay-ms` (`number`): On `.mn-carousel`. It moves on its own every so many milliseconds, 1200 at least.
 - `data-mn-friction` (`number`, default `2.6`): On `.mn-carousel`. How soon it stops once released: more is sooner.
 - `data-mn-wheel` (`"true" | "false"`, default `"true"`): On `.mn-carousel`. It moves with the trackpad, and with the wheel and Shift.
@@ -349,7 +352,7 @@ The text over the picture of a `CarouselItem`.
 
 ## JavaScript
 
-- `enhanceCarousel(el, options?)` (`CarouselHandle`): Options: `variant`, `orientation`, `index`, `itemWidth`, `gap`, `loop`, `autoplayMs`, `friction`, `wheel`, and `onChange`. Returns how to remove it, with `goTo(index)` and `getIndex()`.
+- `enhanceCarousel(el, options?)` (`CarouselHandle`): Options: `variant`, `orientation`, `index`, `itemWidth`, `gap`, `loop`, `infinite`, `autoplayMs`, `friction`, `wheel`, and `onChange`. Returns how to remove it, with `goTo(index)` and `getIndex()`.
 - `goTo(index, { instant, silent }?)` (`void`): Brings a photo to the front. With `instant`, at once; with `silent`, without telling.
 
 ## Events
@@ -362,7 +365,7 @@ The text over the picture of a `CarouselItem`.
 - You can add or remove photos at any time.
 - It only responds to sideways gestures, so the page scrolls as usual even with a finger on it.
 - If you import the CSS by component: carousel.min.css.
-- With `loop`, going from the last one to the first shows all of them passing by: they aren’t copied, so that no `id` is repeated.
+- With `loop`, going from the last one to the first rewinds across the whole row; use `infinite` for a seamless endless loop in both directions.
 
 ## Accessibility
 

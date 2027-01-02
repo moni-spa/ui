@@ -8,7 +8,7 @@ Sin dependencias en el núcleo.
 
 [![npm](https://img.shields.io/npm/v/@moni-labs/ui?style=flat-square&color=6750A4&label=npm)](https://www.npmjs.com/package/@moni-labs/ui)
 [![CI](https://img.shields.io/github/actions/workflow/status/moni-spa/ui/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/moni-spa/ui/actions/workflows/ci.yml)
-[![Peso CSS](https://img.shields.io/badge/CSS_completo-45.1_KB_brotli-625B71?style=flat-square)](https://moni-spa.github.io/ui/desarrollar/rendimiento/)
+[![Peso CSS](https://img.shields.io/badge/CSS_completo-46.1_KB_brotli-625B71?style=flat-square)](https://moni-spa.github.io/ui/desarrollar/rendimiento/)
 [![Dependencias](https://img.shields.io/badge/dependencias-0-7D5260?style=flat-square)](packages/core/package.json)
 [![Licencia: MIT](https://img.shields.io/npm/l/@moni-labs/ui?style=flat-square&color=4F378B)](LICENSE)
 
@@ -55,7 +55,7 @@ Sin dependencias en el núcleo.
   <tr>
     <td width="50%" valign="top">
       <strong>Modular y sin dependencias</strong><br>
-      Importa la hoja completa (<code>45,1 KB</code> Brotli) o compón desde la base de <code>9,1 KB</code>. Los cargadores automáticos descargan JS solo para lo que aparece en la página.
+      Importa la hoja completa (<code>46,1 KB</code> Brotli) o compón desde la base de <code>9,1 KB</code>. Los cargadores automáticos descargan JS solo para lo que aparece en la página.
     </td>
     <td width="50%" valign="top">
       <strong>Accesible y con prefijo propio</strong><br>
@@ -234,7 +234,7 @@ const volume = ref(40);
 
 | Paquete | Qué incluye |
 | :--- | :--- |
-| [`@moni-labs/ui`](packages/core) | CSS completo (`45,1 KB` / base `9,1 KB` Brotli), tokens, 35 formas, resortes en CSS y comportamientos progresivos |
+| [`@moni-labs/ui`](packages/core) | CSS completo (`46,1 KB` / base `9,1 KB` Brotli), tokens, 35 formas, resortes en CSS y comportamientos progresivos |
 | [`@moni-labs/ui-elements`](packages/elements) | 23 web components `<mn-*>` en Light DOM con soporte nativo de formularios y cargador bajo demanda |
 | [`@moni-labs/ui-react`](packages/react) | Componentes tipados para React 18 y 19 con soporte SSR y Server Components |
 | [`@moni-labs/ui-vue`](packages/vue) | Componentes tipados para Vue 3.5+ con `v-model`, slots y SSR |

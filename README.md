@@ -8,7 +8,7 @@ Zero dependencies in core.
 
 [![npm](https://img.shields.io/npm/v/@moni-labs/ui?style=flat-square&color=6750A4&label=npm)](https://www.npmjs.com/package/@moni-labs/ui)
 [![CI](https://img.shields.io/github/actions/workflow/status/moni-spa/ui/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/moni-spa/ui/actions/workflows/ci.yml)
-[![CSS Size](https://img.shields.io/badge/CSS_full-45.1_KB_brotli-625B71?style=flat-square)](https://moni-spa.github.io/ui/desarrollar/rendimiento/)
+[![CSS Size](https://img.shields.io/badge/CSS_full-46.1_KB_brotli-625B71?style=flat-square)](https://moni-spa.github.io/ui/desarrollar/rendimiento/)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-7D5260?style=flat-square)](packages/core/package.json)
 [![License: MIT](https://img.shields.io/npm/l/@moni-labs/ui?style=flat-square&color=4F378B)](LICENSE)
 
@@ -55,7 +55,7 @@ Zero dependencies in core.
   <tr>
     <td width="50%" valign="top">
       <strong>Modular &amp; Zero Dependencies</strong><br>
-      Import the entire stylesheet (<code>45.1 KB</code> Brotli) or compose from the <code>9.1 KB</code> base. Autoloaders fetch interactive JS only for elements present on the page.
+      Import the entire stylesheet (<code>46.1 KB</code> Brotli) or compose from the <code>9.1 KB</code> base. Autoloaders fetch interactive JS only for elements present on the page.
     </td>
     <td width="50%" valign="top">
       <strong>Accessible &amp; Custom Prefix</strong><br>
@@ -234,7 +234,7 @@ const volume = ref(40);
 
 | Package | Description |
 | :--- | :--- |
-| [`@moni-labs/ui`](packages/core) | Core CSS (`45.1 KB` full / `9.1 KB` base Brotli), tokens, 35 shapes, CSS springs, and progressive behaviors |
+| [`@moni-labs/ui`](packages/core) | Core CSS (`46.1 KB` full / `9.1 KB` base Brotli), tokens, 35 shapes, CSS springs, and progressive behaviors |
 | [`@moni-labs/ui-elements`](packages/elements) | 23 Light-DOM `<mn-*>` web components with native form support and on-demand autoloader |
 | [`@moni-labs/ui-react`](packages/react) | Typed components for React 18 & 19 with SSR and Server Components support |
 | [`@moni-labs/ui-vue`](packages/vue) | Typed components for Vue 3.5+ with `v-model`, slots, and SSR |

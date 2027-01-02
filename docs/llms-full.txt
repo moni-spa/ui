@@ -2,7 +2,7 @@
 
 > Material Design 3 Expressive for any web project: CSS classes, custom elements, and components for React and Vue, all with the same stylesheet. It has no dependencies.
 
-Version 1.0.2. To write an interface with Moni UI:
+Version 1.1.0. To write an interface with Moni UI:
 
 - Import the styles once: `import '@moni-labs/ui/styles'`.
 - React and Vue have their own components, with the same names and props in both: `import { Button } from '@moni-labs/ui-react'` or `'@moni-labs/ui-vue'`. Use them instead of writing the classes by hand.
@@ -129,8 +129,8 @@ npx @moni-labs/ui-cli init --seed=#006874
 
 ## Before you ship
 
-- All the styles together are 45 KB. With a few components, you can import only theirs.
-- From a CDN, write the whole version (`@1.0.2`): that way nothing changes until you decide it.
+- All the styles together are 46 KB. With a few components, you can import only theirs.
+- From a CDN, write the whole version (`@1.1.0`): that way nothing changes until you decide it.
 - It works from Chrome 125, Firefox 128 and Safari 17.5. What changes in each one.
 
 ---
@@ -473,7 +473,7 @@ What makes it different, and when another one suits you better.
 
 ### Light
 
-Almost all of it is CSS: 45 KB with every component. Of the JavaScript, only that of what is on the page is downloaded.
+Almost all of it is CSS: 46 KB with every component. Of the JavaScript, only that of what is on the page is downloaded.
 
 ### Really Expressive
 
@@ -707,7 +707,7 @@ The first stable version. What you see on these pages is what there is.
 - With classes on HTML, with 23 tags, or with components for React and Vue.
 - A whole theme from one color or one photo, with nine ways to get it and three levels of contrast.
 - The 35 shapes and the springs of Material, made with CSS.
-- Every style in 45 KB, and no dependencies.
+- Every style in 46 KB, and no dependencies.
 
 ## The next ones
 
@@ -866,6 +866,20 @@ Save the playlist and watch the bar change. On the other screen, open the menu.
 </div>
 ```
 
+### Overflow
+
+Narrow the screen: the leading button and title stay visible while trailing actions fold into a menu.
+
+```html
+<header class="mn-app-bar" data-mn-overflow data-mn-overflow-label="More actions">
+  <button type="button" class="mn-button mn-icon-button" aria-label="Back"><svg>...</svg></button>
+  <h1 class="mn-app-bar-title">Downloads</h1>
+  <button type="button" class="mn-button mn-icon-button" aria-label="Search"><svg>...</svg></button>
+  <button type="button" class="mn-button mn-icon-button" aria-label="Archive"><svg>...</svg></button>
+  <button type="button" class="mn-button mn-icon-button" aria-label="Delete"><svg>...</svg></button>
+</header>
+```
+
 ### With a logo
 
 It takes the place of the text and is 28px tall. Its `alt` is the title of the page.
@@ -967,6 +981,20 @@ const query = ref('');
 </template>
 ```
 
+### Trailing actions that fold away
+
+With `overflow`, trailing actions that do not fit in the bar move into an automatic menu.
+
+```ts
+import { enhanceAppBar } from '@moni-labs/ui';
+
+const bar = document.querySelector<HTMLElement>('.mn-app-bar')!;
+enhanceAppBar(bar, {
+  overflow: true,
+  overflowLabel: 'More actions',
+});
+```
+
 ## React and Vue
 
 ### `<AppBar>`
@@ -981,6 +1009,8 @@ The bar at the top of a screen. With a `SearchBar` inside and no title, it is a 
 - `centered` (`boolean`): The title goes in the middle.
 - `scrollBehavior` (`"elevate" | "transparent" | "float" | "hide" | "compress"`): What it does as the page is scrolled: it takes a color (`elevate`), it has none until then (`transparent`), only its buttons take it (`float`), it leaves and comes back (`hide`) or it shrinks into a small one (`compress`).
 - `scrollTarget` (`string`): `id` of what is scrolled. By default, the box around the bar that scrolls, or the page.
+- `overflow` (`boolean`): Collapses trailing actions that do not fit into an automatic overflow menu.
+- `overflowLabel` (`string`): Accessible label for the overflow trigger button.
 
 ## Classes and attributes
 
@@ -994,10 +1024,12 @@ The bar at the top of a screen. With a `SearchBar` inside and no title, it is a 
 - `data-mn-scroll-behavior` (`"elevate" | "transparent" | "float" | "hide" | "compress"`): On `.mn-app-bar`. On scrolling down it takes a color (`elevate`), it has none until then (`transparent`), only its buttons take it (`float`), it leaves and comes back on scrolling up (`hide`) or it shrinks into a small one (`compress`).
 - `data-mn-scroll-target` (`id`): On `.mn-app-bar`. What scrolls. Without it, the box around the bar or the page.
 - `data-mn-threshold` (`number`, default `8`): On `.mn-app-bar`. How many pixels down it takes to notice.
+- `data-mn-overflow` (`boolean`): On `.mn-app-bar`. Folds trailing actions that do not fit into an automatic overflow menu.
+- `data-mn-overflow-label` (`text`, default `"More"`): On `.mn-app-bar`. Accessible label for the overflow trigger button.
 
 ## JavaScript
 
-- `enhanceAppBar(el, options?)` (`() => void`): Options: `scrollBehavior`, `scrollTarget` (an element, `window` or an `id`) and `threshold`. Returns how to undo it.
+- `enhanceAppBar(el, options?)` (`() => void`): Options: `scrollBehavior`, `scrollTarget` (an element, `window` or an `id`), `threshold`, `overflow` and `overflowLabel`. Returns how to undo it.
 
 ## Notes
 
@@ -1487,6 +1519,26 @@ Each step trims the height. The area that responds to a finger stays the same.
 </div>
 ```
 
+### Overflow
+
+Adjust the container width: buttons that do not fit fold into a menu while keeping their state.
+
+```html
+<div
+  class="mn-button-group"
+  data-mn-overflow
+  data-mn-overflow-label="More formatting"
+  data-mn-selectable
+  data-mn-multiple
+  aria-label="Text formatting"
+>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="true">Bold</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Italic</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Underline</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Code</button>
+</div>
+```
+
 ### Several in a form
 
 Each chosen button is sent with the same name.
@@ -1555,6 +1607,19 @@ const order = ref('date');
 </template>
 ```
 
+### Overflow menu
+
+With `overflow`, buttons beyond the available width fold into an automatic dropdown menu.
+
+```html
+<mn-button-group overflow overflow-label="More formatting" selectable multiple aria-label="Text formatting">
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="true">Bold</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Italic</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Underline</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Code</button>
+</mn-button-group>
+```
+
 ## Custom elements
 
 ### `<mn-button-group>`
@@ -1574,6 +1639,8 @@ Buttons that go together. When they can be chosen it fires `change` with a `Butt
 - `orientation` (`"horizontal" | "vertical"`): In a row or in a column.
 - `resizing` (`"standard" | "flexible"`): Each button as wide as its text, or all sharing the width.
 - `selectable` (`boolean`): A button stays pressed until another one is. With a `name` or a value it is so already.
+- `overflow` (`boolean`): Collapses buttons that do not fit into an automatic overflow menu.
+- `overflow-label` (`string`): Accessible label for the overflow trigger button.
 - `change` (event, `CustomEvent<ButtonGroupDetail>`): A button has been pressed or released.
 
 ## React and Vue
@@ -1595,6 +1662,8 @@ Buttons that go together. With `selectable`, a `name` or a value, one of them st
 - `orientation` (`"horizontal" | "vertical"`): In a row or in a column.
 - `resizing` (`"standard" | "flexible"`): Each button as wide as its text, or all sharing the width.
 - `selectable` (`boolean`): A button stays pressed until another one is. With a `name` or a value it is so already.
+- `overflow` (`boolean`): Collapses buttons that do not fit into an automatic overflow menu.
+- `overflowLabel` (`string`): Accessible label for the overflow trigger button.
 - `onChange` (event, `CustomEvent<ButtonGroupDetail>`): A button has been pressed or released.
 
 In Vue, also: `v-model`, `v-model:value`, `v-model:values`.
@@ -1611,12 +1680,14 @@ In Vue, also: `v-model`, `v-model:value`, `v-model:values`.
 - `data-mn-multiple` (`boolean`): Several can be chosen.
 - `data-mn-selection-required` (`boolean`): One always stays chosen.
 - `data-mn-name` (`text`): The name in the form.
+- `data-mn-overflow` (`boolean`): Folds buttons that do not fit into an automatic overflow menu.
+- `data-mn-overflow-label` (`text`, default `"More"`): Accessible label for the overflow menu button.
 - `aria-pressed` (`"true" | "false"`): On each button. Whether it is chosen. The group changes it, and turns it into `aria-checked` when only one can be.
 - `value`, `data-mn-value` (`text`, default `its text`): On each button. What is sent with the form.
 
 ## JavaScript
 
-- `enhanceButtonGroup(el, options?)` (`ButtonGroupHandle`): Options: `selectable`, `multiple`, `selectionRequired`, `name`, and `onChange`. It returns how to remove it, with `getValue()` and `setValue(values)`.
+- `enhanceButtonGroup(el, options?)` (`ButtonGroupHandle`): Options: `selectable`, `multiple`, `selectionRequired`, `overflow`, `overflowLabel`, `name`, and `onChange`. It returns how to remove it, with `getValue()` and `setValue(values)`.
 
 ## Events
 
@@ -1770,6 +1841,15 @@ The button tells you what is going on: ready, working, sold out, or no way back.
 <button class="mn-button" data-mn-size="m" data-mn-variant="error">Cancel order</button>
 ```
 
+### Corner motion
+
+Press and hold each button to compare the spring curve with slight bounce against `effects`, without bounce.
+
+```html
+<button type="button" class="mn-button" data-mn-size="m">With bounce</button>
+<button type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="m" data-mn-shape-motion="effects">No bounce</button>
+```
+
 ### Save and wait
 
 While it is busy it cannot be pressed again.
@@ -1839,6 +1919,7 @@ A button, or a link that looks like one.
 - `variant` (`"error" | "text" | "outlined" | "filled" | "tonal" | "elevated"`, default `"filled"`): How much it stands out.
 - `size` (`"xs" | "s" | "m" | "l" | "xl"`, default `"s"`): Height: 32, 40, 56, 96 or 136 px.
 - `shape` (`"square" | "round"`): Corners at rest.
+- `shapeMotion` (`"spatial" | "effects"`): Motion curve for corner morphing: `effects` matches Compose without bounce.
 - `pressed` (`boolean`): With it, the button stays pressed or released, and says so.
 - `loading` (`boolean`): Something is on its way: it shows the loading indicator and takes no more clicks.
 - `href` (`string`): Makes it a link.
@@ -1851,6 +1932,7 @@ A button, or a link that looks like one.
 - `data-mn-variant` (`"filled" | "tonal" | "elevated" | "outlined" | "text" | "error"`, default `"filled"`): How much it stands out. `error` is for deleting or cancelling something.
 - `data-mn-size` (`"xs" | "s" | "m" | "l" | "xl"`, default `"s"`): It is 32, 40, 56, 96 or 136px tall.
 - `data-mn-shape` (`"round" | "square"`, default `"round"`): Its corners at rest.
+- `data-mn-shape-motion` (`"spatial" | "effects"`, default `"spatial"`): Curve of its corners when changing: `effects` changes without bounce.
 - `aria-pressed` (`"true" | "false"`): Makes it a button that stays chosen. It then changes color and shape. Your page changes it.
 - `data-mn-when` (`"on" | "off"`): On an icon of the button. With `on` it only shows while it is chosen; with `off`, the rest of the time.
 - `aria-busy` (`"true"`): It is busy: the loading indicator takes the place of its icon.
@@ -2725,6 +2807,7 @@ A button with only an icon inside.
 - `data-mn-size` (`"xs" | "s" | "m" | "l" | "xl"`, default `"s"`): It is 32, 40, 56, 96 or 136px tall.
 - `data-mn-width` (`"narrow" | "wide"`): Narrower or wider. Without it, it is as wide as it is tall.
 - `data-mn-shape` (`"round" | "square"`, default `"round"`): Its corners at rest.
+- `data-mn-shape-motion` (`"spatial" | "effects"`, default `"spatial"`): Curve of its corners when changing: `effects` changes without bounce.
 - `aria-pressed` (`"true" | "false"`): Makes it a button that stays chosen. It then changes color and shape. Your page changes it.
 - `data-mn-when` (`"on" | "off"`): On an icon of the button. With `on` it only shows while it is chosen; with `off`, the rest of the time.
 - `aria-busy` (`"true"`): It is busy: the loading indicator takes the place of its icon.
@@ -3459,10 +3542,10 @@ Photos of different shapes in one row, each one whole and at the same height.
 
 ### Endless
 
-After the last photo comes the first. Set it in motion and stop it whenever you like.
+With `infinite`, the row scrolls endlessly in both directions and photos come back without rewinding.
 
 ```html
-<mn-carousel variant="hero-centered" item-width="420" loop aria-label="Tour">
+<mn-carousel variant="hero-centered" item-width="420" infinite aria-label="Tour">
   <div class="mn-carousel-track">...</div>
 </mn-carousel>
 <button class="mn-button mn-icon-button" aria-label="Play">
@@ -3617,6 +3700,7 @@ Pictures or cards that slide past. It fires `change` with a `CarouselDetail`.
 - `variant` (`"multi-browse" | "hero" | "hero-centered" | "uncontained" | "uncontained-multi-aspect" | "fullscreen"`, default `"multi-browse"`): How many items show at once and how large each one is.
 - `orientation` (`"horizontal" | "vertical"`, default `"horizontal"`): Slides to the sides or up and down. `vertical` is only for `fullscreen`.
 - `loop` (`boolean`): After the last one comes the first.
+- `infinite` (`boolean`): Scrolls endlessly in both directions, repeating items seamlessly.
 - `autoplay-ms` (`number`): Milliseconds between slides. Without it, it only moves when asked to.
 - `item-width` (`number`, default `280`): Width to aim for in the large items, in pixels.
 - `gap` (`number`): Pixels between items. By default, 8, and 16 with `fullscreen`.
@@ -3635,6 +3719,7 @@ Pictures or cards that slide past.
 - `variant` (`"multi-browse" | "hero" | "hero-centered" | "uncontained" | "uncontained-multi-aspect" | "fullscreen"`, default `"multi-browse"`): How many items show at once and how large each one is.
 - `orientation` (`"horizontal" | "vertical"`, default `"horizontal"`): Slides to the sides or up and down. `vertical` is only for `fullscreen`.
 - `loop` (`boolean`): After the last one comes the first.
+- `infinite` (`boolean`): Scrolls endlessly in both directions, repeating items seamlessly.
 - `autoplayMs` (`number`): Milliseconds between slides. Without it, it only moves when asked to.
 - `itemWidth` (`number`, default `280`): Width to aim for in the large items, in pixels.
 - `gap` (`number`): Pixels between items. By default, 8, and 16 with `fullscreen`.
@@ -3677,6 +3762,7 @@ The text over the picture of a `CarouselItem`.
 - `data-mn-item-width` (`number`, default `280`): On `.mn-carousel`. The width the large photos aim for, in pixels.
 - `data-mn-gap` (`number`, default `8`): On `.mn-carousel`. Pixels between photos. In full-screen, 16.
 - `data-mn-loop` (`boolean`): On `.mn-carousel`. After the last one comes the first.
+- `data-mn-infinite` (`boolean`): On `.mn-carousel`. Scrolls endlessly in both directions, repeating photos seamlessly without rewinding.
 - `data-mn-autoplay-ms` (`number`): On `.mn-carousel`. It moves on its own every so many milliseconds, 1200 at least.
 - `data-mn-friction` (`number`, default `2.6`): On `.mn-carousel`. How soon it stops once released: more is sooner.
 - `data-mn-wheel` (`"true" | "false"`, default `"true"`): On `.mn-carousel`. It moves with the trackpad, and with the wheel and Shift.
@@ -3690,7 +3776,7 @@ The text over the picture of a `CarouselItem`.
 
 ## JavaScript
 
-- `enhanceCarousel(el, options?)` (`CarouselHandle`): Options: `variant`, `orientation`, `index`, `itemWidth`, `gap`, `loop`, `autoplayMs`, `friction`, `wheel`, and `onChange`. Returns how to remove it, with `goTo(index)` and `getIndex()`.
+- `enhanceCarousel(el, options?)` (`CarouselHandle`): Options: `variant`, `orientation`, `index`, `itemWidth`, `gap`, `loop`, `infinite`, `autoplayMs`, `friction`, `wheel`, and `onChange`. Returns how to remove it, with `goTo(index)` and `getIndex()`.
 - `goTo(index, { instant, silent }?)` (`void`): Brings a photo to the front. With `instant`, at once; with `silent`, without telling.
 
 ## Events
@@ -3703,7 +3789,7 @@ The text over the picture of a `CarouselItem`.
 - You can add or remove photos at any time.
 - It only responds to sideways gestures, so the page scrolls as usual even with a finger on it.
 - If you import the CSS by component: carousel.min.css.
-- With `loop`, going from the last one to the first shows all of them passing by: they aren’t copied, so that no `id` is repeated.
+- With `loop`, going from the last one to the first rewinds across the whole row; use `infinite` for a seamless endless loop in both directions.
 
 ## Accessibility
 
@@ -4629,6 +4715,7 @@ A field to write a date in, or to choose it in the calendar that its button open
 - `helper` (`content`): Help under the field.
 - `error` (`content`): What is wrong with it. Without it, the browser says it when the form is sent.
 - `variant` (`"outlined" | "filled"`, default `"outlined"`): With a border or with color.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 - `onChange` (event, `CustomEvent<DateFieldDetail>`): There is another date, or none any more.
@@ -5617,6 +5704,27 @@ Drag a row to one side. On a keyboard, use the left and right arrow keys.
 </ul>
 ```
 
+### Reorder
+
+Drag a row by its handle, or move it with the keyboard using Alt and the up and down arrow keys.
+
+```html
+<div class="mn-list" data-mn-variant="segmented" data-mn-reorderable aria-label="Priorities">
+  <div class="mn-list-item" data-mn-value="tickets">
+    <span class="mn-list-drag-handle" aria-hidden="true"><svg>...</svg></span>
+    <span class="mn-list-item-body">
+      <span class="mn-list-item-headline">Confirm tickets</span>
+    </span>
+  </div>
+  <div class="mn-list-item" data-mn-value="hut">
+    <span class="mn-list-drag-handle" aria-hidden="true"><svg>...</svg></span>
+    <span class="mn-list-item-body">
+      <span class="mn-list-item-headline">Book mountain hut</span>
+    </span>
+  </div>
+</div>
+```
+
 ### With checkboxes
 
 When each row is a `<label>` with a checkbox or a radio button inside, the browser does the choosing: the row paints itself and the form sends its value.
@@ -5667,6 +5775,20 @@ const swipe = enhanceSwipeReveal(row, {
 });
 ```
 
+### Reorder rows
+
+With `reorderable`, each move fires `reorder` with the indices and the current order.
+
+```ts
+import { enhanceList } from '@moni-labs/ui';
+
+const list = document.querySelector<HTMLElement>('.mn-list')!;
+enhanceList(list, {
+  reorderable: true,
+  onReorder: ({ from, to, order }) => saveOrder(from, to, order),
+});
+```
+
 ## React and Vue
 
 ### `<List>`
@@ -5684,7 +5806,9 @@ Rows of the same kind. With `selectable` they are to choose from.
 - `check` (`"start" | "end"`): A check in the chosen rows, before or after their content, so that color is not the only sign.
 - `selectionTone` (`"primary" | "secondary"`, default `"secondary"`): Color of the chosen rows.
 - `arrows` (`boolean`): For rows that do something: the arrows go from one to another, and the Tab key only stops once.
+- `reorderable` (`boolean`): Rows can be reordered by dragging or with `Alt+ArrowUp` and `Alt+ArrowDown`.
 - `onChange` (event, `CustomEvent<ListDetail>`): A row has been chosen or left: `detail` has `item`, `selected` and the `values` of every chosen row.
+- `onReorder` (event, `CustomEvent<ListReorderDetail>`): A row has been moved to a new position: `detail` has `item`, `from`, `to` and `order`.
 - `as` (`component`): Another tag, or a component of the page, to draw it with: the link of a router, for example.
 
 In Vue, also: `v-model`, `v-model:value`, `v-model:values`.
@@ -5759,6 +5883,8 @@ One of the actions of a `SwipeReveal`.
 - `data-mn-check` (`"start" | "end"`): On `.mn-list`. A check in the chosen rows, so that color is not the only sign.
 - `data-mn-selection-tone` (`"primary"`): On `.mn-list`. The chosen ones, in a stronger color.
 - `data-mn-arrows` (`boolean`): On `.mn-list`. The arrows go from one action to the next, and Tab only stops once.
+- `data-mn-reorderable` (`boolean`): On `.mn-list`. Lets users reorder rows by dragging or with `Alt+↑` and `Alt+↓`.
+- `.mn-list-drag-handle` (`class`): Optional handle inside a row to start dragging without blocking the rest.
 - `data-mn-value` (`text`): On each row. Its value. Without it, its title is used.
 - `data-mn-selected` (`boolean`): On each row. Chosen from the start.
 - `data-mn-lines` (`"3"`): On each row. The height of three lines, when the detail takes two.
@@ -5776,12 +5902,13 @@ One of the actions of a `SwipeReveal`.
 
 ## JavaScript
 
-- `enhanceList(list, options?)` (`ListHandle`): Options: `selectable`, `multiple`, `selectionRequired`, `name` and `onChange`. Returns how to undo it, with `getValue()` and `setValue(values)`.
+- `enhanceList(list, options?)` (`ListHandle`): Options: `selectable`, `multiple`, `selectionRequired`, `reorderable`, `name`, `onChange` and `onReorder`. Returns how to undo it, with `getValue()` and `setValue(values)`.
 - `enhanceSwipeReveal(row, options?)` (`SwipeRevealHandle`): Options: `dismissible`, `threshold`, `overshoot`, `onReveal`, `onAction` and `onDismiss`. Returns how to undo it, with `reveal(side)`, which closes it without a side, and `reset()`.
 
 ## Events
 
 - `change` (`CustomEvent<ListDetail>`): On the list. A row has been chosen or left: `{ item, selected, values }`.
+- `reorder` (`CustomEvent<ListReorderDetail>`): On the list. A row has been moved to a new index: `{ item, from, to, order }`.
 - `reveal` (`CustomEvent<SwipeRevealDetail>`): On the row that slides. The actions of a side show: `{ side }`. When they hide, it is `null`.
 - `action` (`CustomEvent<SwipeActionDetail>`): An action has been pressed: `{ action, button, side }`. With `preventDefault()` the row stays open.
 - `dismiss` (`CustomEvent<SwipeDismissDetail>`): The row goes away: `{ side, finished }`. With `preventDefault()` it stays.
@@ -6013,6 +6140,37 @@ Refresh the albums, download the photos, or save the changes: each wait shows up
 <button class="mn-button" aria-busy="true">Saving…</button>
 ```
 
+### Determinate indicator
+
+With a value, the shape morphs from circle to burst while rotating 180°. Move the slider to try it.
+
+```html
+<mn-loading-indicator value="65" label="Preparing album"></mn-loading-indicator>
+
+<div class="mn-loading-indicator" data-mn-contained data-mn-value="65" aria-label="Preparing album"></div>
+```
+
+### Pull to refresh
+
+Drag the list down to pull out the indicator and refresh the albums.
+
+```html
+<div class="mn-pull-to-refresh" id="albums">
+  <div class="mn-list" data-mn-variant="segmented">...</div>
+</div>
+
+<script type="module">
+  import { enhancePullToRefresh } from '@moni-labs/ui';
+
+  const pull = enhancePullToRefresh(document.querySelector('#albums'), {
+    onRefresh: async () => {
+      await loadAlbums();
+      pull.setRefreshing(false);
+    },
+  });
+</script>
+```
+
 ### Follow an upload
 
 Start without a value and give it one as soon as you know. The percentage and what a screen reader hears follow it.
@@ -6168,6 +6326,23 @@ defineProps<{ photos?: File[]; uploaded?: number }>();
 </template>
 ```
 
+### Pull to refresh
+
+With `enhancePullToRefresh()`, the gesture pulls out the contained indicator and calls `onRefresh`. Call `setRefreshing(false)` when done.
+
+```ts
+import { enhancePullToRefresh } from '@moni-labs/ui';
+
+const feed = document.querySelector<HTMLElement>('#albums')!;
+const pull = enhancePullToRefresh(feed, {
+  threshold: 80,
+  onRefresh: async () => {
+    await loadAlbums();
+    pull.setRefreshing(false);
+  },
+});
+```
+
 ## Custom elements
 
 ### `<mn-progress>`
@@ -6186,9 +6361,11 @@ A line or a ring that fills up, flat or wavy.
 
 ### `<mn-loading-indicator>`
 
-A shape that keeps changing during short waits.
+A shape that keeps changing during short waits, or morphs with `value`.
 
 - `contained` (`boolean`): Inside a tinted circle.
+- `value` (`number`): Determinate progress (`0` to `max`). Omit for indeterminate morphing.
+- `max` (`number`, default `100`): Value at which determinate progress is complete.
 - `size` (`string`): How wide it is, from 24 to 240 px: any CSS length.
 - `label` (`string`): Text for screen readers. By default, the one of the language in use.
 
@@ -6213,8 +6390,20 @@ A line or a ring that fills up, flat or wavy.
 A shape that keeps changing during short waits.
 
 - `contained` (`boolean`): Inside a tinted circle.
+- `value` (`number`): Determinate progress (`0` to `max`). Omit for indeterminate morphing.
+- `max` (`number`, default `100`): Value at which determinate progress is complete.
 - `size` (`string`): How wide it is, from 24 to 240 px: any CSS length.
 - `label` (`string`): Text for screen readers. By default, the one of the language in use.
+
+### `<PullToRefresh>`
+
+Pulls down a contained loading indicator from the top to refresh content.
+
+- `refreshing` (`boolean`): Whether a refresh is currently active.
+- `threshold` (`number`, default `80`): Adjusted pull distance (px) before refreshing starts.
+- `disabled` (`boolean`): Disables the pull gesture.
+- `scrollTarget` (`string`): `id` of the scrollable element inside. By default, the container itself.
+- `onRefresh` (event, `(event: ElementEvent<HTMLElement>) => void`): Fired when the user releases past `threshold`.
 
 ## Classes and attributes
 
@@ -6232,12 +6421,17 @@ A shape that keeps changing during short waits.
 - `data-mn-contained` (`boolean`): On `.mn-loading-indicator`. Inside a tinted circle.
 - `--mn-loading-indicator-size` (`length`, default `48px`): How wide the loading indicator is, from 24 to 240px. In a button, as wide as its icon.
 - `.mn-loading-indicator-shape` (`class`): The shape that changes. Write it yourself if the page doesn’t use JavaScript.
+- `.mn-pull-to-refresh` (`class`): Container that pulls down a loading indicator from the top to refresh content.
+- `data-mn-refreshing` (`boolean`): On `.mn-pull-to-refresh`. Keeps the indicator visible while refreshing.
+- `data-mn-threshold` (`number`, default `80`): On `.mn-pull-to-refresh`. Adjusted pull distance in pixels before triggering a refresh.
+- `data-mn-disabled` (`boolean`): On `.mn-pull-to-refresh`. Disables the pull-to-refresh gesture.
 - `.mn-progress-active`, `.mn-progress-track`, `.mn-progress-ring` (`class`): The progress and the track of the line, and the drawing of the ring. They’re also created on their own; write them yourself if the page doesn’t use JavaScript.
 
 ## JavaScript
 
 - `enhanceProgress(el, options?)` (`() => void`): For the line and the ring, flat or wavy. It draws what’s missing inside and follows the value. Returns how to remove it.
-- `enhanceLoadingIndicator(el, options?)` (`() => void`): Adds the shape and the name, if they’re missing. Returns how to remove it.
+- `enhanceLoadingIndicator(el, options?)` (`LoadingIndicatorHandle`): Options: `value` and `max`. Adds the shape and the name, and drives determinate morphing. Returns how to remove it, with `getValue()` and `setValue(value)`.
+- `enhancePullToRefresh(el, options?)` (`PullToRefreshHandle`): Options: `threshold`, `refreshing`, `disabled`, `scrollTarget` and `onRefresh`. Returns how to remove it, with `isRefreshing()` and `setRefreshing(on)`.
 
 ## Notes
 
@@ -6417,6 +6611,24 @@ With a mouse, a long menu can tighten up a little to show more.
 </div>
 ```
 
+### Quick actions
+
+A horizontal group places frequent actions in a row: left and right arrows move across it, and down jumps to the rest.
+
+```html
+<div class="mn-menu" id="item-menu" popover role="menu">
+  <div class="mn-menu-group" data-mn-orientation="horizontal" role="group" aria-label="Edit">
+    <button type="button" class="mn-menu-item" role="menuitem">Copy</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Share</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Save</button>
+  </div>
+  <div class="mn-menu-group" role="group" aria-label="More actions">
+    <button type="button" class="mn-menu-item" role="menuitem">Rename</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Delete</button>
+  </div>
+</div>
+```
+
 ### Right click
 
 Right-click anywhere on the photo: the menu opens right there.
@@ -6456,6 +6668,23 @@ Checkable options already leave it open. For the rest, `data-mn-keep-open`.
 </div>
 ```
 
+### Horizontal action row
+
+With `data-mn-orientation="horizontal"`, an `.mn-menu-group` lays out in a row and responds to the left and right arrows.
+
+```html
+<div class="mn-menu" id="quick-menu" popover role="menu">
+  <div class="mn-menu-group" data-mn-orientation="horizontal" role="group" aria-label="Edit">
+    <button type="button" class="mn-menu-item" role="menuitem">Copy</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Share</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Save</button>
+  </div>
+  <div class="mn-menu-group" role="group" aria-label="More actions">
+    <button type="button" class="mn-menu-item" role="menuitem">Delete</button>
+  </div>
+</div>
+```
+
 ## React and Vue
 
 ### `<Menu>`
@@ -6484,6 +6713,7 @@ One of the options of a `Menu`.
 Options that go together, on a surface of their own.
 
 - `label` (`string`): Title of the group.
+- `orientation` (`"horizontal" | "vertical"`): Stack vertically, or lay out horizontally as a segmented quick-action row.
 
 ### `<MenuDivider>`
 
@@ -6505,7 +6735,7 @@ An area with a menu of its own: with the right button, with press and hold, or w
 - `.mn-menu-item` (`class`): An option: a `<button>` or an `<a>`, with its icon and its text.
 - `.mn-menu-item-supporting`, `.mn-menu-item-trailing` (`class`): In an option: a second line, inside its text, and what goes at the end, like some keys.
 - `.mn-menu-label` (`class`): The title of the options that follow it.
-- `.mn-menu-group` (`class`): A group of options on its own card.
+- `.mn-menu-group` (`class`): A group of options on its own card. With `data-mn-orientation="horizontal"`, a segmented quick-action row.
 - `.mn-menu-divider`, `.mn-menu-gap` (`class`): A line, or a gap that turns into a line while the list scrolls.
 - `data-mn-variant` (`"standard" | "vibrant"`, default `"standard"`): On `.mn-menu`. The vibrant one has more color.
 - `data-mn-placement` (`"bottom-start" | "bottom-end" | "bottom" | "top-start" | "top-end" | "top" | "start" | "end"`, default `"bottom-start"`): On `.mn-menu`. The side of the button it opens on; if it doesn’t fit, it moves to the other one. A submenu opens beside it, with `end`.
@@ -9371,6 +9601,26 @@ form.addEventListener('submit', (event) => {
 });
 ```
 
+### Classic style
+
+With `data-mn-style="classic"`, the field uses 4px corners with a notched border or a filled bottom indicator.
+
+```html
+<div class="mn-field" data-mn-style="classic" style="--mn-field-notch-bg: var(--mn-color-surface)">
+  <div class="mn-field-box">
+    <input id="full-name" class="mn-field-input" placeholder=" " />
+    <label class="mn-field-label" for="full-name">Full name</label>
+  </div>
+</div>
+
+<div class="mn-field" data-mn-variant="filled" data-mn-style="classic">
+  <div class="mn-field-box">
+    <input id="work-email" type="email" class="mn-field-input" placeholder=" " />
+    <label class="mn-field-label" for="work-email">Work email</label>
+  </div>
+</div>
+```
+
 ### An error that comes from the server
 
 Say it with `setCustomValidity()` and check the field: the message shows in its line and goes away on correcting it.
@@ -9468,6 +9718,7 @@ A box to write in. With `multiline`, of several lines.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 - `helper` (`content`): Help under the field.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `suffix` (`string`): Short text that is always after what is written, like `kg`.
 - `counter` (`boolean`): Counts the letters, up to `maxLength` if there is one.
 - `multiline` (`boolean`): For a long text, in several lines.
@@ -9485,6 +9736,7 @@ A field for a number, which it shows as the language writes it.
 - `helper` (`content`): Help under the field.
 - `error` (`content`): What is wrong with it. Without it, the browser says it when the form is sent.
 - `variant` (`"outlined" | "filled"`, default `"outlined"`): With a border or with color.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 - `onChange` (event, `CustomEvent<NumberFieldDetail>`): The number that the user stays with.
@@ -9516,6 +9768,7 @@ A box for a text with a shape: a phone, a card, the plate of a car.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 - `helper` (`content`): Help under the field.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `suffix` (`string`): Short text that is always after what is written, like `kg`.
 - `counter` (`boolean`): Counts the letters, up to `maxLength` if there is one.
 
@@ -9525,6 +9778,7 @@ In Vue, also: `v-model`.
 
 - `.mn-field`, `.mn-field-box` (`class`): The field and its box, with an `<input>`, a `<textarea>` or a `<select>` inside.
 - `data-mn-variant` (`"outlined" | "filled"`, default `"outlined"`): On `.mn-field`. With a border or filled.
+- `data-mn-style` (`"classic"`): On `.mn-field`. Classic look: 4px corners with a notched outline or filled bottom indicator.
 - `.mn-field-label` (`class (<label>)`): The label. It goes after the control, which needs a placeholder: a space is enough.
 - `.mn-field-prefix`, `.mn-field-suffix` (`class`): Fixed text before or after what is written.
 - `.mn-field-supporting` (`class`): The line below. A screen reader reads it with the field.
@@ -9758,6 +10012,19 @@ Scroll through the email: the bar moves aside as you read. It returns on scrolli
 </div>
 ```
 
+### Overflow
+
+Move the slider to narrow the bar: actions that do not fit fold into a menu.
+
+```html
+<div class="mn-toolbar" data-mn-overflow data-mn-overflow-label="More actions" aria-label="Quick actions">
+  <button type="button" class="mn-button" data-mn-variant="text">Copy</button>
+  <button type="button" class="mn-button" data-mn-variant="text">Share</button>
+  <button type="button" class="mn-button" data-mn-variant="text">Archive</button>
+  <button type="button" class="mn-button" data-mn-variant="text">Delete</button>
+</div>
+```
+
 ### Only while something is chosen
 
 With `data-mn-hidden` it leaves the screen, and nobody gets to its actions by mistake.
@@ -9821,6 +10088,20 @@ const isStarred = ref(false);
 </template>
 ```
 
+### Automatic overflow menu
+
+With `data-mn-overflow`, the toolbar watches its width and folds actions that do not fit into a menu.
+
+```ts
+import { enhanceToolbar } from '@moni-labs/ui';
+
+const toolbar = document.querySelector<HTMLElement>('.mn-toolbar')!;
+enhanceToolbar(toolbar, {
+  overflow: true,
+  overflowLabel: 'More actions',
+});
+```
+
 ## React and Vue
 
 ### `<Toolbar>`
@@ -9836,6 +10117,8 @@ A bar with the actions of a screen.
 - `scrollExit` (`boolean`): Leaves on scrolling down and comes back on scrolling up.
 - `scrollTarget` (`string`): `id` of what is scrolled. By default, the box around the toolbar that scrolls, or the page.
 - `exitDirection` (`"start" | "end" | "bottom" | "top"`, default `"bottom"`): Side by which it leaves.
+- `overflow` (`boolean`): Collapses actions that do not fit into an automatic overflow menu.
+- `overflowLabel` (`string`): Accessible label for the overflow trigger button.
 
 ### `<ToolbarGroup>`
 
@@ -9855,11 +10138,13 @@ Actions of a `Toolbar` that go together.
 - `data-mn-scroll-exit` (`boolean`): On `.mn-toolbar`. It moves aside on scrolling down. It returns on scrolling up, or when the keyboard gets to it.
 - `data-mn-scroll-target` (`id`): On `.mn-toolbar`. What is scrolled; with it, `data-mn-scroll-exit` is not needed. Without it, the box around the bar that scrolls, or the page.
 - `data-mn-exit-direction` (`"bottom" | "top" | "start" | "end"`, default `"bottom"`): On `.mn-toolbar`. Side by which it leaves.
+- `data-mn-overflow` (`boolean`): On `.mn-toolbar`. Folds actions that do not fit into an automatic overflow menu.
+- `data-mn-overflow-label` (`text`, default `"More"`): On `.mn-toolbar`. Accessible label for the overflow trigger button.
 - `data-mn-hidden` (`boolean`): On `.mn-toolbar`. Your page hides it.
 
 ## JavaScript
 
-- `enhanceToolbar(el, options?)` (`() => void`): Options: `scrollExit`, `scrollTarget` (an element, `window` or an `id`) and `exitDirection`. Returns how to undo it.
+- `enhanceToolbar(el, options?)` (`() => void`): Options: `scrollExit`, `scrollTarget` (an element, `window` or an `id`), `exitDirection`, `overflow` and `overflowLabel`. Returns how to undo it.
 
 ## Notes
 
@@ -11334,6 +11619,7 @@ A text field with a list to choose from.
 - `helper` (`content`): Help under the field.
 - `error` (`content`): What is wrong with it. Without it, the browser says it when the form is sent.
 - `variant` (`"outlined" | "filled"`, default `"outlined"`): With a border or with color.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 - `onChange` (event, `CustomEvent<ComboboxDetail>`): The chosen options have changed.
@@ -12339,6 +12625,19 @@ Scroll the recipe and tick what you have: the count and the button never leave t
 </section>
 ```
 
+### Scrollbar
+
+Scroll the list or drag the side thumb: it shows while moving and fades out when idle.
+
+```html
+<div class="mn-scrollbar" style="block-size: 260px">
+  <div class="mn-list" data-mn-variant="segmented">...</div>
+</div>
+
+<!-- Always visible -->
+<div class="mn-scrollbar" data-mn-fade="false" style="block-size: 260px">...</div>
+```
+
 ### Remember how the panes were split
 
 `sizechange` tells while the divider is dragged and when it is released. Save the value when `moving` is `false`.
@@ -12392,6 +12691,18 @@ Only the content scrolls: its box needs `min-block-size: 0` to be able to shrink
     <footer>...</footer>
   </div>
 </div>
+```
+
+### Interactive scrollbar
+
+`enhanceScrollbar()` draws the overlay thumb and lets people drag it or click anywhere on the track.
+
+```ts
+import { enhanceScrollbar } from '@moni-labs/ui';
+
+const box = document.querySelector<HTMLElement>('.mn-scrollbar')!;
+const sb = enhanceScrollbar(box, { fadeDelay: 400 });
+sb.update(); // if content changes
 ```
 
 ### In React
@@ -12478,6 +12789,15 @@ A screen with a drawer that sits beside the content where there is room, and ove
 
 In Vue, also: `v-model`, `v-model:open`.
 
+### `<Scrollbar>`
+
+Scrollable container with a Material 3 interactive overlay scrollbar.
+
+- `orientation` (`"horizontal" | "vertical"`, default `"vertical"`): Scroll axis.
+- `fade` (`boolean`, default `"true"`): Auto-fades when idle.
+- `fadeDelay` (`number`, default `400`): Idle delay in ms before fading out.
+- `thumbMinLength` (`number`, default `24`): Minimum thumb length in px.
+
 ## Classes and attributes
 
 - `.mn-shell` (`class`): Shell of the app. It puts the top bar, the rail, `main`, `aside`, `footer` and the bottom bar in their place.
@@ -12499,6 +12819,11 @@ In Vue, also: `v-model`, `v-model:open`.
 - `data-mn-mode` (`"side" | "push" | "over" | "auto"`, default `"auto"`): On `.mn-drawer-container`. The drawer sits beside the content, pushes it or covers it. `auto` puts it beside if it fits and, if not, over it.
 - `data-mn-open` (`boolean`): On `.mn-drawer-container`. It starts open. Without it, `auto` opens it where it does not cover the content.
 - `.mn-scroll-fade-top`, `.mn-scroll-fade-bottom` (`class`): At the start and at the end of a box that scrolls. They fade the edge where there is more to see.
+- `.mn-scrollbar` (`class`): Scrollable container with an interactive overlay scrollbar.
+- `data-mn-fade` (`boolean`, default `true`): On `.mn-scrollbar`. Auto-fades the scrollbar when idle; set `"false"` to keep it visible.
+- `data-mn-fade-delay` (`number`, default `400`): On `.mn-scrollbar`. Idle delay in milliseconds before fading out.
+- `data-mn-thumb-min-length` (`number`, default `24`): On `.mn-scrollbar`. Minimum thumb length in pixels.
+- `data-mn-thumb-max-length-fraction` (`number`, default `0.9`): On `.mn-scrollbar`. Maximum fraction of the track that the thumb can occupy.
 - `.mn-only-compact`, `.mn-only-medium`, `.mn-only-expanded`, `.mn-only-large`, `.mn-only-extra-large` (`class`): It only shows in that window class. With `hide` instead of `only`, in all the others.
 
 ## JavaScript
@@ -12506,6 +12831,7 @@ In Vue, also: `v-model`, `v-model:open`.
 - `enhanceSplitPane(el, options?)` (`SplitPaneHandle`): Options: `value`, `min`, `max`, `detents`, `orientation`, `breakpoint` and `onSizeChange`. Returns how to undo it, with `getValue()` and `setValue(value)`.
 - `enhanceSlideGroup(el, options?)` (`() => void`): Options: `stepRatio`, `prevLabel` and `nextLabel`. Returns how to undo it.
 - `enhanceDrawerContainer(el, options?)` (`DrawerContainerHandle`): Options: `mode`, `breakpoint`, `open` and `onOpenChange`. Returns how to undo it, with `open()`, `close()` and `toggle()`.
+- `enhanceScrollbar(el, options?)` (`ScrollbarHandle`): Options: `orientation`, `fade`, `fadeDelay`, `thumbMinLength` and `thumbMaxLengthFraction`. Returns how to undo it, with `update()`.
 - `getWindowSizeClass(width)` (`WindowSizeClass`): The class of a width: `compact`, `medium`, `expanded`, `large` or `extra-large`.
 - `observeWindowSizeClass(callback)` (`() => void`): Tells the class and the width of the window, at first and every time it moves into another class. Returns how to stop listening.
 
@@ -12757,6 +13083,7 @@ A field that opens a list to choose one option.
 - `helper` (`content`): Help under the field.
 - `error` (`content`): What is wrong with it. Without it, the browser says it when the form is sent.
 - `variant` (`"outlined" | "filled"`, default `"outlined"`): With a border or with color.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 - `onChange` (event, `CustomEvent<SelectDetail>`): Another option has been chosen.
@@ -12785,6 +13112,7 @@ A field to choose one of a few options, with the list of the browser.
 - `helper` (`content`): Help under the field.
 - `error` (`content`): What is wrong with it. Without it, the browser says it when the form is sent.
 - `variant` (`"outlined" | "filled"`, default `"outlined"`): With a border or with color.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 
@@ -13409,7 +13737,7 @@ Components that are written as one more tag, in any page.
 
 ## Import the ones you use
 
-One line for each tag. `<mn-switch>` weighs 2.6 KB; all of them together, 78 KB.
+One line for each tag. `<mn-switch>` weighs 2.6 KB; all of them together, 81 KB.
 
 ```js
 import '@moni-labs/ui/styles';
@@ -13470,7 +13798,7 @@ The page of each one has its attributes, its events and its examples.
 
 - `<mn-shape>`: One of the 35 expressive shapes.
 - `<mn-icon>`: One of the registered icons, drawn as SVG.
-- `<mn-loading-indicator>`: A shape that keeps changing during short waits.
+- `<mn-loading-indicator>`: A shape that keeps changing during short waits, or morphs with `value`.
 - `<mn-progress>`: A line or a ring that fills up, flat or wavy.
 - `<mn-seekbar>`: How far a song or a video has played. It fires `input` while seeking and `change` on letting go, both with a `SeekbarDetail`.
 - `<mn-switch>`: Turns one thing on or off. It fires `change` when it does.
@@ -13552,9 +13880,9 @@ const undo = enhanceAll(document.querySelector('main'));
 undo(); // when that part of the page goes away
 ```
 
-- `@moni-labs/ui/autoload`: Downloads the code of each component when it appears, also when it arrives later, and cleans up when it leaves. It starts with 9.0 KB.
+- `@moni-labs/ui/autoload`: Downloads the code of each component when it appears, also when it arrives later, and cleans up when it leaves. It starts with 9.1 KB.
 - `enhanceTabs()…`: One function for each component. Your app only carries the ones you import: the tabs are 2.3 KB.
-- `enhanceAll()`: Every component that is there at that time, inside what you give it. It carries the code of all of them: 65 KB.
+- `enhanceAll()`: Every component that is there at that time, inside what you give it. It carries the code of all of them: 71 KB.
 
 ## The options, in the HTML or in the code
 
@@ -13604,7 +13932,7 @@ One stylesheet for everything, or only the pieces you use.
 
 The usual one is the first. The weight is compressed, as it reaches the browser.
 
-- `@moni-labs/ui/styles` (45 KB): Every component.
+- `@moni-labs/ui/styles` (46 KB): Every component.
 - `@moni-labs/ui/styles/base` (9.1 KB): The colors, the type and the surfaces, without components. It is the base to go piece by piece.
 - `@moni-labs/ui/styles/tokens` (4.4 KB): Only the values: it paints nothing. To use the colors and the shapes in your own components.
 - `@moni-labs/ui/styles/scoped`: Everything, but only inside `.mn-scope`. For an existing site.
@@ -13623,20 +13951,20 @@ import '@moni-labs/ui/styles/components/overlays.min.css';
 
 | File | What it dresses | Weighs |
 | --- | --- | --- |
-| `button.min.css` | Buttons, groups, and split button | 2.3 KB |
+| `button.min.css` | Buttons, groups, and split button | 2.4 KB |
 | `fab-toolbar.min.css` | Floating button and toolbars | 2.1 KB |
-| `containment.min.css` | Cards, lists, tables, avatars, and badges | 4.8 KB |
-| `overlays.min.css` | Dialogs, sheets, menus, tooltips, and snackbars | 4.2 KB |
+| `containment.min.css` | Cards, lists, tables, avatars, and badges | 4.9 KB |
+| `overlays.min.css` | Dialogs, sheets, menus, tooltips, and snackbars | 4.3 KB |
 | `navigation.min.css` | App bar, tabs, and navigation | 4.5 KB |
 | `controls.min.css` | Checkboxes, switches, sliders, and chips | 4.2 KB |
-| `field.min.css` | Text fields and verification code | 3.1 KB |
+| `field.min.css` | Text fields and verification code | 3.2 KB |
 | `select.min.css` | Select and combobox | 1.0 KB |
 | `search.min.css` | Search bar and search view | 1.5 KB |
-| `progress.min.css` | Progress and loading indicator | 4.0 KB |
+| `progress.min.css` | Progress and loading indicator | 4.5 KB |
 | `pickers.min.css` | Calendar, clock, and scroll field | 4.1 KB |
 | `carousel.min.css` | Carousel | 1.2 KB |
 | `seekbar.min.css` | Seekbar | 0.9 KB |
-| `extras.min.css` | Steps, tree, breadcrumbs, paginator, and skeletons | 2.2 KB |
+| `extras.min.css` | Steps, tree, breadcrumbs, paginator, and skeletons | 2.4 KB |
 | `prose.min.css` | Articles | 0.7 KB |
 | `elements.min.css` | The place of each tag until its code arrives | 0.7 KB |
 | `media.min.css` | Photos and glass effect | 0.7 KB |
@@ -14294,11 +14622,11 @@ The page is painted with CSS alone, and every file has a weight limit.
 
 Compressed, as it reaches the browser.
 
-### 45 KB
+### 46 KB
 
 All the CSS. The base alone, with the colors and the type, is 9.1 KB.
 
-### 9.0 KB
+### 9.1 KB
 
 The JavaScript that is downloaded first. Then, only that of what is on the page.
 
@@ -14340,16 +14668,16 @@ Each one is measured on its own, with everything it needs: several together weig
 
 | Part | Gzip | Brotli |
 | --- | --- | --- |
-| @moni-labs/ui/autoload | 10.0 KB | 9.0 KB |
+| @moni-labs/ui/autoload | 10 KB | 9.1 KB |
 | Without a bundler: classes, tags, and notices | 17 KB | 15 KB |
-| enhanceAll(): every component | 76 KB | 65 KB |
+| enhanceAll(): every component | 83 KB | 71 KB |
 | Tabs | 2.6 KB | 2.3 KB |
-| Menu | 5.2 KB | 4.7 KB |
-| Split button | 5.3 KB | 4.8 KB |
+| Menu | 5.3 KB | 4.8 KB |
+| Split button | 5.5 KB | 4.9 KB |
 | FAB menu | 4.3 KB | 3.8 KB |
-| Button group | 3.8 KB | 3.4 KB |
+| Button group | 5.6 KB | 5.1 KB |
 | Chip set | 3.7 KB | 3.3 KB |
-| List to choose from | 3.6 KB | 3.3 KB |
+| List to choose from | 5.6 KB | 5.0 KB |
 | Tooltip | 3.5 KB | 3.1 KB |
 | Slider | 5.2 KB | 4.7 KB |
 | Combobox | 6.5 KB | 5.9 KB |
@@ -14357,9 +14685,9 @@ Each one is measured on its own, with everything it needs: several together weig
 | Number field | 7.5 KB | 6.8 KB |
 | Date field | 14 KB | 13 KB |
 | Date picker | 7.1 KB | 6.3 KB |
-| Time picker | 5.4 KB | 4.8 KB |
+| Time picker | 5.4 KB | 4.9 KB |
 | Scroll field | 3.8 KB | 3.5 KB |
-| Carousel | 7.4 KB | 6.7 KB |
+| Carousel | 8.4 KB | 7.7 KB |
 | Swipe to reveal | 5.1 KB | 4.6 KB |
 | Data table | 12 KB | 11 KB |
 | Paginator | 2.8 KB | 2.5 KB |
@@ -14368,7 +14696,7 @@ Each one is measured on its own, with everything it needs: several together weig
 | Verification code | 3.2 KB | 2.9 KB |
 | Command palette | 4.4 KB | 3.9 KB |
 | Bottom sheet | 3.9 KB | 3.5 KB |
-| Side sheet | 4.0 KB | 3.6 KB |
+| Side sheet | 4.1 KB | 3.6 KB |
 | Dialog that grows from its button | 4.0 KB | 3.6 KB |
 | Snackbar | 3.2 KB | 2.8 KB |
 | Seekbar | 3.9 KB | 3.5 KB |
@@ -14378,7 +14706,7 @@ Each one is measured on its own, with everything it needs: several together weig
 | Built-in icons | 2.0 KB | 1.7 KB |
 | Springs | 1.3 KB | 1.2 KB |
 | One web component: <mn-switch> | 3.0 KB | 2.6 KB |
-| Every web component | 93 KB | 78 KB |
+| Every web component | 96 KB | 81 KB |
 | Themes from a color | 25 KB | 21 KB |
 
 ## What it does to be fast
@@ -15425,7 +15753,7 @@ Each one leads to the page that explains it.
 - Data table: `.mn-data-table`, `.mn-data-table-toolbar`, `.mn-table`, `.mn-table-container`, `.mn-table-num`
 - Date & time: `.mn-date-field`, `.mn-date-picker`, `.mn-date-picker-actions`, `.mn-date-picker-headline`, `.mn-scroll-field`, `.mn-scroll-time-picker`, `.mn-scroll-time-picker-controls`, `.mn-time-picker`, `.mn-time-picker-actions`, `.mn-time-picker-sep`
 - Dialogs: `.mn-dialog`, `.mn-dialog-actions`, `.mn-dialog-body`, `.mn-dialog-icon`, `.mn-dialog-title`
-- Layouts: `.mn-drag-handle`, `.mn-scaffold`, `.mn-shell`, `.mn-slide-group`, `.mn-slide-group-track`, `.mn-split-pane`
+- Layouts: `.mn-drag-handle`, `.mn-scaffold`, `.mn-scrollbar`, `.mn-shell`, `.mn-slide-group`, `.mn-slide-group-track`, `.mn-split-pane`
 - Navigation drawer: `.mn-drawer-container`, `.mn-nav-drawer`, `.mn-nav-drawer-header`, `.mn-nav-drawer-item`, `.mn-nav-drawer-section`
 - Extended FABs: `.mn-fab`
 - FAB menu: `.mn-fab-menu`, `.mn-fab-menu-item`
@@ -15434,8 +15762,8 @@ Each one leads to the page that explains it.
 - Elevation & surfaces: `.mn-glass`, `.mn-media`, `.mn-scrim`
 - Spacing & density: `.mn-grid-12`
 - Icon buttons: `.mn-icon-button`
-- Lists: `.mn-list`, `.mn-list-expand`, `.mn-list-item`, `.mn-list-item-body`, `.mn-list-item-headline`, `.mn-list-item-media`, `.mn-list-item-overline`, `.mn-list-item-supporting`, `.mn-list-item-trailing`, `.mn-swipe-action`, `.mn-swipe-actions`, `.mn-swipe-content`, `.mn-swipe-reveal`
-- Progress & loading: `.mn-loading-indicator`, `.mn-loading-indicator-shape`, `.mn-progress`, `.mn-progress-active`, `.mn-progress-circular`, `.mn-progress-circular-wavy`, `.mn-progress-ring`, `.mn-progress-track`, `.mn-progress-wavy`
+- Lists: `.mn-list`, `.mn-list-drag-handle`, `.mn-list-expand`, `.mn-list-item`, `.mn-list-item-body`, `.mn-list-item-headline`, `.mn-list-item-media`, `.mn-list-item-overline`, `.mn-list-item-supporting`, `.mn-list-item-trailing`, `.mn-swipe-action`, `.mn-swipe-actions`, `.mn-swipe-content`, `.mn-swipe-reveal`
+- Progress & loading: `.mn-loading-indicator`, `.mn-loading-indicator-shape`, `.mn-progress`, `.mn-progress-active`, `.mn-progress-circular`, `.mn-progress-circular-wavy`, `.mn-progress-ring`, `.mn-progress-track`, `.mn-progress-wavy`, `.mn-pull-to-refresh`
 - Menus: `.mn-menu`, `.mn-menu-divider`, `.mn-menu-gap`, `.mn-menu-group`, `.mn-menu-item`, `.mn-menu-item-supporting`, `.mn-menu-item-trailing`, `.mn-menu-label`
 - Navigation bar & rail: `.mn-nav-bar`, `.mn-nav-item`, `.mn-nav-item-pill`, `.mn-nav-rail`, `.mn-nav-rail-section`
 - Verification code: `.mn-otp-input`
@@ -15493,6 +15821,7 @@ The ones that you write, with the components that have them.
 - `data-mn-detents`: Sheets, Layouts
 - `data-mn-digits`: Date & time
 - `data-mn-direction`: FAB menu
+- `data-mn-disabled`: Progress & loading
 - `data-mn-dismiss`: Lists
 - `data-mn-dismiss-threshold`: Sheets
 - `data-mn-dismissible`: Lists
@@ -15512,6 +15841,8 @@ The ones that you write, with the components that have them.
 - `data-mn-expanded`: Navigation bar & rail
 - `data-mn-expanded-width`: Sheets
 - `data-mn-fab-menu`: FAB menu
+- `data-mn-fade`: Layouts
+- `data-mn-fade-delay`: Layouts
 - `data-mn-filter-mode`: Search, Combobox
 - `data-mn-first-day`: Date & time
 - `data-mn-flat`: Toolbars
@@ -15532,6 +15863,7 @@ The ones that you write, with the components that have them.
 - `data-mn-indeterminate`: Progress & loading
 - `data-mn-index`: Carousel, Date & time
 - `data-mn-indicator`: Navigation bar & rail
+- `data-mn-infinite`: Carousel
 - `data-mn-inset`: Accordion & dividers
 - `data-mn-interactive`: Cards
 - `data-mn-is-24h`: Date & time
@@ -15574,6 +15906,8 @@ The ones that you write, with the components that have them.
 - `data-mn-open-delay-ms`: Tooltips
 - `data-mn-orientation`: Button groups, Cards, Carousel, Date & time, Accordion & dividers, Sliders, Toolbars, Breadcrumb & stepper, Layouts
 - `data-mn-outlined`: Badges
+- `data-mn-overflow`: App bars, Button groups, Toolbars
+- `data-mn-overflow-label`: App bars, Button groups, Toolbars
 - `data-mn-overshoot`: Lists
 - `data-mn-padding`: Menus
 - `data-mn-page`: Breadcrumb & stepper
@@ -15588,6 +15922,8 @@ The ones that you write, with the components that have them.
 - `data-mn-prev-label`: Layouts
 - `data-mn-radio-group`: Menus
 - `data-mn-recent`: Search
+- `data-mn-refreshing`: Progress & loading
+- `data-mn-reorderable`: Lists
 - `data-mn-require-selection`: Combobox
 - `data-mn-required`: Verification code
 - `data-mn-resizable`: Sheets
@@ -15607,6 +15943,7 @@ The ones that you write, with the components that have them.
 - `data-mn-selection-required`: Button groups, Chips, Lists
 - `data-mn-selection-tone`: Lists
 - `data-mn-shape`: Button groups, Buttons, Icon buttons, Avatar, callout & skeleton, Shapes, Elevation & surfaces
+- `data-mn-shape-motion`: Buttons, Icon buttons
 - `data-mn-sheet-expand`: Sheets
 - `data-mn-shortcut`: Command palette
 - `data-mn-show-value`: Progress & loading
@@ -15627,9 +15964,12 @@ The ones that you write, with the components that have them.
 - `data-mn-step-up`: Text fields
 - `data-mn-striped`: Data table
 - `data-mn-strong-focus`: Elevation & surfaces
+- `data-mn-style`: Text fields
 - `data-mn-surface`: Lists
 - `data-mn-thick`: Progress & loading
-- `data-mn-threshold`: App bars, Lists
+- `data-mn-threshold`: App bars, Lists, Progress & loading
+- `data-mn-thumb-max-length-fraction`: Layouts
+- `data-mn-thumb-min-length`: Layouts
 - `data-mn-ticks`: Sliders
 - `data-mn-tooltip`: Tooltips
 - `data-mn-total`: Data table
@@ -15824,6 +16164,7 @@ More in Spacing & density.
 - `--mn-badge-ring-color` (`var(--mn-color-surface)`): The ring that sets a badge apart from what is under it
 - `--mn-badge-dot-size` (`6px`): The size of the dot
 - `--mn-field-radius` (`var(--mn-shape-lg)`): The corners of the fields
+- `--mn-field-notch-bg` (`var(--mn-color-surface)`): Background behind the notched label of a classic field
 - `--mn-loading-indicator-size` (`48px`): The size of the loading indicator
 - `--mn-progress-size` (`40px`): The size of a progress ring
 - `--mn-progress-value` (`0`): How far it is, from 0 to 1
@@ -15868,14 +16209,14 @@ import type { SliderDetail } from '@moni-labs/ui';
 - Text fields: `enhanceField`, `enhanceNumberField`
 - Forms: `enhanceForm`, `validateField`, `validateForm`
 - Lists: `enhanceList`, `enhanceSwipeReveal`
-- Progress & loading: `enhanceLoadingIndicator`, `enhanceProgress`
+- Progress & loading: `enhanceLoadingIndicator`, `enhanceProgress`, `enhancePullToRefresh`
 - Navigation bar & rail: `enhanceNavBar`, `enhanceNavRail`
 - Verification code: `enhanceOtpInput`
 - Breadcrumb & stepper: `enhancePaginator`, `enhanceStepper`, `enhanceTree`
+- Layouts: `enhanceScrollbar`, `enhanceSlideGroup`, `enhanceSplitPane`
 - Search: `enhanceSearchView`
 - Sliders: `enhanceSeekbar`, `enhanceSlider`
 - Select: `enhanceSelect`
-- Layouts: `enhanceSlideGroup`, `enhanceSplitPane`
 - Split buttons: `enhanceSplitButton`
 - Tabs: `enhanceTabs`
 - Toolbars: `enhanceToolbar`
@@ -15903,17 +16244,18 @@ import type { SliderDetail } from '@moni-labs/ui';
 - FAB menu: `FabMenuOptions`
 - Forms: `FieldValidationResult`
 - Icons: `IconOptions`
-- Lists: `ListDetail`, `ListHandle`, `ListOptions`, `SwipeActionDetail`, `SwipeDismissDetail`, `SwipeRevealDetail`, `SwipeRevealHandle`, `SwipeRevealOptions`, `SwipeSide`
+- Lists: `ListDetail`, `ListHandle`, `ListOptions`, `ListReorderDetail`, `SwipeActionDetail`, `SwipeDismissDetail`, `SwipeRevealDetail`, `SwipeRevealHandle`, `SwipeRevealOptions`, `SwipeSide`
+- Progress & loading: `LoadingIndicatorHandle`, `LoadingIndicatorOptions`, `PullToRefreshHandle`, `PullToRefreshOptions`
 - Shapes: `M3EShapeData`, `M3EShapeName`
 - Forms: `Mask`
 - Text fields: `MaskedFieldDetail`, `MaskedFieldHandle`, `MaskedFieldOptions`, `NumberFieldDetail`, `NumberFieldHandle`, `NumberFieldOptions`, `NumberLimits`
 - Navigation bar & rail: `NavBarOptions`, `NavRailHandle`, `NavRailOptions`
 - Verification code: `OtpInputDetail`, `OtpInputHandle`, `OtpInputOptions`
 - Breadcrumb & stepper: `PaginatorDetail`, `PaginatorHandle`, `PaginatorOptions`, `PaginatorState`, `StepperDetail`, `StepperHandle`, `StepperOptions`, `TreeDetail`, `TreeHandle`, `TreeOpenDetail`, `TreeOptions`
+- Layouts: `ScrollbarHandle`, `ScrollbarOptions`, `SlideGroupOptions`, `SplitPaneDetail`, `SplitPaneHandle`, `SplitPaneOptions`
 - Search: `SearchViewDetail`, `SearchViewHandle`, `SearchViewInputDetail`, `SearchViewOptions`
 - Sliders: `SeekbarDetail`, `SeekbarOptions`, `SliderDetail`, `SliderHandle`, `SliderOptions`
 - Select: `SelectDetail`, `SelectHandle`, `SelectOptions`
-- Layouts: `SlideGroupOptions`, `SplitPaneDetail`, `SplitPaneHandle`, `SplitPaneOptions`
 - Snackbar: `SnackbarCloseReason`, `SnackbarOptions`
 - Tabs: `TabsDetail`, `TabsHandle`, `TabsOptions`
 - Toolbars: `ToolbarOptions`
@@ -15950,13 +16292,13 @@ import { Button, Dialog } from '@moni-labs/ui-vue';
 - Menus: `ContextMenu`, `Menu`, `MenuDivider`, `MenuGroup`, `MenuItem`
 - Data table: `DataTable`, `Paginator`, `Table`
 - Date & time: `DateField`, `DatePicker`, `ScrollField`, `TimePicker`
-- Layouts: `DrawerContainer`, `SlideGroup`, `SplitPane`
+- Layouts: `DrawerContainer`, `Scrollbar`, `SlideGroup`, `SplitPane`
 - FABs: `Fab`
 - FAB menu: `FabMenu`, `FabMenuItem`
 - Icons: `Icon`, `registerIcons`
 - Icon buttons: `IconButton`
 - Lists: `List`, `ListExpand`, `ListItem`, `ListItemMedia`, `SwipeAction`, `SwipeReveal`
-- Progress & loading: `LoadingIndicator`, `Progress`
+- Progress & loading: `LoadingIndicator`, `Progress`, `PullToRefresh`
 - Text fields: `MaskedField`, `NumberField`, `TextField`
 - Select: `NativeSelect`, `Select`, `SelectOption`
 - Navigation bar & rail: `NavBar`, `NavItem`, `NavRail`, `NavRailSection`

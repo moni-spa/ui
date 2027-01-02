@@ -4,6 +4,7 @@ import { readOptions } from '../options.ts';
 import { dataAttr, type EnhanceOptions, getPrefix, sel } from '../prefix.ts';
 import { canBeChosen, type ChoiceHandle, createChoice, syncRoles } from './choice.ts';
 import { claim, release } from './claim.ts';
+import { attachOverflow, type OverflowHandle } from './overflow.ts';
 
 export interface ButtonGroupOptions extends EnhanceOptions {
   /** A button stays pressed until another one is. By default, in the connected ones and in the ones with a `name` or a value. */
@@ -12,6 +13,10 @@ export interface ButtonGroupOptions extends EnhanceOptions {
   multiple?: boolean;
   /** One always stays pressed. */
   selectionRequired?: boolean;
+  /** Collapses buttons that do not fit into an automatic overflow menu (as in Compose `ButtonGroup`). */
+  overflow?: boolean;
+  /** Accessible label for the overflow trigger button. By default, `"More"`. */
+  overflowLabel?: string;
   /** Name in the form, which receives the `value` of each pressed button, or its text. */
   name?: string;
   /** A button has been pressed or released. */
@@ -44,21 +49,31 @@ export function enhanceButtonGroup(container: HTMLElement, options: ButtonGroupO
   const prefix = options.prefix ?? getPrefix();
   if (!claim(container, 'button-group')) return Object.assign(() => {}, { getValue: () => [], setValue: () => {} });
   const btnSel = sel('button', prefix);
+  const menuSel = sel('menu', prefix);
+  const triggerSel = sel('overflow-trigger', prefix);
   const varAttr = dataAttr('variant', prefix);
   const isConnected = () => container.getAttribute(varAttr) === 'connected';
 
-  const buttons = () => Array.from(container.querySelectorAll<HTMLElement>(btnSel));
+  const buttons = () =>
+    Array.from(container.querySelectorAll<HTMLElement>(btnSel)).filter(
+      (b) => !b.matches(triggerSel) && !b.closest(menuSel),
+    );
   /** The button of an event, unless it is off. */
   const buttonOf = (e: Event) => {
     const button = (e.target as Element | null)?.closest?.<HTMLElement>(btnSel);
-    return button && container.contains(button) && !button.matches(':disabled, [aria-disabled="true"]') ? button : null;
+    return button && container.contains(button) && !button.matches(triggerSel) && !button.closest(menuSel) && !button.matches(':disabled, [aria-disabled="true"]') ? button : null;
   };
 
   /** Whoever has said what is chosen has something to choose from. */
   let isTold = false;
   /** Read each time: a page can change them while it is in use. */
   const rules = () => {
-    const given = readOptions(container, options, { selectable: Boolean, multiple: false, selectionRequired: false, name: String }, prefix);
+    const given = readOptions(
+      container,
+      options,
+      { selectable: Boolean, multiple: false, selectionRequired: false, overflow: false, overflowLabel: String, name: String },
+      prefix,
+    );
     const { selectable = given.multiple || isConnected() || Boolean(given.name) || isTold } = given;
     return { ...given, selectable };
   };
@@ -162,6 +177,16 @@ export function enhanceButtonGroup(container: HTMLElement, options: ButtonGroupO
     attributeFilter: ['aria-pressed', 'aria-checked', varAttr, dataAttr('multiple', prefix), dataAttr('selectable', prefix)],
   });
 
+  const isVertical = container.getAttribute(dataAttr('orientation', prefix)) === 'vertical';
+  let overflowCtrl: OverflowHandle | null = null;
+  if (rules().overflow && !isVertical) {
+    overflowCtrl = attachOverflow(container, {
+      items: buttons,
+      label: rules().overflowLabel,
+      prefix,
+    });
+  }
+
   container.addEventListener('click', onClick);
   container.addEventListener('pointerdown', onPointerDown, { passive: true });
   container.addEventListener('pointerleave', settle, { passive: true });
@@ -170,8 +195,9 @@ export function enhanceButtonGroup(container: HTMLElement, options: ButtonGroupO
   container.addEventListener('focusout', onFocusOut);
   window.addEventListener('pointerup', settle, { passive: true });
   window.addEventListener('pointercancel', settle, { passive: true });
-  const stopKeys = createRovingTabindex(container, btnSel, { orientation: 'both' });
+  const stopKeys = createRovingTabindex(container, `${btnSel}:not(${menuSel} *)`, { orientation: 'both' });
   const dispose = () => {
+    overflowCtrl?.dispose();
     observer.disconnect();
     choice.dispose();
     settle();

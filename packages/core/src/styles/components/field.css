@@ -733,6 +733,68 @@
     cursor: not-allowed;
   }
 
+  /* ==========================================================================
+   * CLASSIC COMPOSE PARITY (`data-mn-style="classic"`):
+   * Outlined 4px corners + notched label + 3px focus ring (OutlinedTextFieldTokens);
+   * Filled 4px top corners + bottom active indicator (FilledTextFieldTokens).
+   * ========================================================================== */
+  .mn-field[data-mn-style='classic']:not([data-mn-variant='filled']) {
+    --_radius: var(--mn-shape-xs);
+    --_bd: var(--mn-color-outline);
+  }
+
+  .mn-field[data-mn-style='classic']:not([data-mn-variant='filled']) .mn-field-input {
+    padding-block: 16px;
+  }
+
+  .mn-field[data-mn-style='classic']:not([data-mn-variant='filled']):is([data-mn-autofilled], [data-mn-filled], :has(
+      .mn-field-prefix,
+      .mn-field-input:is(:focus, :not(:placeholder-shown, .mn-select-trigger), :autofill, [type='date'], [type='time'], [type='datetime-local'], [type='month'], [type='week'], [type='color'], [type='file']),
+      select.mn-field-input
+    )) {
+    --_ft: 0px;
+    --_fy: -50%;
+  }
+
+  .mn-field[data-mn-style='classic']:not([data-mn-variant='filled']):is([data-mn-autofilled], [data-mn-filled], :has(
+      .mn-field-prefix,
+      .mn-field-input:is(:focus, :not(:placeholder-shown, .mn-select-trigger), :autofill, [type='date'], [type='time'], [type='datetime-local'], [type='month'], [type='week'], [type='color'], [type='file']),
+      select.mn-field-input
+    )) .mn-field-label {
+    inset-inline: 12px auto;
+    max-inline-size: calc(100% - 24px);
+    padding-inline: 4px;
+    background-color: var(--mn-field-notch-bg, var(--mn-color-surface));
+    z-index: 1;
+  }
+
+  .mn-field[data-mn-style='classic']:not([data-mn-variant='filled']):has(.mn-field-input:focus) {
+    --_bw: 3px;
+    --_bd: var(--_bf);
+    --_lc: var(--_bf);
+  }
+
+  .mn-field[data-mn-style='classic']:not([data-mn-variant='filled']):has(.mn-field-input:focus-visible:not([data-mn-pointer-focus])) .mn-field-box {
+    outline: none;
+  }
+
+  .mn-field[data-mn-style='classic'][data-mn-variant='filled'] {
+    --_radius: var(--mn-shape-xs-top);
+    --_bg: var(--mn-color-surface-container-highest);
+  }
+
+  .mn-field[data-mn-style='classic'][data-mn-variant='filled'] .mn-field-box {
+    box-shadow: inset 0 -1px 0 0 var(--mn-color-on-surface-variant);
+  }
+
+  .mn-field[data-mn-style='classic'][data-mn-variant='filled']:has(.mn-field-input:focus) .mn-field-box {
+    box-shadow: inset 0 -2px 0 0 var(--_bf);
+  }
+
+  .mn-field[data-mn-style='classic'][data-mn-variant='filled']:is([data-mn-error], :has(.mn-field-input:user-invalid)) .mn-field-box {
+    box-shadow: inset 0 -2px 0 0 var(--mn-color-error);
+  }
+
   @media (forced-colors: active) {
     .mn-field {
       --_bd: CanvasText;

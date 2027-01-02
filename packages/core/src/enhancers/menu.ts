@@ -291,26 +291,42 @@ export function enhanceMenu(menu: HTMLElement, options: MenuOptions = {}): () =>
     if (!items.length) return;
     const at = items.indexOf(active!);
     const rtl = isRtl(menu);
+    const hGroup = active?.closest<HTMLElement>(`${sel('menu-group', prefix)}[${attr('orientation')}="horizontal"]`);
+    const hItems = hGroup ? items.filter((el) => hGroup.contains(el)) : [];
+    const hi = hItems.length > 1 ? hItems.indexOf(active!) : -1;
+
     if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
       const sub = at >= 0 && !isOff(active!) ? subOf(active!) : null;
-      if (!sub) return;
-      e.preventDefault();
-      if (!isOpen(sub)) press(active!, sub);
-      reachable(sub)[0]?.focus();
+      if (sub) {
+        e.preventDefault();
+        if (!isOpen(sub)) press(active!, sub);
+        reachable(sub)[0]?.focus();
+      } else if (hi >= 0) {
+        e.preventDefault();
+        hItems[(hi + 1) % hItems.length]?.focus();
+      }
       return;
     }
     if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
       const opener = OPENERS.get(menu);
+      if (hi >= 0 && (hi > 0 || !opener?.closest(menuSel))) {
+        e.preventDefault();
+        hItems[(hi - 1 + hItems.length) % hItems.length]?.focus();
+        return;
+      }
       if (!opener?.closest(menuSel)) return;
       e.preventDefault();
       hide(menu);
       opener.focus();
       return;
     }
+    const skipH = hi >= 0 && items.length > hItems.length;
     let next: number | null;
-    if (e.key === 'ArrowDown') next = (at + 1) % items.length;
-    else if (e.key === 'ArrowUp') next = at <= 0 ? items.length - 1 : at - 1;
-    else if (e.key === 'Home') next = 0;
+    if (e.key === 'ArrowDown') next = ((skipH ? items.indexOf(hItems.at(-1)!) : at) + 1) % items.length;
+    else if (e.key === 'ArrowUp') {
+      const from = skipH ? items.indexOf(hItems[0]!) : at;
+      next = (from <= 0 ? items.length : from) - 1;
+    } else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = items.length - 1;
     else next = typeahead.find(e, items, at);
     if (next === null) {

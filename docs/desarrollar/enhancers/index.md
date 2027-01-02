@@ -29,9 +29,9 @@ const undo = enhanceAll(document.querySelector('main'));
 undo(); // when that part of the page goes away
 ```
 
-- `@moni-labs/ui/autoload`: Downloads the code of each component when it appears, also when it arrives later, and cleans up when it leaves. It starts with 9.0 KB.
+- `@moni-labs/ui/autoload`: Downloads the code of each component when it appears, also when it arrives later, and cleans up when it leaves. It starts with 9.1 KB.
 - `enhanceTabs()…`: One function for each component. Your app only carries the ones you import: the tabs are 2.3 KB.
-- `enhanceAll()`: Every component that is there at that time, inside what you give it. It carries the code of all of them: 65 KB.
+- `enhanceAll()`: Every component that is there at that time, inside what you give it. It carries the code of all of them: 71 KB.
 
 ## The options, in the HTML or in the code
 

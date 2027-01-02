@@ -10,7 +10,7 @@ The first stable version. What you see on these pages is what there is.
 - With classes on HTML, with 23 tags, or with components for React and Vue.
 - A whole theme from one color or one photo, with nine ways to get it and three levels of contrast.
 - The 35 shapes and the springs of Material, made with CSS.
-- Every style in 45 KB, and no dependencies.
+- Every style in 46 KB, and no dependencies.
 
 ## The next ones
 

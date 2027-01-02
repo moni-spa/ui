@@ -502,6 +502,34 @@ export const SHARD_11_COMPONENTS: readonly ComponentDocDef[] = [
             { num: 2, label: 'Menú', detail: '· lo que se usa de vez en cuando' },
           ],
         },
+        {
+          id: 'cmp-bar-overflow',
+          title: 'Desbordamiento',
+          description: 'Estrecha la pantalla: el botón inicial y el título permanecen visibles mientras las acciones finales pasan a un menú.',
+          centered: false,
+          preview: `
+            <div style="display: grid; justify-items: center; inline-size: 100%">
+              <div id="cmp-bar-ov-box" style="inline-size: min(300px, 100%); max-inline-size: 100%; border-radius: 18px; overflow: hidden; border: 1px solid var(--mn-color-outline-variant); background: var(--doc-demo-card)">
+                <header class="mn-app-bar" data-mn-overflow data-mn-overflow-label="Más acciones" style="position: static">
+                  <button type="button" class="mn-button mn-icon-button" aria-label="Volver">${icon(ICONS.arrowBack, 20)}</button>
+                  <h2 class="mn-app-bar-title">Descargas</h2>
+                  <button type="button" class="mn-button mn-icon-button" aria-label="Buscar">${icon(ICONS.search, 20)}</button>
+                  <button type="button" class="mn-button mn-icon-button" aria-label="Destacar">${icon(ICONS.star, 20)}</button>
+                  <button type="button" class="mn-button mn-icon-button" aria-label="Archivar">${icon(ICONS.archive, 20)}</button>
+                  <button type="button" class="mn-button mn-icon-button" aria-label="Eliminar">${icon(ICONS.delete, 20)}</button>
+                </header>
+              </div>
+            </div>
+          `,
+          controls: `<mn-slider id="cmp-bar-ov-slider" value="300" min="220" max="460" aria-label="Ancho de la barra"></mn-slider>`,
+          code: `<header class="mn-app-bar" data-mn-overflow data-mn-overflow-label="Más acciones">
+  <button type="button" class="mn-button mn-icon-button" aria-label="Volver"><svg>...</svg></button>
+  <h1 class="mn-app-bar-title">Descargas</h1>
+  <button type="button" class="mn-button mn-icon-button" aria-label="Buscar"><svg>...</svg></button>
+  <button type="button" class="mn-button mn-icon-button" aria-label="Archivar"><svg>...</svg></button>
+  <button type="button" class="mn-button mn-icon-button" aria-label="Eliminar"><svg>...</svg></button>
+</header>`,
+        },
       ],
       guidelines: [
         {
@@ -659,6 +687,18 @@ const query = ref('');
   </AppBar>
 </template>`,
         },
+        {
+          title: 'Acciones que se recogen solas',
+          description: 'Con `overflow`, las acciones finales que no caben en la barra pasan automáticamente a un menú.',
+          lang: 'TS',
+          code: `import { enhanceAppBar } from '@moni-labs/ui';
+
+const bar = document.querySelector<HTMLElement>('.mn-app-bar')!;
+enhanceAppBar(bar, {
+  overflow: true,
+  overflowLabel: 'Más acciones',
+});`,
+        },
       ],
       attributes: [
         { name: '.mn-app-bar', type: 'clase', description: 'La barra. Se queda arriba al bajar. Dentro van los botones y el título, o un `.mn-search-bar` en su lugar.' },
@@ -671,9 +711,11 @@ const query = ref('');
         { name: 'data-mn-scroll-behavior', type: '"elevate" | "transparent" | "float" | "hide" | "compress"', description: 'En `.mn-app-bar`. Al bajar toma color (`elevate`), no tiene ninguno hasta entonces (`transparent`), solo lo toman sus botones (`float`), se va y vuelve al subir (`hide`) o encoge hasta ser pequeña (`compress`).' },
         { name: 'data-mn-scroll-target', type: 'id', description: 'En `.mn-app-bar`. Lo que se desplaza. Si no se dice, es la caja que la rodea o la página.' },
         { name: 'data-mn-threshold', type: 'número', defaultVal: '8', description: 'En `.mn-app-bar`. Cuántos píxeles hay que bajar para que se note.' },
+        { name: 'data-mn-overflow', type: 'booleano', description: 'En `.mn-app-bar`. Recoge las acciones finales que no caben en un menú automático.' },
+        { name: 'data-mn-overflow-label', type: 'texto', defaultVal: '"More"', description: 'En `.mn-app-bar`. Nombre accesible del botón de desbordamiento.' },
       ],
       jsApi: [
-        { name: 'enhanceAppBar(el, options?)', type: '() => void', description: 'Opciones: `scrollBehavior`, `scrollTarget` (un elemento, `window` o un `id`) y `threshold`. Devuelve cómo quitarlo.' },
+        { name: 'enhanceAppBar(el, options?)', type: '() => void', description: 'Opciones: `scrollBehavior`, `scrollTarget` (un elemento, `window` o un `id`), `threshold`, `overflow` y `overflowLabel`. Devuelve cómo quitarlo.' },
       ],
       notes: [
         'Con `compress`, repite el título en la fila de arriba con `aria-hidden="true"`: es el que se ve cuando la barra encoge.',
@@ -870,6 +912,12 @@ const query = ref('');
           opener.focus({ preventScroll: true });
         });
       }
+
+      const ovBox = one('#cmp-bar-ov-box');
+      const ovSlider = one<HTMLElement & { valueAsNumber: number }>('#cmp-bar-ov-slider');
+      on(ovSlider, 'input', () => {
+        if (ovBox && ovSlider) ovBox.style.inlineSize = `min(${ovSlider.valueAsNumber}px, 100%)`;
+      });
 
       return () => disposers.forEach((dispose) => dispose());
     },

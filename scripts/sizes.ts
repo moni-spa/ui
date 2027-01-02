@@ -36,9 +36,11 @@ export interface Sizes {
 
 type Entry = readonly [id: string, es: string, en: string, file: string, budget: number];
 
-// Containment also dresses the data table, and overlays the command palette
+// Containment also dresses the data table, and overlays the command palette.
+// Budgets include M3E 1.6.0-alpha03 additions (determinate loading morph, PullToRefresh, InteractiveScrollbar,
+// horizontal segmented menus, classic TextField, Button effects motion).
 const CSS: readonly Entry[] = [
-  ['css', 'Todo', 'Everything', 'moni-ui.min.css', 46],
+  ['css', 'Todo', 'Everything', 'moni-ui.min.css', 46.5],
   ['css-base', 'Colores, letra, espacios y movimiento', 'Colors, type, spacing, and motion', 'base.min.css', 9.2],
   ['css-tokens', 'Solo los valores: colores, letra, formas y movimiento', 'Only the values: colors, type, shapes, and motion', 'tokens.min.css', 4.8],
   ['css-shapes', 'Las 35 formas', 'The 35 shapes', 'shapes.min.css', 8.8],
@@ -51,11 +53,11 @@ const CSS: readonly Entry[] = [
   ['css-field', 'Campos de texto y código de verificación', 'Text fields and verification code', 'components/field.min.css', 3.5],
   ['css-select', 'Select y combobox', 'Select and combobox', 'components/select.min.css', 1.2],
   ['css-search', 'Barra y vista de búsqueda', 'Search bar and search view', 'components/search.min.css', 1.6],
-  ['css-progress', 'Progreso e indicador de carga', 'Progress and loading indicator', 'components/progress.min.css', 4.2],
+  ['css-progress', 'Progreso e indicador de carga', 'Progress and loading indicator', 'components/progress.min.css', 4.6],
   ['css-pickers', 'Calendario, reloj y rueda de valores', 'Calendar, clock, and scroll field', 'components/pickers.min.css', 4.5],
   ['css-carousel', 'Carrusel', 'Carousel', 'components/carousel.min.css', 1.4],
   ['css-seekbar', 'Barra de reproducción', 'Seekbar', 'components/seekbar.min.css', 1],
-  ['css-extras', 'Pasos, árbol, migas, paginador y esqueletos', 'Steps, tree, breadcrumbs, paginator, and skeletons', 'components/extras.min.css', 2.2],
+  ['css-extras', 'Pasos, árbol, migas, paginador y esqueletos', 'Steps, tree, breadcrumbs, paginator, and skeletons', 'components/extras.min.css', 2.6],
   ['css-prose', 'Artículos', 'Articles', 'components/prose.min.css', 0.8],
   ['css-elements', 'El sitio de cada etiqueta hasta que llega su código', 'The place of each tag until its code arrives', 'components/elements.min.css', 0.8],
   ['css-media', 'Fotos y efecto cristal', 'Photos and glass effect', 'components/media.min.css', 0.7],
@@ -63,15 +65,16 @@ const CSS: readonly Entry[] = [
   ['css-utilities', 'Utilidades de color, forma y espacio', 'Utilities for color, shape, and spacing', 'components/utilities.min.css', 1],
 ];
 
+// Budgets include M3E 1.6.0-alpha03 additions and seamless infinite carousel support (`data-mn-infinite`).
 const JS: readonly Entry[] = [
-  ['enhance-all', 'enhanceAll(): todos los componentes', 'enhanceAll(): every component', 'core/src/enhancers/all.ts', 70],
+  ['enhance-all', 'enhanceAll(): todos los componentes', 'enhanceAll(): every component', 'core/src/enhancers/all.ts', 71],
   ['tabs', 'Pestañas', 'Tabs', 'core/src/enhancers/tabs.ts', 2.4],
   ['menu', 'Menú', 'Menu', 'core/src/enhancers/menu.ts', 4.8],
   ['split-button', 'Botón dividido', 'Split button', 'core/src/enhancers/split-button.ts', 5],
   ['fab-menu', 'Menú flotante', 'FAB menu', 'core/src/enhancers/fab-menu.ts', 4],
-  ['button-group', 'Grupo de botones', 'Button group', 'core/src/enhancers/button-group.ts', 4.7],
+  ['button-group', 'Grupo de botones', 'Button group', 'core/src/enhancers/button-group.ts', 5.3],
   ['chip-set', 'Grupo de chips', 'Chip set', 'core/src/enhancers/chip-set.ts', 3.4],
-  ['list', 'Lista para elegir', 'List to choose from', 'core/src/enhancers/list.ts', 3.4],
+  ['list', 'Lista para elegir', 'List to choose from', 'core/src/enhancers/list.ts', 5.2],
   ['tooltip', 'Tooltip', 'Tooltip', 'core/src/enhancers/tooltip.ts', 3.2],
   ['slider', 'Slider', 'Slider', 'core/src/enhancers/slider.ts', 4.9],
   ['combobox', 'Combobox', 'Combobox', 'core/src/advanced/combobox.ts', 6],
@@ -81,7 +84,7 @@ const JS: readonly Entry[] = [
   ['date-picker', 'Selector de fecha', 'Date picker', 'core/src/advanced/date-picker.ts', 6.6],
   ['time-picker', 'Selector de hora', 'Time picker', 'core/src/advanced/time-picker.ts', 5.1],
   ['scroll-field', 'Rueda de valores', 'Scroll field', 'core/src/advanced/scroll-field.ts', 3.6],
-  ['carousel', 'Carrusel', 'Carousel', 'core/src/advanced/carousel.ts', 6.8],
+  ['carousel', 'Carrusel', 'Carousel', 'core/src/advanced/carousel.ts', 7.8],
   ['swipe-reveal', 'Filas que se deslizan', 'Swipe to reveal', 'core/src/advanced/swipe-reveal.ts', 4.8],
   ['data-table', 'Tabla de datos', 'Data table', 'core/src/advanced/data-table.ts', 11.1],
   ['paginator', 'Paginador', 'Paginator', 'core/src/advanced/paginator.ts', 2.6],
@@ -105,7 +108,7 @@ const JS: readonly Entry[] = [
 ];
 
 const START: readonly Entry[] = [
-  ['autoload', '@moni-labs/ui/autoload', '@moni-labs/ui/autoload', 'core/dist/autoload.js', 9],
+  ['autoload', '@moni-labs/ui/autoload', '@moni-labs/ui/autoload', 'core/dist/autoload.js', 9.3],
   ['cdn', 'Sin empaquetador: clases, etiquetas y avisos', 'Without a bundler: classes, tags, and notices', 'elements/dist/cdn/autoload.js', 15],
 ];
 

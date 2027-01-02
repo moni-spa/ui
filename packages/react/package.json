@@ -1,6 +1,6 @@
 {
   "name": "@moni-labs/ui-react",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Material Design 3 Expressive for React: every component with its types, ready for server rendering and server components.",
   "keywords": [
     "material-design",

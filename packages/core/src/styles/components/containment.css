@@ -683,14 +683,38 @@
     }
   }
 
-  /* Lifted while it is reordered */
+  /* Lifted while it is reordered (ReorderListTokens) */
+  .mn-list[data-mn-reordering] {
+    background-color: var(--mn-color-surface-container-low);
+    border-radius: var(--mn-shape-lg);
+    user-select: none;
+  }
+
+  .mn-list-drag-handle {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    cursor: grab;
+    touch-action: none;
+    color: var(--mn-color-on-surface-variant);
+  }
+
   .mn-list-item.mn-list-item[data-mn-dragging]:not(:disabled, [aria-disabled='true']) {
     --_lbg: var(--mn-color-tertiary-container);
     --_corners: var(--mn-shape-lg);
     --_hover-radius: var(--mn-shape-lg);
+    position: relative;
+    z-index: 2;
+    cursor: grabbing;
+    user-select: none;
     color: var(--mn-color-on-tertiary-container);
     box-shadow: var(--mn-elevation-4);
     background-color: color-mix(in srgb, var(--_lbg), currentColor var(--mn-state-drag));
+  }
+
+  .mn-list-item[data-mn-dragging] .mn-list-drag-handle {
+    cursor: grabbing;
+    color: inherit;
   }
 
   /* A group that opens and closes: <details class="mn-list-expand"> */

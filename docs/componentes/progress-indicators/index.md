@@ -194,6 +194,37 @@ Refresh the albums, download the photos, or save the changes: each wait shows up
 <button class="mn-button" aria-busy="true">Saving…</button>
 ```
 
+### Determinate indicator
+
+With a value, the shape morphs from circle to burst while rotating 180°. Move the slider to try it.
+
+```html
+<mn-loading-indicator value="65" label="Preparing album"></mn-loading-indicator>
+
+<div class="mn-loading-indicator" data-mn-contained data-mn-value="65" aria-label="Preparing album"></div>
+```
+
+### Pull to refresh
+
+Drag the list down to pull out the indicator and refresh the albums.
+
+```html
+<div class="mn-pull-to-refresh" id="albums">
+  <div class="mn-list" data-mn-variant="segmented">...</div>
+</div>
+
+<script type="module">
+  import { enhancePullToRefresh } from '@moni-labs/ui';
+
+  const pull = enhancePullToRefresh(document.querySelector('#albums'), {
+    onRefresh: async () => {
+      await loadAlbums();
+      pull.setRefreshing(false);
+    },
+  });
+</script>
+```
+
 ### Follow an upload
 
 Start without a value and give it one as soon as you know. The percentage and what a screen reader hears follow it.
@@ -349,6 +380,23 @@ defineProps<{ photos?: File[]; uploaded?: number }>();
 </template>
 ```
 
+### Pull to refresh
+
+With `enhancePullToRefresh()`, the gesture pulls out the contained indicator and calls `onRefresh`. Call `setRefreshing(false)` when done.
+
+```ts
+import { enhancePullToRefresh } from '@moni-labs/ui';
+
+const feed = document.querySelector<HTMLElement>('#albums')!;
+const pull = enhancePullToRefresh(feed, {
+  threshold: 80,
+  onRefresh: async () => {
+    await loadAlbums();
+    pull.setRefreshing(false);
+  },
+});
+```
+
 ## Custom elements
 
 ### `<mn-progress>`
@@ -367,9 +415,11 @@ A line or a ring that fills up, flat or wavy.
 
 ### `<mn-loading-indicator>`
 
-A shape that keeps changing during short waits.
+A shape that keeps changing during short waits, or morphs with `value`.
 
 - `contained` (`boolean`): Inside a tinted circle.
+- `value` (`number`): Determinate progress (`0` to `max`). Omit for indeterminate morphing.
+- `max` (`number`, default `100`): Value at which determinate progress is complete.
 - `size` (`string`): How wide it is, from 24 to 240 px: any CSS length.
 - `label` (`string`): Text for screen readers. By default, the one of the language in use.
 
@@ -394,8 +444,20 @@ A line or a ring that fills up, flat or wavy.
 A shape that keeps changing during short waits.
 
 - `contained` (`boolean`): Inside a tinted circle.
+- `value` (`number`): Determinate progress (`0` to `max`). Omit for indeterminate morphing.
+- `max` (`number`, default `100`): Value at which determinate progress is complete.
 - `size` (`string`): How wide it is, from 24 to 240 px: any CSS length.
 - `label` (`string`): Text for screen readers. By default, the one of the language in use.
+
+### `<PullToRefresh>`
+
+Pulls down a contained loading indicator from the top to refresh content.
+
+- `refreshing` (`boolean`): Whether a refresh is currently active.
+- `threshold` (`number`, default `80`): Adjusted pull distance (px) before refreshing starts.
+- `disabled` (`boolean`): Disables the pull gesture.
+- `scrollTarget` (`string`): `id` of the scrollable element inside. By default, the container itself.
+- `onRefresh` (event, `(event: ElementEvent<HTMLElement>) => void`): Fired when the user releases past `threshold`.
 
 ## Classes and attributes
 
@@ -413,12 +475,17 @@ A shape that keeps changing during short waits.
 - `data-mn-contained` (`boolean`): On `.mn-loading-indicator`. Inside a tinted circle.
 - `--mn-loading-indicator-size` (`length`, default `48px`): How wide the loading indicator is, from 24 to 240px. In a button, as wide as its icon.
 - `.mn-loading-indicator-shape` (`class`): The shape that changes. Write it yourself if the page doesn’t use JavaScript.
+- `.mn-pull-to-refresh` (`class`): Container that pulls down a loading indicator from the top to refresh content.
+- `data-mn-refreshing` (`boolean`): On `.mn-pull-to-refresh`. Keeps the indicator visible while refreshing.
+- `data-mn-threshold` (`number`, default `80`): On `.mn-pull-to-refresh`. Adjusted pull distance in pixels before triggering a refresh.
+- `data-mn-disabled` (`boolean`): On `.mn-pull-to-refresh`. Disables the pull-to-refresh gesture.
 - `.mn-progress-active`, `.mn-progress-track`, `.mn-progress-ring` (`class`): The progress and the track of the line, and the drawing of the ring. They’re also created on their own; write them yourself if the page doesn’t use JavaScript.
 
 ## JavaScript
 
 - `enhanceProgress(el, options?)` (`() => void`): For the line and the ring, flat or wavy. It draws what’s missing inside and follows the value. Returns how to remove it.
-- `enhanceLoadingIndicator(el, options?)` (`() => void`): Adds the shape and the name, if they’re missing. Returns how to remove it.
+- `enhanceLoadingIndicator(el, options?)` (`LoadingIndicatorHandle`): Options: `value` and `max`. Adds the shape and the name, and drives determinate morphing. Returns how to remove it, with `getValue()` and `setValue(value)`.
+- `enhancePullToRefresh(el, options?)` (`PullToRefreshHandle`): Options: `threshold`, `refreshing`, `disabled`, `scrollTarget` and `onRefresh`. Returns how to remove it, with `isRefreshing()` and `setRefreshing(on)`.
 
 ## Notes
 

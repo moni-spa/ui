@@ -25,13 +25,17 @@ export type MoniButtonGroupElement = Emits<{
     resizing: 'standard' | 'flexible' | null;
     /** A button stays pressed until another one is. With a `name` or a value it is so already. */
     selectable: boolean;
+    /** Collapses buttons that do not fit into an automatic overflow menu. */
+    overflow: boolean;
+    /** Accessible label for the overflow trigger button. */
+    overflowLabel: string | null;
   };
 
 export const createButtonGroup = (prefix: string): (new () => MoniButtonGroupElement) =>
   choiceElement(prefix, {
     name: 'button-group',
     inner: sel('button', prefix),
-    look: { variant: String, size: String, shape: String, orientation: String, resizing: String },
+    look: { variant: String, size: String, shape: String, orientation: String, resizing: String, overflow: false, overflowLabel: String },
     enhance: (host) => enhanceButtonGroup(host, { prefix }),
   }) as new () => MoniButtonGroupElement;
 

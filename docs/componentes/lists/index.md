@@ -225,6 +225,27 @@ Drag a row to one side. On a keyboard, use the left and right arrow keys.
 </ul>
 ```
 
+### Reorder
+
+Drag a row by its handle, or move it with the keyboard using Alt and the up and down arrow keys.
+
+```html
+<div class="mn-list" data-mn-variant="segmented" data-mn-reorderable aria-label="Priorities">
+  <div class="mn-list-item" data-mn-value="tickets">
+    <span class="mn-list-drag-handle" aria-hidden="true"><svg>...</svg></span>
+    <span class="mn-list-item-body">
+      <span class="mn-list-item-headline">Confirm tickets</span>
+    </span>
+  </div>
+  <div class="mn-list-item" data-mn-value="hut">
+    <span class="mn-list-drag-handle" aria-hidden="true"><svg>...</svg></span>
+    <span class="mn-list-item-body">
+      <span class="mn-list-item-headline">Book mountain hut</span>
+    </span>
+  </div>
+</div>
+```
+
 ### With checkboxes
 
 When each row is a `<label>` with a checkbox or a radio button inside, the browser does the choosing: the row paints itself and the form sends its value.
@@ -275,6 +296,20 @@ const swipe = enhanceSwipeReveal(row, {
 });
 ```
 
+### Reorder rows
+
+With `reorderable`, each move fires `reorder` with the indices and the current order.
+
+```ts
+import { enhanceList } from '@moni-labs/ui';
+
+const list = document.querySelector<HTMLElement>('.mn-list')!;
+enhanceList(list, {
+  reorderable: true,
+  onReorder: ({ from, to, order }) => saveOrder(from, to, order),
+});
+```
+
 ## React and Vue
 
 ### `<List>`
@@ -292,7 +327,9 @@ Rows of the same kind. With `selectable` they are to choose from.
 - `check` (`"start" | "end"`): A check in the chosen rows, before or after their content, so that color is not the only sign.
 - `selectionTone` (`"primary" | "secondary"`, default `"secondary"`): Color of the chosen rows.
 - `arrows` (`boolean`): For rows that do something: the arrows go from one to another, and the Tab key only stops once.
+- `reorderable` (`boolean`): Rows can be reordered by dragging or with `Alt+ArrowUp` and `Alt+ArrowDown`.
 - `onChange` (event, `CustomEvent<ListDetail>`): A row has been chosen or left: `detail` has `item`, `selected` and the `values` of every chosen row.
+- `onReorder` (event, `CustomEvent<ListReorderDetail>`): A row has been moved to a new position: `detail` has `item`, `from`, `to` and `order`.
 - `as` (`component`): Another tag, or a component of the page, to draw it with: the link of a router, for example.
 
 In Vue, also: `v-model`, `v-model:value`, `v-model:values`.
@@ -367,6 +404,8 @@ One of the actions of a `SwipeReveal`.
 - `data-mn-check` (`"start" | "end"`): On `.mn-list`. A check in the chosen rows, so that color is not the only sign.
 - `data-mn-selection-tone` (`"primary"`): On `.mn-list`. The chosen ones, in a stronger color.
 - `data-mn-arrows` (`boolean`): On `.mn-list`. The arrows go from one action to the next, and Tab only stops once.
+- `data-mn-reorderable` (`boolean`): On `.mn-list`. Lets users reorder rows by dragging or with `Alt+↑` and `Alt+↓`.
+- `.mn-list-drag-handle` (`class`): Optional handle inside a row to start dragging without blocking the rest.
 - `data-mn-value` (`text`): On each row. Its value. Without it, its title is used.
 - `data-mn-selected` (`boolean`): On each row. Chosen from the start.
 - `data-mn-lines` (`"3"`): On each row. The height of three lines, when the detail takes two.
@@ -384,12 +423,13 @@ One of the actions of a `SwipeReveal`.
 
 ## JavaScript
 
-- `enhanceList(list, options?)` (`ListHandle`): Options: `selectable`, `multiple`, `selectionRequired`, `name` and `onChange`. Returns how to undo it, with `getValue()` and `setValue(values)`.
+- `enhanceList(list, options?)` (`ListHandle`): Options: `selectable`, `multiple`, `selectionRequired`, `reorderable`, `name`, `onChange` and `onReorder`. Returns how to undo it, with `getValue()` and `setValue(values)`.
 - `enhanceSwipeReveal(row, options?)` (`SwipeRevealHandle`): Options: `dismissible`, `threshold`, `overshoot`, `onReveal`, `onAction` and `onDismiss`. Returns how to undo it, with `reveal(side)`, which closes it without a side, and `reset()`.
 
 ## Events
 
 - `change` (`CustomEvent<ListDetail>`): On the list. A row has been chosen or left: `{ item, selected, values }`.
+- `reorder` (`CustomEvent<ListReorderDetail>`): On the list. A row has been moved to a new index: `{ item, from, to, order }`.
 - `reveal` (`CustomEvent<SwipeRevealDetail>`): On the row that slides. The actions of a side show: `{ side }`. When they hide, it is `null`.
 - `action` (`CustomEvent<SwipeActionDetail>`): An action has been pressed: `{ action, button, side }`. With `preventDefault()` the row stays open.
 - `dismiss` (`CustomEvent<SwipeDismissDetail>`): The row goes away: `{ side, finished }`. With `preventDefault()` it stays.

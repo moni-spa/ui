@@ -634,6 +634,39 @@
     border-end-end-radius: var(--mn-shape-lg);
   }
 
+  /* Horizontal quick-action row inside a menu (SegmentedMenuTokens) */
+  .mn-menu-group[data-mn-orientation='horizontal'] {
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .mn-menu-group[data-mn-orientation='horizontal']:not(:has(.mn-menu-item > span)) {
+    gap: 4px;
+  }
+
+  .mn-menu-group[data-mn-orientation='horizontal'] > .mn-menu-item {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 12px;
+  }
+
+  .mn-menu-group[data-mn-orientation='horizontal'] > .mn-menu-item:not(:has(> span)) {
+    padding: 12px 16px;
+  }
+
+  .mn-menu-group[data-mn-orientation='horizontal'] > .mn-menu-item:not(:disabled, [aria-disabled='true']):is(:hover, :focus-visible, :active) {
+    --_corner-above: var(--mn-shape-md);
+    --_corner-below: var(--mn-shape-md);
+  }
+
+  .mn-menu-group[data-mn-orientation='horizontal'] > .mn-menu-item:is([aria-checked='true'], [aria-selected='true']) {
+    --_corner-above: 24px;
+    --_corner-below: 24px;
+  }
+
   .mn-menu[data-mn-variant='vibrant'] {
     --_bg: var(--mn-color-tertiary-container);
     --_fg: var(--mn-color-on-tertiary-container);

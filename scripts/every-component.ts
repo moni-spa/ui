@@ -55,6 +55,8 @@ export const BEHAVIORS: Record<Behavior, string> = {
   drawerContainer: `<div class="mn-drawer-container" id="drawer-$"><nav class="mn-nav-drawer"><a class="mn-nav-drawer-item" href="#a">Inbox</a></nav><main><button type="button" class="mn-button" commandfor="drawer-$" command="--toggle">Menu</button></main></div>`,
   bottomSheet: `<dialog class="mn-sheet" data-mn-edge="bottom" data-mn-detents="half full" aria-label="Filters"><button type="button" class="mn-sheet-handle-button" aria-label="Resize"></button><div class="mn-sheet-content">Filters</div></dialog>`,
   toolbar: `<div class="mn-toolbar" data-mn-scroll-exit role="toolbar" aria-label="Edit"><button type="button" class="mn-icon-button" aria-label="Bold">B</button></div>`,
+  pullToRefresh: `<div class="mn-pull-to-refresh"><div>Feed</div></div>`,
+  scrollbar: `<div class="mn-scrollbar" style="block-size: 100px"><div>Item</div></div>`,
   form: `<form data-mn-validate>${FIELD}</form>`,
   field: `<div class="mn-field"><div class="mn-field-box"><input class="mn-field-input" type="password" id="field-$" placeholder=" "><label class="mn-field-label" for="field-$">Password</label><button type="button" class="mn-icon-button" data-mn-toggle-password aria-label="Show">*</button></div></div>`,
 };

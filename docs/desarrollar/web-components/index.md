@@ -4,7 +4,7 @@ Components that are written as one more tag, in any page.
 
 ## Import the ones you use
 
-One line for each tag. `<mn-switch>` weighs 2.6 KB; all of them together, 78 KB.
+One line for each tag. `<mn-switch>` weighs 2.6 KB; all of them together, 81 KB.
 
 ```js
 import '@moni-labs/ui/styles';
@@ -65,7 +65,7 @@ The page of each one has its attributes, its events and its examples.
 
 - [`<mn-shape>`](../../estilos/formas/index.md): One of the 35 expressive shapes.
 - [`<mn-icon>`](../../estilos/iconos/index.md): One of the registered icons, drawn as SVG.
-- [`<mn-loading-indicator>`](../../componentes/progress-indicators/index.md): A shape that keeps changing during short waits.
+- [`<mn-loading-indicator>`](../../componentes/progress-indicators/index.md): A shape that keeps changing during short waits, or morphs with `value`.
 - [`<mn-progress>`](../../componentes/progress-indicators/index.md): A line or a ring that fills up, flat or wavy.
 - [`<mn-seekbar>`](../../componentes/sliders/index.md): How far a song or a video has played. It fires `input` while seeking and `change` on letting go, both with a `SeekbarDetail`.
 - [`<mn-switch>`](../../componentes/switch/index.md): Turns one thing on or off. It fires `change` when it does.

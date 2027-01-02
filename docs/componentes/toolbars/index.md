@@ -156,6 +156,19 @@ Scroll through the email: the bar moves aside as you read. It returns on scrolli
 </div>
 ```
 
+### Overflow
+
+Move the slider to narrow the bar: actions that do not fit fold into a menu.
+
+```html
+<div class="mn-toolbar" data-mn-overflow data-mn-overflow-label="More actions" aria-label="Quick actions">
+  <button type="button" class="mn-button" data-mn-variant="text">Copy</button>
+  <button type="button" class="mn-button" data-mn-variant="text">Share</button>
+  <button type="button" class="mn-button" data-mn-variant="text">Archive</button>
+  <button type="button" class="mn-button" data-mn-variant="text">Delete</button>
+</div>
+```
+
 ### Only while something is chosen
 
 With `data-mn-hidden` it leaves the screen, and nobody gets to its actions by mistake.
@@ -219,6 +232,20 @@ const isStarred = ref(false);
 </template>
 ```
 
+### Automatic overflow menu
+
+With `data-mn-overflow`, the toolbar watches its width and folds actions that do not fit into a menu.
+
+```ts
+import { enhanceToolbar } from '@moni-labs/ui';
+
+const toolbar = document.querySelector<HTMLElement>('.mn-toolbar')!;
+enhanceToolbar(toolbar, {
+  overflow: true,
+  overflowLabel: 'More actions',
+});
+```
+
 ## React and Vue
 
 ### `<Toolbar>`
@@ -234,6 +261,8 @@ A bar with the actions of a screen.
 - `scrollExit` (`boolean`): Leaves on scrolling down and comes back on scrolling up.
 - `scrollTarget` (`string`): `id` of what is scrolled. By default, the box around the toolbar that scrolls, or the page.
 - `exitDirection` (`"start" | "end" | "bottom" | "top"`, default `"bottom"`): Side by which it leaves.
+- `overflow` (`boolean`): Collapses actions that do not fit into an automatic overflow menu.
+- `overflowLabel` (`string`): Accessible label for the overflow trigger button.
 
 ### `<ToolbarGroup>`
 
@@ -253,11 +282,13 @@ Actions of a `Toolbar` that go together.
 - `data-mn-scroll-exit` (`boolean`): On `.mn-toolbar`. It moves aside on scrolling down. It returns on scrolling up, or when the keyboard gets to it.
 - `data-mn-scroll-target` (`id`): On `.mn-toolbar`. What is scrolled; with it, `data-mn-scroll-exit` is not needed. Without it, the box around the bar that scrolls, or the page.
 - `data-mn-exit-direction` (`"bottom" | "top" | "start" | "end"`, default `"bottom"`): On `.mn-toolbar`. Side by which it leaves.
+- `data-mn-overflow` (`boolean`): On `.mn-toolbar`. Folds actions that do not fit into an automatic overflow menu.
+- `data-mn-overflow-label` (`text`, default `"More"`): On `.mn-toolbar`. Accessible label for the overflow trigger button.
 - `data-mn-hidden` (`boolean`): On `.mn-toolbar`. Your page hides it.
 
 ## JavaScript
 
-- `enhanceToolbar(el, options?)` (`() => void`): Options: `scrollExit`, `scrollTarget` (an element, `window` or an `id`) and `exitDirection`. Returns how to undo it.
+- `enhanceToolbar(el, options?)` (`() => void`): Options: `scrollExit`, `scrollTarget` (an element, `window` or an `id`), `exitDirection`, `overflow` and `overflowLabel`. Returns how to undo it.
 
 ## Notes
 

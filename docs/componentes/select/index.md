@@ -212,6 +212,7 @@ A field that opens a list to choose one option.
 - `helper` (`content`): Help under the field.
 - `error` (`content`): What is wrong with it. Without it, the browser says it when the form is sent.
 - `variant` (`"outlined" | "filled"`, default `"outlined"`): With a border or with color.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 - `onChange` (event, `CustomEvent<SelectDetail>`): Another option has been chosen.
@@ -240,6 +241,7 @@ A field to choose one of a few options, with the list of the browser.
 - `helper` (`content`): Help under the field.
 - `error` (`content`): What is wrong with it. Without it, the browser says it when the form is sent.
 - `variant` (`"outlined" | "filled"`, default `"outlined"`): With a border or with color.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 

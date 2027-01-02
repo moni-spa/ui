@@ -45,6 +45,7 @@
    * ========================================================================== */
   .mn-loading-indicator {
     --_size: var(--mn-loading-indicator-size, 48px);
+    --_value: var(--mn-progress-value, 0);
 
     flex-shrink: 0;
     display: inline-grid;
@@ -62,6 +63,36 @@
 
   .mn-loading-indicator-shape {
     inline-size: calc(var(--_size) * 38 / 48);
+  }
+
+  /* ==========================================================================
+   * PULL TO REFRESH: a contained loading indicator pulled out from the top
+   * ========================================================================== */
+  .mn-pull-to-refresh {
+    --_pull-y: 0px;
+    --_pull-scale: 0;
+    --_pull-opacity: 0;
+
+    position: relative;
+    overscroll-behavior-y: contain;
+  }
+
+  .mn-pull-to-refresh-indicator {
+    position: absolute;
+    inset-block-start: 0;
+    left: 50%;
+    z-index: var(--mn-z-sticky, 10);
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    translate: -50% calc(-100% + var(--_pull-y));
+    scale: var(--_pull-scale);
+    opacity: var(--_pull-opacity);
+    will-change: translate, scale, opacity;
+  }
+
+  .mn-pull-to-refresh[data-mn-refreshing] > .mn-pull-to-refresh-indicator {
+    pointer-events: auto;
   }
 
   /* ==========================================================================

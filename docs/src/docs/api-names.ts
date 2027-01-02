@@ -68,7 +68,7 @@ const EXPLAINED: ReadonlyArray<readonly [route: string, names: string]> = [
   [component('command-palette'), 'CommandItem'],
   [component('data-table'), 'DataTableColumn DataTableReason DataTableRow DataTableState SortDirection'],
   [component('date-time-pickers'), 'civilDate parseIsoDate toIsoDate DateInput'],
-  [component('lists'), 'SwipeActionDetail SwipeDismissDetail SwipeSide'],
+  [component('lists'), 'ListReorderDetail SwipeActionDetail SwipeDismissDetail SwipeSide'],
   [component('navigation-extras'), 'PaginatorState TreeOpenDetail'],
   [component('search'), 'SearchViewInputDetail'],
   [component('select'), 'Choice'],

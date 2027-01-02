@@ -1,8 +1,9 @@
-/** Toolbar: the arrows go through its actions, and it can leave while the page is scrolled down. */
+/** Toolbar: the arrows go through its actions, overflowing items fold into a menu, and it can leave on scroll. */
 import { isRtl, isTextEditable } from '../a11y/index.ts';
 import { claim, release } from '../enhancers/claim.ts';
+import { attachOverflow } from '../enhancers/overflow.ts';
 import { readOptions } from '../options.ts';
-import { dataAttr, type EnhanceOptions, getPrefix } from '../prefix.ts';
+import { dataAttr, type EnhanceOptions, getPrefix, sel } from '../prefix.ts';
 import { type Scroller, scrollerOf } from '../scroller.ts';
 import { clamp } from './math.ts';
 
@@ -13,6 +14,10 @@ export interface ToolbarOptions extends EnhanceOptions {
   scrollTarget?: HTMLElement | Window | string;
   /** Side by which it leaves. By default, `bottom`. */
   exitDirection?: 'bottom' | 'top' | 'start' | 'end';
+  /** Collapses actions that do not fit into an automatic overflow menu. */
+  overflow?: boolean;
+  /** Accessible label for the overflow trigger button. By default, `"More"`. */
+  overflowLabel?: string;
 }
 
 /** Where the arrows already do something. */
@@ -52,15 +57,29 @@ export function enhanceToolbar(toolbar: HTMLElement, options: ToolbarOptions = {
   const prefix = options.prefix ?? getPrefix();
   if (!claim(toolbar, 'toolbar')) return () => {};
   const stops = [followArrows(toolbar, prefix)];
-  const { scrollExit, exitDirection } = readOptions(
+  const { scrollExit, exitDirection, overflow, overflowLabel } = readOptions(
     toolbar,
     options,
     {
       scrollExit: options.scrollTarget !== undefined || toolbar.hasAttribute(dataAttr('scroll-target', prefix)),
       exitDirection: 'bottom',
+      overflow: false,
+      overflowLabel: String,
     },
     prefix,
   );
+  const isVertical =
+    toolbar.getAttribute(dataAttr('orientation', prefix)) === 'vertical' || toolbar.getAttribute('aria-orientation') === 'vertical';
+  if (overflow && !isVertical) {
+    const group = toolbar.querySelector<HTMLElement>(sel('toolbar-group', prefix)) ?? toolbar;
+    const btnSel = sel('button', prefix);
+    const ctrl = attachOverflow(group, {
+      items: () => Array.from(group.children).filter((el): el is HTMLElement => el instanceof HTMLElement && el.matches(btnSel)),
+      label: overflowLabel,
+      prefix,
+    });
+    stops.push(ctrl.dispose);
+  }
   if (scrollExit) stops.push(leaveOnScroll(toolbar, scrollerOf(toolbar, options.scrollTarget, prefix), exitDirection, prefix));
   return () => {
     for (const stop of stops) stop();

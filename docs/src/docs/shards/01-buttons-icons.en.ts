@@ -78,6 +78,14 @@ export const SHARD_01_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
             { label: 'Error', detail: '· deletes or cancels something' },
           ],
         },
+        {
+          title: 'Corner motion',
+          description: 'Press and hold each button to compare the spring curve with slight bounce against `effects`, without bounce.',
+          legend: [
+            { label: 'Spatial', detail: '· default, with elastic bounce' },
+            { label: 'Effects', detail: '· critically damped, no bounce' },
+          ],
+        },
       ],
       guidelines: [
         {
@@ -111,6 +119,7 @@ export const SHARD_01_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         'How much it stands out. `error` is for deleting or cancelling something.',
         'It is 32, 40, 56, 96 or 136px tall.',
         'Its corners at rest.',
+        'Curve of its corners when changing: `effects` changes without bounce.',
         'Makes it a button that stays chosen. It then changes color and shape. Your page changes it.',
         'On an icon of the button. With `on` it only shows while it is chosen; with `off`, the rest of the time.',
         'It is busy: the loading indicator takes the place of its icon.',
@@ -251,6 +260,8 @@ export const SHARD_01_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
       ['>Conciertos cerca de ti<', '>Concerts near you<'],
       ['>Este mes<', '>This month<'],
       ['>Gratis<', '>Free<'],
+      ['>Con rebote<', '>With bounce<'],
+      ['>Sin rebote<', '>No bounce<'],
     ],
   },
 
@@ -361,6 +372,7 @@ export const SHARD_01_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         'It is 32, 40, 56, 96 or 136px tall.',
         'Narrower or wider. Without it, it is as wide as it is tall.',
         'Its corners at rest.',
+        'Curve of its corners when changing: `effects` changes without bounce.',
         'Makes it a button that stays chosen. It then changes color and shape. Your page changes it.',
         'On an icon of the button. With `on` it only shows while it is chosen; with `off`, the rest of the time.',
         'It is busy: the loading indicator takes the place of its icon.',

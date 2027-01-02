@@ -13,6 +13,8 @@ import {
   enhanceList,
   enhanceMaskedField,
   enhanceMenu,
+  enhancePullToRefresh,
+  enhanceScrollbar,
   enhanceSearchView,
   enhanceSideSheet,
   enhanceSlideGroup,
@@ -26,6 +28,8 @@ import {
   type ListDetail,
   type ListHandle,
   openMorph,
+  type PullToRefreshHandle,
+  type ScrollbarOptions,
   type SearchViewHandle,
   type SearchViewOptions,
   sel,
@@ -82,19 +86,57 @@ interface ScrollProps {
   scrollExit?: boolean | undefined;
   scrollTarget?: string | undefined;
   exitDirection?: string | undefined;
+  overflow?: boolean | undefined;
+  overflowLabel?: string | undefined;
 }
 export const toolbar: Live<ScrollProps> = (main, props) =>
   restarting(
     props,
     () => enhanceToolbar(main),
-    (p) => `${p.scrollExit} ${p.scrollTarget} ${p.exitDirection}`,
+    (p) => `${p.scrollExit} ${p.scrollTarget} ${p.exitDirection} ${p.overflow} ${p.overflowLabel}`,
   );
 
-export const appBar: Live<{ scrollBehavior?: AppBarOptions['scrollBehavior']; scrollTarget?: string | undefined }> = (main, props) =>
+export const appBar: Live<{
+  scrollBehavior?: AppBarOptions['scrollBehavior'];
+  scrollTarget?: string | undefined;
+  overflow?: boolean | undefined;
+  overflowLabel?: string | undefined;
+}> = (main, props) =>
   restarting(
     props,
-    ({ scrollBehavior }) => scrollBehavior !== undefined && enhanceAppBar(main, { scrollBehavior }),
-    (p) => `${p.scrollBehavior} ${p.scrollTarget}`,
+    ({ scrollBehavior, overflow }) =>
+      (scrollBehavior !== undefined || overflow) && enhanceAppBar(main, { ...(scrollBehavior ? { scrollBehavior } : {}), overflow }),
+    (p) => `${p.scrollBehavior} ${p.scrollTarget} ${p.overflow} ${p.overflowLabel}`,
+  );
+
+export const pullToRefresh: Live<{
+  refreshing?: boolean | undefined;
+  threshold?: number | undefined;
+  disabled?: boolean | undefined;
+  scrollTarget?: string | undefined;
+}> = (main, props) => {
+  let handle!: PullToRefreshHandle;
+  const acts = restarting(
+    props,
+    ({ threshold, disabled, scrollTarget, refreshing }) =>
+      (handle = enhancePullToRefresh(main, { threshold, disabled, scrollTarget, refreshing })),
+    (p) => `${p.threshold} ${p.disabled} ${p.scrollTarget}`,
+  );
+  return {
+    update(next) {
+      acts.update(next);
+      if (next.refreshing !== undefined && next.refreshing !== handle.isRefreshing()) handle.setRefreshing(next.refreshing);
+    },
+    stop: acts.stop,
+  };
+};
+
+export const scrollbar: Live<Pick<ScrollbarOptions, 'orientation' | 'fade' | 'fadeDelay' | 'thumbMinLength'>> = (main, props) =>
+  restarting(
+    props,
+    ({ orientation, fade, fadeDelay, thumbMinLength }) =>
+      enhanceScrollbar(main, { orientation, fade, fadeDelay, thumbMinLength }),
+    (p) => `${p.orientation} ${p.fade} ${p.fadeDelay} ${p.thumbMinLength}`,
   );
 
 export const navBar: Live<{ scrollBehavior?: 'hide' | undefined; scrollTarget?: string | undefined }> = (main, props) =>
@@ -190,6 +232,7 @@ export const dataTable: Live<TableSource & { columnMenu?: boolean | undefined }>
 interface ChoosingProps {
   selectable?: boolean | undefined;
   arrows?: boolean | undefined;
+  reorderable?: boolean | undefined;
   value?: string | undefined;
   values?: readonly string[] | undefined;
   defaultValue?: string | undefined;
@@ -208,8 +251,8 @@ export const list: Live<ChoosingProps> = (main, props, memory) => {
   let handle: ListHandle | undefined;
   const acts = restarting(
     props,
-    ({ selectable, arrows }) => (handle = selectable || arrows ? enhanceList(main) : undefined),
-    (p) => `${p.selectable} ${p.arrows}`,
+    ({ selectable, arrows, reorderable }) => (handle = selectable || arrows || reorderable ? enhanceList(main) : undefined),
+    (p) => `${p.selectable} ${p.arrows} ${p.reorderable}`,
   );
   const write = () => {
     const wanted = chosenIn(latest.props.value, latest.props.values) ?? latest.memory.now.values;

@@ -50,6 +50,10 @@ export const SHARD_11_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
             { label: 'Menu', detail: '· things people use now and then' },
           ],
         },
+        {
+          title: 'Overflow',
+          description: 'Narrow the screen: the leading button and title stay visible while trailing actions fold into a menu.',
+        },
       ],
       guidelines: [
         {
@@ -101,6 +105,10 @@ export const SHARD_11_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
           title: 'In Vue',
           description: 'A `SearchBar` inside, with no title, turns it into a search bar.',
         },
+        {
+          title: 'Trailing actions that fold away',
+          description: 'With `overflow`, trailing actions that do not fit in the bar move into an automatic menu.',
+        },
       ],
       attributes: [
         'The bar. It stays at the top on scrolling down. Inside go the buttons and the title, or a `.mn-search-bar` in its place.',
@@ -113,9 +121,11 @@ export const SHARD_11_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         'On `.mn-app-bar`. On scrolling down it takes a color (`elevate`), it has none until then (`transparent`), only its buttons take it (`float`), it leaves and comes back on scrolling up (`hide`) or it shrinks into a small one (`compress`).',
         'On `.mn-app-bar`. What scrolls. Without it, the box around the bar or the page.',
         'On `.mn-app-bar`. How many pixels down it takes to notice.',
+        'On `.mn-app-bar`. Folds trailing actions that do not fit into an automatic overflow menu.',
+        'On `.mn-app-bar`. Accessible label for the overflow trigger button.',
       ],
       jsApi: [
-        'Options: `scrollBehavior`, `scrollTarget` (an element, `window` or an `id`) and `threshold`. Returns how to undo it.',
+        'Options: `scrollBehavior`, `scrollTarget` (an element, `window` or an `id`), `threshold`, `overflow` and `overflowLabel`. Returns how to undo it.',
       ],
       notes: [
         'With `compress`, repeat the title in the top row with `aria-hidden="true"`: it is the one that shows once the bar shrinks.',
@@ -261,6 +271,14 @@ export const SHARD_11_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
       ['aria-label="Título"', 'aria-label="Title"'],
       ['>Al inicio<', '>Start<'],
       ['>Centrado<', '>Center<'],
+      ['data-mn-overflow-label="Más acciones"', 'data-mn-overflow-label="More actions"'],
+      ['aria-label="Volver"', 'aria-label="Back"'],
+      ['aria-label="Buscar"', 'aria-label="Search"'],
+      ['aria-label="Destacar"', 'aria-label="Star"'],
+      ['aria-label="Archivar"', 'aria-label="Archive"'],
+      ['aria-label="Eliminar"', 'aria-label="Delete"'],
+      ['aria-label="Ancho de la barra"', 'aria-label="Bar width"'],
+      ["overflowLabel: 'Más acciones'", "overflowLabel: 'More actions'"],
       ['>Subtítulo<', '>Subtitle<'],
       ['aria-label="Subtítulo"', 'aria-label="Subtitle"'],
       ['>Con<', '>On<'],

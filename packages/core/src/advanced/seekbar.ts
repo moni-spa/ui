@@ -256,12 +256,15 @@ export function enhanceSeekbar(container: HTMLElement, options: SeekbarOptions =
   ro?.observe(container);
   for (const type of MEDIA_EVENTS) media?.addEventListener(type, kick);
 
+  const onLostCapture = (e: Event) => {
+    if (e.target === container) onPointerUp();
+  };
   const evs: Array<[string, EventListener]> = [
     ['pointerdown', onPointerDown as EventListener],
     ['pointermove', onPointerMove as EventListener],
     ['pointerup', onPointerUp],
     ['pointercancel', onPointerUp],
-    ['lostpointercapture', onPointerUp],
+    ['lostpointercapture', onLostCapture],
     ['keydown', onKeyDown as EventListener],
     ['focus', onFocus],
     ['blur', kick],

@@ -121,6 +121,15 @@ The button tells you what is going on: ready, working, sold out, or no way back.
 <button class="mn-button" data-mn-size="m" data-mn-variant="error">Cancel order</button>
 ```
 
+### Corner motion
+
+Press and hold each button to compare the spring curve with slight bounce against `effects`, without bounce.
+
+```html
+<button type="button" class="mn-button" data-mn-size="m">With bounce</button>
+<button type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="m" data-mn-shape-motion="effects">No bounce</button>
+```
+
 ### Save and wait
 
 While it is busy it cannot be pressed again.
@@ -190,6 +199,7 @@ A button, or a link that looks like one.
 - `variant` (`"error" | "text" | "outlined" | "filled" | "tonal" | "elevated"`, default `"filled"`): How much it stands out.
 - `size` (`"xs" | "s" | "m" | "l" | "xl"`, default `"s"`): Height: 32, 40, 56, 96 or 136 px.
 - `shape` (`"square" | "round"`): Corners at rest.
+- `shapeMotion` (`"spatial" | "effects"`): Motion curve for corner morphing: `effects` matches Compose without bounce.
 - `pressed` (`boolean`): With it, the button stays pressed or released, and says so.
 - `loading` (`boolean`): Something is on its way: it shows the loading indicator and takes no more clicks.
 - `href` (`string`): Makes it a link.
@@ -202,6 +212,7 @@ A button, or a link that looks like one.
 - `data-mn-variant` (`"filled" | "tonal" | "elevated" | "outlined" | "text" | "error"`, default `"filled"`): How much it stands out. `error` is for deleting or cancelling something.
 - `data-mn-size` (`"xs" | "s" | "m" | "l" | "xl"`, default `"s"`): It is 32, 40, 56, 96 or 136px tall.
 - `data-mn-shape` (`"round" | "square"`, default `"round"`): Its corners at rest.
+- `data-mn-shape-motion` (`"spatial" | "effects"`, default `"spatial"`): Curve of its corners when changing: `effects` changes without bounce.
 - `aria-pressed` (`"true" | "false"`): Makes it a button that stays chosen. It then changes color and shape. Your page changes it.
 - `data-mn-when` (`"on" | "off"`): On an icon of the button. With `on` it only shows while it is chosen; with `off`, the rest of the time.
 - `aria-busy` (`"true"`): It is busy: the loading indicator takes the place of its icon.

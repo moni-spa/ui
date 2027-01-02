@@ -332,6 +332,31 @@ export const SHARD_04_COMPONENTS: readonly ComponentDocDef[] = [
   <button class="mn-button mn-icon-button" aria-label="Eliminar"><svg>...</svg></button>
 </div>`,
         },
+        {
+          id: 'cmp-tb-overflow',
+          title: 'Desbordamiento',
+          description: 'Mueve el control para estrechar la barra: las acciones sobrantes se recogen en un menú.',
+          centered: false,
+          preview: `
+            <div style="display: grid; justify-items: center; inline-size: 100%">
+              <div id="cmp-tb-ov-box" style="inline-size: min(300px, 100%); max-inline-size: 100%; padding: 14px 16px; border: 1px dashed var(--mn-color-outline-variant); border-radius: 16px; background: var(--doc-demo-card)">
+                <div class="mn-toolbar" data-mn-overflow data-mn-overflow-label="Más acciones" aria-label="Acciones rápidas" style="inline-size: 100%">
+                  <button type="button" class="mn-button" data-mn-variant="text">${icon(ICONS.copy, 20)}<span>Copiar</span></button>
+                  <button type="button" class="mn-button" data-mn-variant="text">${icon(ICONS.share, 20)}<span>Compartir</span></button>
+                  <button type="button" class="mn-button" data-mn-variant="text">${icon(ICONS.archive, 20)}<span>Archivar</span></button>
+                  <button type="button" class="mn-button" data-mn-variant="text">${icon(ICONS.delete, 20)}<span>Eliminar</span></button>
+                </div>
+              </div>
+            </div>
+          `,
+          controls: `<mn-slider id="cmp-tb-ov-slider" value="300" min="180" max="480" aria-label="Ancho de la barra"></mn-slider>`,
+          code: `<div class="mn-toolbar" data-mn-overflow data-mn-overflow-label="Más acciones" aria-label="Acciones rápidas">
+  <button type="button" class="mn-button" data-mn-variant="text">Copiar</button>
+  <button type="button" class="mn-button" data-mn-variant="text">Compartir</button>
+  <button type="button" class="mn-button" data-mn-variant="text">Archivar</button>
+  <button type="button" class="mn-button" data-mn-variant="text">Eliminar</button>
+</div>`,
+        },
       ],
       guidelines: [
         {
@@ -462,6 +487,18 @@ const isStarred = ref(false);
   </Toolbar>
 </template>`,
         },
+        {
+          title: 'Acciones en menú automático',
+          description: 'Con `data-mn-overflow`, la barra observa su ancho y agrupa las acciones que no caben en un menú.',
+          lang: 'TS',
+          code: `import { enhanceToolbar } from '@moni-labs/ui';
+
+const toolbar = document.querySelector<HTMLElement>('.mn-toolbar')!;
+enhanceToolbar(toolbar, {
+  overflow: true,
+  overflowLabel: 'Más acciones',
+});`,
+        },
       ],
       attributes: [
         { name: '.mn-toolbar', type: 'clase', description: 'La barra. Es flotante si no se dice otra cosa. Necesita un `aria-label`.' },
@@ -474,10 +511,12 @@ const isStarred = ref(false);
         { name: 'data-mn-scroll-exit', type: 'booleano', description: 'En `.mn-toolbar`. Se aparta al bajar. Vuelve al subir, o al llegar a ella con el teclado.' },
         { name: 'data-mn-scroll-target', type: 'id', description: 'En `.mn-toolbar`. Lo que se desplaza; con él ya no hace falta `data-mn-scroll-exit`. Si no se dice, es la caja que la rodea o la página.' },
         { name: 'data-mn-exit-direction', type: '"bottom" | "top" | "start" | "end"', defaultVal: '"bottom"', description: 'En `.mn-toolbar`. Por dónde se aparta.' },
+        { name: 'data-mn-overflow', type: 'booleano', description: 'En `.mn-toolbar`. Recoge las acciones que no caben en un menú automático.' },
+        { name: 'data-mn-overflow-label', type: 'texto', defaultVal: '"More"', description: 'En `.mn-toolbar`. Nombre accesible del botón de desbordamiento.' },
         { name: 'data-mn-hidden', type: 'booleano', description: 'En `.mn-toolbar`. La esconde tu página.' },
       ],
       jsApi: [
-        { name: 'enhanceToolbar(el, options?)', type: '() => void', description: 'Opciones: `scrollExit`, `scrollTarget` (un elemento, `window` o un `id`) y `exitDirection`. Devuelve cómo quitarlo.' },
+        { name: 'enhanceToolbar(el, options?)', type: '() => void', description: 'Opciones: `scrollExit`, `scrollTarget` (un elemento, `window` o un `id`), `exitDirection`, `overflow` y `overflowLabel`. Devuelve cómo quitarlo.' },
       ],
       notes: [
         'La flotante no se coloca sola: ponla donde quieras con `position: sticky` o `fixed`.',
@@ -651,6 +690,12 @@ const isStarred = ref(false);
       const compact = container.querySelector<HTMLButtonElement>('#cmp-tb-collapse-btn');
       on(compact, 'click', () => compact?.setAttribute('aria-pressed', String(Boolean(bar?.toggleAttribute('data-mn-collapsed')))));
       on(container.querySelector<HTMLElement>('#cmp-tb-reset-btn'), 'click', () => scroller?.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      const ovBox = container.querySelector<HTMLElement>('#cmp-tb-ov-box');
+      const ovSlider = container.querySelector<HTMLElement & { valueAsNumber: number }>('#cmp-tb-ov-slider');
+      on(ovSlider, 'input', () => {
+        if (ovBox && ovSlider) ovBox.style.inlineSize = `min(${ovSlider.valueAsNumber}px, 100%)`;
+      });
 
       return () => disposers.forEach((d) => d());
     },

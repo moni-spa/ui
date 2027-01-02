@@ -35,14 +35,14 @@ import type { SliderDetail } from '@moni-labs/ui';
 - [Text fields](../../componentes/text-fields/index.md): `enhanceField`, `enhanceNumberField`
 - [Forms](../formularios/index.md): `enhanceForm`, `validateField`, `validateForm`
 - [Lists](../../componentes/lists/index.md): `enhanceList`, `enhanceSwipeReveal`
-- [Progress & loading](../../componentes/progress-indicators/index.md): `enhanceLoadingIndicator`, `enhanceProgress`
+- [Progress & loading](../../componentes/progress-indicators/index.md): `enhanceLoadingIndicator`, `enhanceProgress`, `enhancePullToRefresh`
 - [Navigation bar & rail](../../componentes/navigation-bar/index.md): `enhanceNavBar`, `enhanceNavRail`
 - [Verification code](../../componentes/otp-input/index.md): `enhanceOtpInput`
 - [Breadcrumb & stepper](../../componentes/navigation-extras/index.md): `enhancePaginator`, `enhanceStepper`, `enhanceTree`
+- [Layouts](../../componentes/layout-containers/index.md): `enhanceScrollbar`, `enhanceSlideGroup`, `enhanceSplitPane`
 - [Search](../../componentes/search/index.md): `enhanceSearchView`
 - [Sliders](../../componentes/sliders/index.md): `enhanceSeekbar`, `enhanceSlider`
 - [Select](../../componentes/select/index.md): `enhanceSelect`
-- [Layouts](../../componentes/layout-containers/index.md): `enhanceSlideGroup`, `enhanceSplitPane`
 - [Split buttons](../../componentes/split-buttons/index.md): `enhanceSplitButton`
 - [Tabs](../../componentes/tabs/index.md): `enhanceTabs`
 - [Toolbars](../../componentes/toolbars/index.md): `enhanceToolbar`
@@ -70,17 +70,18 @@ import type { SliderDetail } from '@moni-labs/ui';
 - [FAB menu](../../componentes/fab-menu/index.md): `FabMenuOptions`
 - [Forms](../formularios/index.md): `FieldValidationResult`
 - [Icons](../../estilos/iconos/index.md): `IconOptions`
-- [Lists](../../componentes/lists/index.md): `ListDetail`, `ListHandle`, `ListOptions`, `SwipeActionDetail`, `SwipeDismissDetail`, `SwipeRevealDetail`, `SwipeRevealHandle`, `SwipeRevealOptions`, `SwipeSide`
+- [Lists](../../componentes/lists/index.md): `ListDetail`, `ListHandle`, `ListOptions`, `ListReorderDetail`, `SwipeActionDetail`, `SwipeDismissDetail`, `SwipeRevealDetail`, `SwipeRevealHandle`, `SwipeRevealOptions`, `SwipeSide`
+- [Progress & loading](../../componentes/progress-indicators/index.md): `LoadingIndicatorHandle`, `LoadingIndicatorOptions`, `PullToRefreshHandle`, `PullToRefreshOptions`
 - [Shapes](../../estilos/formas/index.md): `M3EShapeData`, `M3EShapeName`
 - [Forms](../formularios/index.md): `Mask`
 - [Text fields](../../componentes/text-fields/index.md): `MaskedFieldDetail`, `MaskedFieldHandle`, `MaskedFieldOptions`, `NumberFieldDetail`, `NumberFieldHandle`, `NumberFieldOptions`, `NumberLimits`
 - [Navigation bar & rail](../../componentes/navigation-bar/index.md): `NavBarOptions`, `NavRailHandle`, `NavRailOptions`
 - [Verification code](../../componentes/otp-input/index.md): `OtpInputDetail`, `OtpInputHandle`, `OtpInputOptions`
 - [Breadcrumb & stepper](../../componentes/navigation-extras/index.md): `PaginatorDetail`, `PaginatorHandle`, `PaginatorOptions`, `PaginatorState`, `StepperDetail`, `StepperHandle`, `StepperOptions`, `TreeDetail`, `TreeHandle`, `TreeOpenDetail`, `TreeOptions`
+- [Layouts](../../componentes/layout-containers/index.md): `ScrollbarHandle`, `ScrollbarOptions`, `SlideGroupOptions`, `SplitPaneDetail`, `SplitPaneHandle`, `SplitPaneOptions`
 - [Search](../../componentes/search/index.md): `SearchViewDetail`, `SearchViewHandle`, `SearchViewInputDetail`, `SearchViewOptions`
 - [Sliders](../../componentes/sliders/index.md): `SeekbarDetail`, `SeekbarOptions`, `SliderDetail`, `SliderHandle`, `SliderOptions`
 - [Select](../../componentes/select/index.md): `SelectDetail`, `SelectHandle`, `SelectOptions`
-- [Layouts](../../componentes/layout-containers/index.md): `SlideGroupOptions`, `SplitPaneDetail`, `SplitPaneHandle`, `SplitPaneOptions`
 - [Snackbar](../../componentes/snackbar/index.md): `SnackbarCloseReason`, `SnackbarOptions`
 - [Tabs](../../componentes/tabs/index.md): `TabsDetail`, `TabsHandle`, `TabsOptions`
 - [Toolbars](../../componentes/toolbars/index.md): `ToolbarOptions`
@@ -117,13 +118,13 @@ import { Button, Dialog } from '@moni-labs/ui-vue';
 - [Menus](../../componentes/menus/index.md): `ContextMenu`, `Menu`, `MenuDivider`, `MenuGroup`, `MenuItem`
 - [Data table](../../componentes/data-table/index.md): `DataTable`, `Paginator`, `Table`
 - [Date & time](../../componentes/date-time-pickers/index.md): `DateField`, `DatePicker`, `ScrollField`, `TimePicker`
-- [Layouts](../../componentes/layout-containers/index.md): `DrawerContainer`, `SlideGroup`, `SplitPane`
+- [Layouts](../../componentes/layout-containers/index.md): `DrawerContainer`, `Scrollbar`, `SlideGroup`, `SplitPane`
 - [FABs](../../componentes/fabs/index.md): `Fab`
 - [FAB menu](../../componentes/fab-menu/index.md): `FabMenu`, `FabMenuItem`
 - [Icons](../../estilos/iconos/index.md): `Icon`, `registerIcons`
 - [Icon buttons](../../componentes/icon-buttons/index.md): `IconButton`
 - [Lists](../../componentes/lists/index.md): `List`, `ListExpand`, `ListItem`, `ListItemMedia`, `SwipeAction`, `SwipeReveal`
-- [Progress & loading](../../componentes/progress-indicators/index.md): `LoadingIndicator`, `Progress`
+- [Progress & loading](../../componentes/progress-indicators/index.md): `LoadingIndicator`, `Progress`, `PullToRefresh`
 - [Text fields](../../componentes/text-fields/index.md): `MaskedField`, `NumberField`, `TextField`
 - [Select](../../componentes/select/index.md): `NativeSelect`, `Select`, `SelectOption`
 - [Navigation bar & rail](../../componentes/navigation-bar/index.md): `NavBar`, `NavItem`, `NavRail`, `NavRailSection`

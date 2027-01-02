@@ -146,6 +146,8 @@ export interface CarouselOptions extends EnhanceOptions {
   gap?: number;
   /** After the last one comes the first. */
   loop?: boolean;
+  /** Scrolls endlessly in both directions, repeating items seamlessly when the end is reached. */
+  infinite?: boolean;
   /** Milliseconds between slides. Without it, it only moves when asked to. */
   autoplayMs?: number;
   /** How soon a flick stops: more is sooner. By default, 2.6. */
@@ -180,7 +182,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
   const track = container.querySelector<HTMLElement>(sel('carousel-track', prefix));
   if (!track || !claim(container, 'carousel')) return noop;
 
-  const { variant, orientation, index, itemWidth: preferred, loop, autoplayMs, wheel, ...given } = readOptions(
+  const { variant, orientation, index, itemWidth: preferred, loop, infinite, autoplayMs, wheel, ...given } = readOptions(
     container,
     options,
     {
@@ -190,6 +192,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
       itemWidth: 280,
       gap: Number,
       loop: false,
+      infinite: false,
       autoplayMs: 0,
       friction: 2.6,
       wheel: true,
@@ -202,6 +205,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
   const vertical = variant === 'fullscreen' && orientation === 'vertical';
   /** The browser is the one that scrolls: each item has its own size, or they go up and down. */
   const native = vertical || variant === 'uncontained-multi-aspect';
+  const mod = (n: number, m: number) => ((n % m) + m) % m;
 
   const enhancedAttr = dataAttr('enhanced', prefix);
   const draggingAttr = dataAttr('dragging', prefix);
@@ -221,7 +225,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
   const forget = (el: HTMLElement) => {
     written.get(el)?.forEach((name) => el.removeAttribute(name));
     written.delete(el);
-    for (const property of ['width', '--_item-natural-w', '--_fade']) el.style.removeProperty(property);
+    for (const property of ['width', 'order', '--_item-natural-w', '--_fade']) el.style.removeProperty(property);
   };
 
   write(container, 'role', 'region');
@@ -230,6 +234,37 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
 
   let items: HTMLElement[] = [];
   let count = 0;
+  /** Visual clones created only when `infinite` needs extra copies to keep the viewport seamless. */
+  const clones = new Set<HTMLElement>();
+  const cloneSource = new WeakMap<HTMLElement, HTMLElement>();
+  let pool: HTMLElement[] = [];
+  let firstAfterClone: HTMLElement | null = null;
+  let nativeSpan = 0;
+  let syncingClones = false;
+  const cyclic = () => Boolean(infinite && !native && count > 1);
+  const nativeInf = () => Boolean(infinite && native && count > 1);
+  const wraps = () => Boolean(loop || (infinite && count > 1));
+  const realIndexOf = (el: HTMLElement | null): number => (el ? items.indexOf(cloneSource.get(el) ?? el) : -1);
+  const clearClones = () => {
+    if (!clones.size) return;
+    syncingClones = true;
+    for (const c of clones) c.remove();
+    clones.clear();
+    firstAfterClone = null;
+    nativeSpan = 0;
+    pool = items;
+    syncingClones = false;
+  };
+  const makeClone = (src: HTMLElement): HTMLElement => {
+    const copy = src.cloneNode(true) as HTMLElement;
+    copy.removeAttribute('id');
+    for (const d of copy.querySelectorAll('[id]')) d.removeAttribute('id');
+    copy.setAttribute('aria-hidden', 'true');
+    copy.tabIndex = -1;
+    clones.add(copy);
+    cloneSource.set(copy, src);
+    return copy;
+  };
   /** Widths of the items at both ends of the step being drawn. */
   let wA: number[] = [];
   let wB: number[] = [];
@@ -258,11 +293,13 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
 
   /** Reads the items, and says whether they are not the ones it knew. */
   const collect = (): boolean => {
-    const now = Array.from(track.querySelectorAll<HTMLElement>(sel('carousel-item', prefix)));
+    const now = Array.from(track.querySelectorAll<HTMLElement>(sel('carousel-item', prefix))).filter((el) => !clones.has(el));
     const same = now.length === count && now.every((item, i) => item === items[i]);
     if (!same) {
+      clearClones();
       for (const item of items) if (!now.includes(item)) forget(item);
       items = now;
+      pool = now;
       count = now.length;
       wA = new Array<number>(count);
       wB = new Array<number>(count);
@@ -282,6 +319,53 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
   /** Width of every item while they all have the same one, which is also so for who asks for less motion. */
   let evenWidth = 0;
 
+  const measureSpan = () =>
+    nativeInf() && firstAfterClone && items[0]
+      ? vertical
+        ? firstAfterClone.offsetTop - items[0].offsetTop
+        : Math.abs(firstAfterClone.offsetLeft - items[0].offsetLeft)
+      : 0;
+
+  const syncPool = () => {
+    if (!infinite || count <= 1) {
+      clearClones();
+      pool = items;
+      return;
+    }
+    if (native) {
+      if (clones.size !== count * 2) {
+        clearClones();
+        syncingClones = true;
+        const before = items.map(makeClone);
+        const after = items.map(makeClone);
+        track.prepend(...before);
+        track.append(...after);
+        firstAfterClone = after[0] ?? null;
+        syncingClones = false;
+      }
+      nativeSpan = measureSpan();
+      return;
+    }
+    const visible = evenWidth ? Math.max(1, Math.ceil(cachedVw / stepPx)) : cachedArr.largeCount + cachedArr.mediumCount + cachedArr.smallCount;
+    const reps = Math.max(1, Math.ceil((visible + 1) / count));
+    if (pool.length === reps * count && (reps === 1 ? clones.size === 0 : clones.size === (reps - 1) * count)) return;
+    clearClones();
+    if (reps === 1) {
+      pool = items;
+      return;
+    }
+    syncingClones = true;
+    pool = [...items];
+    for (let r = 1; r < reps; r++) {
+      for (const src of items) {
+        const copy = makeClone(src);
+        track.append(copy);
+        pool.push(copy);
+      }
+    }
+    syncingClones = false;
+  };
+
   const measure = () => {
     // The items go over the padding that the page gives it, but they stop inside
     const { paddingLeft, paddingRight } = getComputedStyle(container);
@@ -295,12 +379,13 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
         : 0;
     stepPx = Math.max(80, (evenWidth || (variant === 'fullscreen' ? cachedVw : cachedArr.largeSize)) + gap);
     maxPos = Math.max(0, evenWidth ? (count * (evenWidth + gap) - gap - cachedVw) / stepPx : count - cachedArr.largeCount);
+    syncPool();
   };
 
   const along = vertical ? 'scrollTop' : 'scrollLeft';
   /** How much the browser has to scroll to put an item in front. */
   const startOf = (i: number): number => {
-    const first = items[0]!;
+    const first = (track.firstElementChild as HTMLElement | null) ?? items[0]!;
     const item = items[i]!;
     if (vertical) return item.offsetTop - first.offsetTop;
     const left = item.offsetLeft - first.offsetLeft;
@@ -310,14 +395,15 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
 
   /** The last item that can be in front: with it, the end is in view. */
   const last = (): number => {
+    if (cyclic() || nativeInf()) return Math.max(0, count - 1);
     if (!native) return Math.ceil(maxPos - 0.001);
     const end = items.findIndex((_, i) => startOf(i) >= room() - 1);
     return end < 0 ? Math.max(0, count - 1) : end;
   };
-  const indexAt = (at: number): number => (at > maxPos - 0.01 ? last() : Math.round(at));
+  const indexAt = (at: number): number => (cyclic() ? mod(Math.round(at), count) : at > maxPos - 0.01 ? last() : Math.round(at));
   const nearest = (scrolled: number): number => {
     const end = last();
-    if (scrolled >= room() - 1) return end;
+    if (!nativeInf() && scrolled >= room() - 1) return end;
     let best = 0;
     for (let i = 1; i <= end; i++) if (Math.abs(startOf(i) - scrolled) < Math.abs(startOf(best) - scrolled)) best = i;
     return best;
@@ -343,7 +429,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
   const updateButtons = () => {
     for (const [button, end] of [[prevBtn, 0], [nextBtn, last()]] as const) {
       if (!button) continue;
-      if (!loop && focal === end) button.setAttribute('aria-disabled', 'true');
+      if (!wraps() && focal === end) button.setAttribute('aria-disabled', 'true');
       else button.removeAttribute('aria-disabled');
     }
   };
@@ -390,21 +476,52 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
     return off;
   };
 
+  const bound = (v: number) => (cyclic() ? v : clamp(v, 0, maxPos));
+  const paint = (el: HTMLElement, w: number, natStr: string, fade: string, order = '') => {
+    const st = el.style;
+    if (order) st.order = order;
+    st.width = `${w.toFixed(2)}px`;
+    st.setProperty('--_item-natural-w', natStr);
+    st.setProperty('--_fade', fade);
+  };
+
   const render = () => {
     const arr = cachedArr;
-    const clampedPos = clamp(pos, 0, maxPos);
     const rtlSign = cachedRtl ? 1 : -1;
+    const largeW = variant === 'fullscreen' ? cachedVw : arr.largeSize;
+    const sW = Math.max(40, arr.smallSize || 48);
+    const natStr = `${(evenWidth || largeW).toFixed(1)}px`;
+    const fadeLo = (variant === 'fullscreen' ? 0 : sW) * 1.15;
+    const fadeSpan = Math.max(1, largeW - fadeLo);
+    const fadeFor = (w: number) => (evenWidth || variant === 'fullscreen' ? '1' : clamp((w - fadeLo) / fadeSpan, 0, 1).toFixed(2));
+
+    if (cyclic()) {
+      const P = pool.length;
+      const k0 = Math.floor(pos);
+      const frac = pos - k0;
+      const centered = !evenWidth && variant === 'hero-centered' && arr.smallCount >= 2;
+      const lead = centered ? 1 : 0;
+      const mW = Math.max(40, arr.mediumSize || sW);
+      const slotW = (r: number) =>
+        evenWidth || (variant === 'fullscreen' ? cachedVw : centered ? (r === 0 ? largeW : sW) : r >= 0 && r < arr.largeCount ? largeW : arr.mediumCount > 0 && r === arr.largeCount ? mW : sW);
+
+      for (let s = 0; s < P; s++) {
+        const r0 = s - lead;
+        const w0 = slotW(r0);
+        const w = frac > 1e-4 ? w0 + (slotW(r0 - 1) - w0) * frac : w0;
+        paint(pool[mod(k0 - lead + s, P)]!, w, natStr, fadeFor(w), String(s));
+      }
+
+      track.style.transform = `translate3d(${(rtlSign * frac * (slotW(-lead - 1) + gap)).toFixed(2)}px, 0, 0)`;
+      return;
+    }
+
+    const clampedPos = clamp(pos, 0, maxPos);
     let leadingOffset: number;
 
     if (evenWidth) {
-      const uStr = `${evenWidth.toFixed(1)}px`;
       leadingOffset = clampedPos * (evenWidth + gap);
-      for (let i = 0; i < count; i++) {
-        const s = items[i]!.style;
-        s.width = uStr;
-        s.setProperty('--_item-natural-w', uStr);
-        s.setProperty('--_fade', '1');
-      }
+      for (let i = 0; i < count; i++) paint(items[i]!, evenWidth, natStr, '1');
     } else {
       const maxK = Math.max(0, Math.floor(maxPos));
       const k0 = clamp(Math.floor(clampedPos), 0, maxK);
@@ -414,17 +531,9 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
       const blend = frac > 1e-4 && k1 !== k0;
       leadingOffset = blend ? off0 + (fillAnchor(wB, k1) - off0) * frac : off0;
 
-      const largeW = variant === 'fullscreen' ? cachedVw : arr.largeSize;
-      const natStr = `${largeW.toFixed(1)}px`;
-      const fadeLo = (variant === 'fullscreen' ? 0 : arr.smallSize || 48) * 1.15;
-      const fadeSpan = Math.max(1, largeW - fadeLo);
-
       for (let i = 0; i < count; i++) {
         const w = blend ? wA[i]! + (wB[i]! - wA[i]!) * frac : wA[i]!;
-        const s = items[i]!.style;
-        s.width = `${w.toFixed(2)}px`;
-        s.setProperty('--_item-natural-w', natStr);
-        s.setProperty('--_fade', variant === 'fullscreen' ? '1' : clamp((w - fadeLo) / fadeSpan, 0, 1).toFixed(2));
+        paint(items[i]!, w, natStr, fadeFor(w));
       }
     }
 
@@ -442,11 +551,15 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
   };
 
   const applyRubberBand = (raw: number): number => {
-    if (raw >= 0 && raw <= maxPos) return raw;
+    if (cyclic() || (raw >= 0 && raw <= maxPos)) return raw;
     const edge = raw < 0 ? 0 : maxPos;
     const over = Math.abs(raw - edge);
     const maxOver = Math.min(0.45, (cachedVw * 0.18) / stepPx);
     return edge + Math.sign(raw - edge) * maxOver * (1 - Math.exp((-over * 0.55) / Math.max(0.05, maxOver)));
+  };
+
+  const normalizePos = () => {
+    if (cyclic() && pool.length > 0) pos = mod(freeScroll ? pos : Math.round(pos), pool.length);
   };
 
   const tick = (now: number) => {
@@ -458,11 +571,12 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
       vel *= Math.exp(-friction * dt);
       pos += vel * dt;
       if (freeScroll) {
-        if (pos < 0 || pos > maxPos) {
+        if (!cyclic() && (pos < 0 || pos > maxPos)) {
           targetPos = clamp(pos, 0, maxPos);
           animMode = 2;
         } else if (Math.abs(vel) < 0.04) {
           stopAnim();
+          normalizePos();
           render();
           emitSelect(indexAt(pos));
           return;
@@ -470,7 +584,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
       } else {
         const dist = targetPos - pos;
         const handoff = Math.max(0.18, Math.abs(vel) * ((2 * springD) / Math.sqrt(springK)));
-        if (pos < 0 || pos > maxPos || dist * vel <= 0 || Math.abs(dist) <= handoff || Math.abs(vel) < 0.9) {
+        if ((!cyclic() && (pos < 0 || pos > maxPos)) || dist * vel <= 0 || Math.abs(dist) <= handoff || Math.abs(vel) < 0.9) {
           animMode = 2;
         }
       }
@@ -489,6 +603,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
       if (Math.abs(pos - targetPos) < 0.002 && Math.abs(vel) < 0.02) {
         pos = targetPos;
         stopAnim();
+        normalizePos();
         render();
         emitSelect(indexAt(pos));
         return;
@@ -501,7 +616,8 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
   const startAnim = (mode: 1 | 2, target: number, initialVel = vel, k = 260, d = 0.9) => {
     stopAnim();
     if (prefersReducedMotion()) {
-      pos = clamp(target, 0, maxPos);
+      pos = bound(target);
+      normalizePos();
       render();
       emitSelect(indexAt(pos));
       return;
@@ -517,7 +633,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
 
   const resolveIndex = (next: number): number => {
     const end = last();
-    return loop && end > 0 ? ((next % (end + 1)) + end + 1) % (end + 1) : clamp(next, 0, end);
+    return wraps() && end > 0 ? mod(next, end + 1) : clamp(next, 0, end);
   };
 
   const goTo: CarouselHandle['goTo'] = (next, { instant = false, silent = false } = {}) => {
@@ -532,6 +648,18 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
         [vertical ? 'top' : 'left']: !vertical && cachedRtl ? -to : to,
         behavior: jump ? 'instant' : 'smooth',
       });
+    } else if (cyclic()) {
+      if (jump) {
+        stopAnim();
+        pos = idx;
+        render();
+      } else {
+        const base = animMode ? targetPos : pos;
+        const cur = mod(Math.round(base), count);
+        let delta = mod(idx - cur, count);
+        if (delta > count / 2) delta -= count;
+        startAnim(2, Math.round(base) + delta, vel, 360, 0.88);
+      }
     } else if (jump) {
       stopAnim();
       pos = Math.min(idx, maxPos);
@@ -541,9 +669,30 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
     }
   };
 
+  const stepBy = (delta: number) => {
+    if (!cyclic()) {
+      goTo(focal + delta);
+      return;
+    }
+    const base = animMode ? targetPos : pos;
+    const nextPos = Math.round(base) + delta;
+    emitSelect(mod(nextPos, count));
+    if (prefersReducedMotion()) {
+      stopAnim();
+      pos = mod(nextPos, pool.length);
+      render();
+    } else {
+      startAnim(2, nextPos, vel, 360, 0.88);
+    }
+  };
+
   /** Whether an item is in full view, or will be when the carousel stops. */
   const inView = (i: number): boolean => {
     const at = animMode ? targetPos : pos;
+    if (cyclic()) {
+      const dist = mod(i - Math.round(at), count);
+      return evenWidth ? dist * stepPx + evenWidth < cachedVw + 1 : dist < cachedArr.largeCount;
+    }
     return evenWidth
       ? i > at - 0.01 && (i - at) * stepPx + evenWidth < cachedVw + 1
       : i > at - 0.01 && i < at + cachedArr.largeCount - 0.01;
@@ -553,14 +702,14 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
     if (e.pointerType !== 'touch' && e.button) return;
     if (animMode) {
       stopAnim();
-      if (!freeScroll) focal = clamp(Math.round(pos), 0, Math.round(maxPos));
+      if (!freeScroll) focal = cyclic() ? mod(Math.round(pos), count) : clamp(Math.round(pos), 0, Math.round(maxPos));
     }
   };
 
   const onPointerUpCatch = () => {
     if (dragging || animMode || freeScroll) return;
-    const nearest = clamp(Math.round(pos), 0, maxPos);
-    if (Math.abs(pos - nearest) > 0.005) startAnim(2, nearest, 0);
+    const nearestPos = bound(Math.round(pos));
+    if (Math.abs(pos - nearestPos) > 0.005) startAnim(2, nearestPos, 0);
   };
 
   const interactiveSel = `${sel('carousel-prev', prefix)}, ${sel('carousel-next', prefix)}, input, textarea, select, [contenteditable]`;
@@ -569,8 +718,19 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
   let settleTimer: ReturnType<typeof setTimeout> | undefined;
   /** Where the mouse holds it. Safari scrolls on its own when the mouse goes past the edge. */
   let held = 0;
+  const recenterNative = () => {
+    if (!nativeInf() || nativeSpan <= 0) return;
+    const sign = !vertical && cachedRtl ? -1 : 1;
+    const cur = track[along] * sign;
+    const shift = cur < nativeSpan * 0.5 ? nativeSpan * sign : cur >= nativeSpan * 1.5 ? -nativeSpan * sign : 0;
+    if (!shift) return;
+    track[along] += shift;
+    dragStartPos += shift;
+    held += shift;
+  };
   /** Once the browser has stopped scrolling, it says which item is in front. */
   const settle = () => {
+    recenterNative();
     clearTimeout(settleTimer);
     if (dragging) {
       track[along] = held;
@@ -597,6 +757,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
     onMove: (d) => {
       held = dragStartPos - (vertical ? d.dy : d.dx);
       track[along] = held;
+      recenterNative();
     },
     onEnd: (d) => {
       // Let go past the edge, Safari may have scrolled it since the last move
@@ -638,27 +799,32 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
       if (prefersReducedMotion()) {
         const moved = pos - dragStartPos;
         const step = Math.abs(moved) >= 0.5 ? Math.round(moved) : Math.abs(dx) > stepPx * 0.2 ? (dx < 0 ? 1 : -1) : 0;
-        pos = clamp(freeScroll ? pos : resolveIndex(Math.round(dragStartPos) + step), 0, maxPos);
+        pos = bound(freeScroll ? pos : cyclic() ? Math.round(dragStartPos) + step : resolveIndex(Math.round(dragStartPos) + step));
+        normalizePos();
         render();
         emitSelect(indexAt(pos));
         return;
       }
 
       if (freeScroll) {
-        if (pos < 0 || pos > maxPos) startAnim(2, clamp(pos, 0, maxPos), velItems * 0.4);
-        else if (Math.abs(velItems) > 0.25) startAnim(1, clamp(pos + velItems / friction, 0, maxPos), velItems);
-        else emitSelect(indexAt(pos));
+        if (!cyclic() && (pos < 0 || pos > maxPos)) startAnim(2, clamp(pos, 0, maxPos), velItems * 0.4);
+        else if (Math.abs(velItems) > 0.25) startAnim(1, bound(pos + velItems / friction), velItems);
+        else {
+          normalizePos();
+          render();
+          emitSelect(indexAt(pos));
+        }
         return;
       }
 
-      if (loop && maxPos > 0) {
+      if (!cyclic() && loop && maxPos > 0) {
         if ((pos < -0.18 && velItems <= 0) || (dragStartPos <= 0.01 && velItems < -2.2)) { goTo(Math.round(maxPos)); return; }
         if ((pos > maxPos + 0.18 && velItems >= 0) || (dragStartPos >= maxPos - 0.01 && velItems > 2.2)) { goTo(0); return; }
       }
 
-      const target = clamp(Math.round(pos + velItems / friction), 0, maxPos);
-      emitSelect(target);
-      const overscrolled = pos < 0 || pos > maxPos;
+      const target = bound(Math.round(pos + velItems / friction));
+      emitSelect(indexAt(target));
+      const overscrolled = !cyclic() && (pos < 0 || pos > maxPos);
       if (!overscrolled && Math.abs(velItems) >= 1.2 && Math.abs(target - pos) > 0.35) {
         startAnim(1, target, velItems);
       } else {
@@ -668,13 +834,13 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
     onCancel: () => {
       dragging = false;
       container.removeAttribute(draggingAttr);
-      startAnim(2, freeScroll ? clamp(pos, 0, maxPos) : clamp(Math.round(pos), 0, maxPos), 0);
+      startAnim(2, bound(freeScroll ? pos : Math.round(pos)), 0);
     },
     onTap: (d) => {
       const t = d.originalEvent.target as Element | null;
       if (t?.closest?.('button, a, input, textarea, select, [contenteditable]')) return;
       const itemEl = t?.closest?.<HTMLElement>(sel('carousel-item', prefix));
-      const idx = itemEl && track.contains(itemEl) ? items.indexOf(itemEl) : -1;
+      const idx = itemEl && track.contains(itemEl) ? realIndexOf(itemEl) : -1;
       if (idx >= 0 && !freeScroll && !inView(idx)) goTo(idx);
     },
   };
@@ -682,7 +848,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
   const disposeGesture = createGestureRecognizer(container, native ? scrollGesture : slideGesture);
 
   const onWheel = (e: WheelEvent) => {
-    if (!wheel || maxPos <= 0) return;
+    if (!wheel || (!cyclic() && maxPos <= 0)) return;
     const isHoriz = Math.abs(e.deltaX) > Math.abs(e.deltaY);
     if (!isHoriz && !(e.shiftKey && Math.abs(e.deltaY) > 0)) return;
     cachedRtl = isRtl(container);
@@ -690,11 +856,11 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
     if (e.deltaMode === 1) delta *= 40;
     else if (e.deltaMode === 2) delta *= cachedVw;
     const signed = cachedRtl ? -delta : delta;
-    if (!loop && ((signed < 0 && pos <= 0.001) || (signed > 0 && pos >= maxPos - 0.001))) return;
+    if (!wraps() && ((signed < 0 && pos <= 0.001) || (signed > 0 && pos >= maxPos - 0.001))) return;
 
     e.preventDefault();
     stopAnim();
-    pos = clamp(pos + signed / stepPx, 0, maxPos);
+    pos = bound(pos + signed / stepPx);
     render();
     if (wheelTimer !== null) clearTimeout(wheelTimer);
     if (freeScroll) {
@@ -702,7 +868,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
     } else {
       wheelTimer = setTimeout(() => {
         wheelTimer = null;
-        const snapped = clamp(Math.round(pos), 0, maxPos);
+        const snapped = bound(Math.round(pos));
         emitSelect(indexAt(snapped));
         startAnim(2, snapped, 0);
       }, 140);
@@ -717,12 +883,14 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
     if (at < 0 || (e.target as Element).closest('input, textarea, select, audio, video, [contenteditable]')) return;
     const forward = vertical ? 'ArrowDown' : isRtl(container) ? 'ArrowLeft' : 'ArrowRight';
     const back = vertical ? 'ArrowUp' : isRtl(container) ? 'ArrowRight' : 'ArrowLeft';
-    const to = e.key === forward ? at + 1 : e.key === back ? at - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? count - 1 : null;
+    const dir = e.key === forward ? 1 : e.key === back ? -1 : 0;
+    const to = dir ? at + dir : e.key === 'Home' ? 0 : e.key === 'End' ? count - 1 : null;
     if (to === null) return;
     e.preventDefault();
-    const next = loop ? (to + count) % count : clamp(to, 0, count - 1);
+    const next = wraps() ? mod(to, count) : clamp(to, 0, count - 1);
     items[next]!.focus({ preventScroll: true });
-    goTo(Math.min(next, last()));
+    if (cyclic() && dir) stepBy(dir);
+    else goTo(Math.min(next, last()));
   };
 
   /** Tab can lead to a link that is out of view. With the pointer it stays still, so as not to slip away. */
@@ -737,9 +905,17 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
     container.scrollLeft = 0;
     container.scrollTop = 0;
   };
+  const onCloneClick = (e: MouseEvent) => {
+    const item = (e.target as Element | null)?.closest<HTMLElement>(sel('carousel-item', prefix));
+    const src = item && cloneSource.get(item);
+    if (!src) return;
+    e.preventDefault();
+    e.stopPropagation();
+    src.click();
+  };
 
-  const onPrevClick = () => goTo(focal - 1);
-  const onNextClick = () => goTo(focal + 1);
+  const onPrevClick = () => stepBy(-1);
+  const onNextClick = () => stepBy(1);
   prevBtn?.addEventListener('click', onPrevClick);
   nextBtn?.addEventListener('click', onNextClick);
 
@@ -753,7 +929,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
   const startAutoplay = () => {
     if (autoplayMs > 0 && !prefersReducedMotion() && autoplayTimer === null) {
       autoplayTimer = setInterval(() => {
-        if (!dragging) goTo(focal + 1);
+        if (!dragging) stepBy(1);
       }, Math.max(1200, autoplayMs));
     }
   };
@@ -763,11 +939,19 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
   for (const [ev, fn] of autoEvs) container.addEventListener(ev, fn);
   if (autoplayMs > 0) startAutoplay();
 
+  let nativeCentered = false;
   const refresh = () => {
     if (!native) {
       measure();
-      pos = clamp(pos, 0, maxPos);
+      if (!cyclic()) pos = clamp(pos, 0, maxPos);
       render();
+    } else if (nativeInf()) {
+      cachedRtl = isRtl(container);
+      syncPool();
+      if (!nativeCentered && nativeSpan > 0) {
+        nativeCentered = true;
+        track[along] = (!vertical && cachedRtl ? -1 : 1) * nativeSpan;
+      }
     }
     updateButtons();
   };
@@ -781,8 +965,9 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
     typeof MutationObserver === 'undefined'
       ? null
       : new MutationObserver(() => {
-          if (!collect()) return;
+          if (syncingClones || !collect()) return;
           stopAnim();
+          nativeCentered = false;
           refresh();
         });
   mo?.observe(track, { childList: true, characterData: true, subtree: true });
@@ -795,6 +980,7 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
     container.addEventListener('wheel', onWheel, { passive: false });
     container.addEventListener('scroll', holdStill);
   }
+  if (infinite) track.addEventListener('click', onCloneClick);
   container.addEventListener('keydown', onKeyDown);
   container.addEventListener('focusin', onFocusIn);
   refresh();
@@ -820,9 +1006,11 @@ export function enhanceCarousel(container: HTMLElement, options: CarouselOptions
     container.removeEventListener('keydown', onKeyDown);
     container.removeEventListener('focusin', onFocusIn);
     track.removeEventListener('scroll', settle);
+    track.removeEventListener('click', onCloneClick);
     disposeGesture();
     ro?.disconnect();
     mo?.disconnect();
+    clearClones();
     for (const el of Array.from(written.keys())) forget(el);
     for (const property of ['transform', 'gap']) track.style.removeProperty(property);
     prevBtn?.removeAttribute('aria-disabled');

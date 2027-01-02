@@ -77,8 +77,12 @@ export { type DateFieldDetail, type DateFieldHandle, type DateFieldOptions, enha
 export { type DatePickerDetail, type DatePickerHandle, type DatePickerOptions, enhanceDatePicker } from './advanced/date-picker.ts';
 export { type DrawerContainerHandle, type DrawerContainerOptions, enhanceDrawerContainer } from './advanced/drawer-container.ts';
 export { enhanceFabMenu, type FabMenuOptions } from './enhancers/fab-menu.ts';
-export { enhanceList, type ListDetail, type ListHandle, type ListOptions } from './enhancers/list.ts';
-export { enhanceLoadingIndicator } from './enhancers/loading-indicator.ts';
+export { enhanceList, type ListDetail, type ListHandle, type ListOptions, type ListReorderDetail } from './enhancers/list.ts';
+export {
+  enhanceLoadingIndicator,
+  type LoadingIndicatorHandle,
+  type LoadingIndicatorOptions,
+} from './enhancers/loading-indicator.ts';
 export { enhanceMenu, type MenuDetail, type MenuOptions } from './enhancers/menu.ts';
 export { enhanceMorph, type MorphOptions, openMorph } from './overlays/morph.ts';
 export { enhanceNavBar, type NavBarOptions } from './enhancers/nav-bar.ts';
@@ -99,6 +103,16 @@ export {
   type PaginatorState,
 } from './advanced/paginator.ts';
 export { enhanceProgress } from './enhancers/progress.ts';
+export {
+  enhancePullToRefresh,
+  type PullToRefreshHandle,
+  type PullToRefreshOptions,
+} from './advanced/pull-to-refresh.ts';
+export {
+  enhanceScrollbar,
+  type ScrollbarHandle,
+  type ScrollbarOptions,
+} from './advanced/scrollbar.ts';
 export { installPress } from './enhancers/press.ts';
 export {
   enhanceScrollField,

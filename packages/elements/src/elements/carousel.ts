@@ -19,6 +19,8 @@ export type MoniCarouselElement = Emits<{
     orientation: 'horizontal' | 'vertical';
     /** After the last one comes the first. */
     loop: boolean;
+    /** Scrolls endlessly in both directions, repeating items seamlessly. */
+    infinite: boolean;
     /** Milliseconds between slides. Without it, it only moves when asked to. */
     autoplayMs: number | null;
     /** Width to aim for in the large items, in pixels. */
@@ -38,6 +40,7 @@ export function createCarousel(prefix: string): new () => MoniCarouselElement {
       variant: 'multi-browse',
       orientation: 'horizontal',
       loop: false,
+      infinite: false,
       autoplayMs: Number,
       itemWidth: 280,
       gap: Number,
@@ -48,6 +51,7 @@ export function createCarousel(prefix: string): new () => MoniCarouselElement {
     declare variant: CarouselVariant;
     declare orientation: 'horizontal' | 'vertical';
     declare loop: boolean;
+    declare infinite: boolean;
     declare autoplayMs: number | null;
     declare itemWidth: number;
     declare gap: number | null;
@@ -72,10 +76,10 @@ export function createCarousel(prefix: string): new () => MoniCarouselElement {
     protected setup(): void {
       this.classList.add(cls('carousel', prefix));
       this.reflect('variant', 'orientation');
-      const { variant, orientation, loop, itemWidth, friction, wheel } = this;
+      const { variant, orientation, loop, infinite, itemWidth, friction, wheel } = this;
       const [autoplayMs, gap] = [this.autoplayMs ?? undefined, this.gap ?? undefined];
       const index = this._index ?? this.numberIn('index') ?? 0;
-      const handle = enhanceCarousel(this, { variant, orientation, index, loop, autoplayMs, itemWidth, gap, friction, wheel, prefix });
+      const handle = enhanceCarousel(this, { variant, orientation, index, loop, infinite, autoplayMs, itemWidth, gap, friction, wheel, prefix });
       this._handle = handle;
       this._disposers.push(() => {
         // Set up again, it stays where it was

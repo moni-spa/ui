@@ -470,4 +470,144 @@ describe('Expressive Carousel continuous physics & keyline morphing', () => {
     expect(changes).toEqual([2]);
     el.remove();
   });
+
+  test('touch drag ignores bubbling lostpointercapture from child item during capture handoff', () => {
+    const car = makeCarousel(6, 'hero');
+    const item = car.querySelector<HTMLElement>('.mn-carousel-item')!;
+    const handle = enhanceCarousel(car);
+
+    const pe = (type: string, x: number) =>
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 7,
+        pointerType: 'touch',
+        isPrimary: true,
+        clientX: x,
+        clientY: 100,
+      });
+
+    item.dispatchEvent(pe('pointerdown', 400));
+    window.dispatchEvent(pe('pointermove', 370));
+    expect(car.hasAttribute('data-mn-dragging')).toBe(true);
+
+    // Browser releases implicit touch capture on the child when container claims capture
+    item.dispatchEvent(pe('lostpointercapture', 350));
+    expect(car.hasAttribute('data-mn-dragging')).toBe(true);
+
+    window.dispatchEvent(pe('pointermove', 120));
+    window.dispatchEvent(pe('pointerup', 120));
+    expect(handle.getIndex()).toBeGreaterThan(0);
+
+    // Real lostpointercapture on the carousel container itself still cancels a drag
+    item.dispatchEvent(pe('pointerdown', 400));
+    window.dispatchEvent(pe('pointermove', 370));
+    expect(car.hasAttribute('data-mn-dragging')).toBe(true);
+    car.dispatchEvent(pe('lostpointercapture', 350));
+    expect(car.hasAttribute('data-mn-dragging')).toBe(false);
+
+    handle();
+    car.remove();
+  });
+
+  test('infinite mode scrolls seamlessly forward and backward forever using cyclic CSS order', async () => {
+    const car = makeCarousel(6, 'multi-browse', 600);
+    const items = [...car.querySelectorAll<HTMLElement>('.mn-carousel-item')];
+    const track = car.querySelector<HTMLElement>('.mn-carousel-track')!;
+    const handle = enhanceCarousel(car, { variant: 'multi-browse', infinite: true });
+
+    // 6 items > visible slots -> zero DOM clones created
+    expect(car.querySelectorAll('.mn-carousel-item').length).toBe(6);
+
+    const pe = (type: string, x: number) =>
+      new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x, clientY: 100 });
+
+    // Drag backward past 0 -> wraps seamlessly to item 5 without rubber-band wall
+    items[0]!.dispatchEvent(pe('pointerdown', 100));
+    fakeNow += 200;
+    window.dispatchEvent(pe('pointermove', 380));
+    // Item 5 is now placed at visual order 0 on the left
+    expect(items[5]!.style.order).toBe('0');
+    fakeNow += 120;
+    window.dispatchEvent(pe('pointerup', 380));
+    expect(handle.getIndex()).toBe(5);
+
+    // Drag forward across multiple full cycles (> 6 items)
+    handle.goTo(5, { instant: true });
+    expect(handle.getIndex()).toBe(5);
+    expect(items[5]!.style.order).toBe('0');
+    expect(items[0]!.style.order).toBe('1');
+
+    // Clicking next from last item advances forward to index 0 (not rewinding)
+    const nextBtn = car.querySelector<HTMLButtonElement>('.mn-carousel-next')!;
+    expect(nextBtn.hasAttribute('aria-disabled')).toBe(false);
+    // Clear the post-drag click suppression window before clicking the control button
+    await new Promise((r) => setTimeout(r, 90));
+    nextBtn.click();
+    flushFrames();
+    expect(handle.getIndex()).toBe(0);
+    expect(items[0]!.style.order).toBe('0');
+    expect(Number.isFinite(parseTx(track))).toBe(true);
+
+    // High-velocity flick forward past the end crosses the seam seamlessly
+    handle.goTo(5, { instant: true });
+    items[5]!.dispatchEvent(pe('pointerdown', 500));
+    fakeNow += 16;
+    window.dispatchEvent(pe('pointermove', 360));
+    fakeNow += 16;
+    window.dispatchEvent(pe('pointermove', 180));
+    window.dispatchEvent(pe('pointerup', 180));
+    flushFrames();
+    expect(handle.getIndex()).not.toBe(5);
+
+    // Dispose cleans up order styles completely
+    handle();
+    for (const item of items) expect(item.style.order).toBe('');
+    car.remove();
+  });
+
+  test('infinite mode creates id-free aria-hidden clones only when item count fits in viewport and cleans up on dispose', () => {
+    const car = makeCarousel(3, 'multi-browse', 900);
+    const items = [...car.querySelectorAll<HTMLElement>('.mn-carousel-item')];
+    items.forEach((el, i) => { el.id = `slide-${i}`; });
+    let clicked = 0;
+    items[0]!.addEventListener('click', () => { clicked += 1; });
+
+    const handle = enhanceCarousel(car, { variant: 'multi-browse', infinite: true });
+    const all = [...car.querySelectorAll<HTMLElement>('.mn-carousel-item')];
+    expect(all.length).toBeGreaterThan(3);
+
+    // Clones have no duplicate ids, are aria-hidden, and forward clicks to source
+    const clones = all.filter((el) => !items.includes(el));
+    expect(clones.length).toBeGreaterThan(0);
+    for (const c of clones) {
+      expect(c.hasAttribute('id')).toBe(false);
+      expect(c.getAttribute('aria-hidden')).toBe('true');
+      expect(c.tabIndex).toBe(-1);
+    }
+    clones[0]!.click();
+    expect(clicked).toBe(1);
+
+    // Dispose removes all clones and restores original items cleanly
+    handle();
+    expect(car.querySelectorAll('.mn-carousel-item').length).toBe(3);
+    car.remove();
+  });
+
+  test('<mn-carousel infinite> supports endless scrolling via attribute and property', () => {
+    defineElements({ include: ['carousel'] });
+    const el = document.createElement('mn-carousel') as unknown as MoniCarouselElement;
+    el.setAttribute('variant', 'hero-centered');
+    el.setAttribute('infinite', '');
+    Object.defineProperty(el, 'clientWidth', { configurable: true, value: 600 });
+    el.innerHTML = `<div class="mn-carousel-track">${Array.from({ length: 5 }, (_, i) => `<div class="mn-carousel-item">${i + 1}</div>`).join('')}</div>`;
+    document.body.appendChild(el);
+
+    expect(el.infinite).toBe(true);
+    el.goTo(4, { instant: true });
+    expect(el.index).toBe(4);
+    el.goTo(5, { instant: true });
+    expect(el.index).toBe(0);
+    el.remove();
+  });
 });

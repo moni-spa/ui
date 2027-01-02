@@ -93,6 +93,10 @@ export const SHARD_02_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
             { label: 'Compact', detail: '· for panels packed with information' },
           ],
         },
+        {
+          title: 'Overflow',
+          description: 'Adjust the container width: buttons that do not fit fold into a menu while keeping their state.',
+        },
       ],
       guidelines: [
         {
@@ -120,6 +124,7 @@ export const SHARD_02_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         { title: 'Several in a form', description: 'Each chosen button is sent with the same name.' },
         { title: 'In React', description: 'Without `value`, it remembers on its own what is chosen.' },
         { title: 'In Vue', description: '`v-model` holds the value of the chosen button. With `multiple`, use `v-model:values`.' },
+        { title: 'Overflow menu', description: 'With `overflow`, buttons beyond the available width fold into an automatic dropdown menu.' },
       ],
       attributes: [
         'What joins the buttons. An `aria-label` says what they are for.',
@@ -132,11 +137,13 @@ export const SHARD_02_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         'Several can be chosen.',
         'One always stays chosen.',
         'The name in the form.',
+        'Folds buttons that do not fit into an automatic overflow menu.',
+        'Accessible label for the overflow menu button.',
         'On each button. Whether it is chosen. The group changes it, and turns it into `aria-checked` when only one can be.',
         'On each button. What is sent with the form.',
       ],
       jsApi: [
-        'Options: `selectable`, `multiple`, `selectionRequired`, `name`, and `onChange`. It returns how to remove it, with `getValue()` and `setValue(values)`.',
+        'Options: `selectable`, `multiple`, `selectionRequired`, `overflow`, `overflowLabel`, `name`, and `onChange`. It returns how to remove it, with `getValue()` and `setValue(values)`.',
       ],
       events: [
         'A button has been chosen or left. `{ button, pressed, values }`',
@@ -281,6 +288,15 @@ export const SHARD_02_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
       ['>Matcha con avena<', '>Oat milk matcha<'],
       ['>Último pedido · martes<', '>Last order · Tuesday<'],
       ['aria-label="Ejemplo de precaución"', 'aria-label="Caution example"'],
+      ['data-mn-overflow-label="Más formato"', 'data-mn-overflow-label="More formatting"'],
+      ['overflow-label="Más formato"', 'overflow-label="More formatting"'],
+      ['aria-label="Formato del texto"', 'aria-label="Text formatting"'],
+      ['aria-label="Ancho disponible"', 'aria-label="Available width"'],
+      ['>Negrita<', '>Bold<'],
+      ['>Cursiva<', '>Italic<'],
+      ['>Subrayado<', '>Underline<'],
+      ['>Tachado<', '>Strikethrough<'],
+      ['>Código<', '>Code<'],
     ],
   },
 

@@ -135,6 +135,20 @@ Save the playlist and watch the bar change. On the other screen, open the menu.
 </div>
 ```
 
+### Overflow
+
+Narrow the screen: the leading button and title stay visible while trailing actions fold into a menu.
+
+```html
+<header class="mn-app-bar" data-mn-overflow data-mn-overflow-label="More actions">
+  <button type="button" class="mn-button mn-icon-button" aria-label="Back"><svg>...</svg></button>
+  <h1 class="mn-app-bar-title">Downloads</h1>
+  <button type="button" class="mn-button mn-icon-button" aria-label="Search"><svg>...</svg></button>
+  <button type="button" class="mn-button mn-icon-button" aria-label="Archive"><svg>...</svg></button>
+  <button type="button" class="mn-button mn-icon-button" aria-label="Delete"><svg>...</svg></button>
+</header>
+```
+
 ### With a logo
 
 It takes the place of the text and is 28px tall. Its `alt` is the title of the page.
@@ -236,6 +250,20 @@ const query = ref('');
 </template>
 ```
 
+### Trailing actions that fold away
+
+With `overflow`, trailing actions that do not fit in the bar move into an automatic menu.
+
+```ts
+import { enhanceAppBar } from '@moni-labs/ui';
+
+const bar = document.querySelector<HTMLElement>('.mn-app-bar')!;
+enhanceAppBar(bar, {
+  overflow: true,
+  overflowLabel: 'More actions',
+});
+```
+
 ## React and Vue
 
 ### `<AppBar>`
@@ -250,6 +278,8 @@ The bar at the top of a screen. With a `SearchBar` inside and no title, it is a 
 - `centered` (`boolean`): The title goes in the middle.
 - `scrollBehavior` (`"elevate" | "transparent" | "float" | "hide" | "compress"`): What it does as the page is scrolled: it takes a color (`elevate`), it has none until then (`transparent`), only its buttons take it (`float`), it leaves and comes back (`hide`) or it shrinks into a small one (`compress`).
 - `scrollTarget` (`string`): `id` of what is scrolled. By default, the box around the bar that scrolls, or the page.
+- `overflow` (`boolean`): Collapses trailing actions that do not fit into an automatic overflow menu.
+- `overflowLabel` (`string`): Accessible label for the overflow trigger button.
 
 ## Classes and attributes
 
@@ -263,10 +293,12 @@ The bar at the top of a screen. With a `SearchBar` inside and no title, it is a 
 - `data-mn-scroll-behavior` (`"elevate" | "transparent" | "float" | "hide" | "compress"`): On `.mn-app-bar`. On scrolling down it takes a color (`elevate`), it has none until then (`transparent`), only its buttons take it (`float`), it leaves and comes back on scrolling up (`hide`) or it shrinks into a small one (`compress`).
 - `data-mn-scroll-target` (`id`): On `.mn-app-bar`. What scrolls. Without it, the box around the bar or the page.
 - `data-mn-threshold` (`number`, default `8`): On `.mn-app-bar`. How many pixels down it takes to notice.
+- `data-mn-overflow` (`boolean`): On `.mn-app-bar`. Folds trailing actions that do not fit into an automatic overflow menu.
+- `data-mn-overflow-label` (`text`, default `"More"`): On `.mn-app-bar`. Accessible label for the overflow trigger button.
 
 ## JavaScript
 
-- `enhanceAppBar(el, options?)` (`() => void`): Options: `scrollBehavior`, `scrollTarget` (an element, `window` or an `id`) and `threshold`. Returns how to undo it.
+- `enhanceAppBar(el, options?)` (`() => void`): Options: `scrollBehavior`, `scrollTarget` (an element, `window` or an `id`), `threshold`, `overflow` and `overflowLabel`. Returns how to undo it.
 
 ## Notes
 

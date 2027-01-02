@@ -394,6 +394,39 @@ export const SHARD_02_COMPONENTS: readonly ComponentDocDef[] = [
   <button class="mn-button" data-mn-variant="tonal" aria-pressed="false">500 ml</button>
 </div>`,
         },
+        {
+          id: 'cmp-bg-overflow',
+          title: 'Desbordamiento',
+          description: 'Ajusta el ancho del contenedor: los botones que no caben pasan a un menú manteniendo su estado.',
+          centered: false,
+          preview: `
+            <div style="display: grid; justify-items: center; inline-size: 100%">
+              <div id="cmp-bg-ov-box" style="inline-size: min(340px, 100%); max-inline-size: 100%; padding: 14px 16px; border: 1px dashed var(--mn-color-outline-variant); border-radius: 16px; background: var(--doc-demo-card)">
+                <div class="mn-button-group" data-mn-overflow data-mn-overflow-label="Más formato" data-mn-selectable data-mn-multiple aria-label="Formato del texto">
+                  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="true">Negrita</button>
+                  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Cursiva</button>
+                  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Subrayado</button>
+                  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Tachado</button>
+                  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Código</button>
+                </div>
+              </div>
+            </div>
+          `,
+          controls: `<mn-slider id="cmp-bg-ov-slider" value="340" min="200" max="540" aria-label="Ancho disponible"></mn-slider>`,
+          code: `<div
+  class="mn-button-group"
+  data-mn-overflow
+  data-mn-overflow-label="Más formato"
+  data-mn-selectable
+  data-mn-multiple
+  aria-label="Formato del texto"
+>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="true">Negrita</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Cursiva</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Subrayado</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Código</button>
+</div>`,
+        },
       ],
       guidelines: [
         {
@@ -565,6 +598,17 @@ const order = ref('date');
   </ButtonGroup>
 </template>`,
         },
+        {
+          title: 'Menú de desbordamiento',
+          description: 'Con `overflow`, los botones que exceden el ancho disponible se agrupan en un menú desplegable automático.',
+          lang: 'HTML',
+          code: `<mn-button-group overflow overflow-label="Más formato" selectable multiple aria-label="Formato del texto">
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="true">Negrita</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Cursiva</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Subrayado</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Código</button>
+</mn-button-group>`,
+        },
       ],
       attributes: [
         { name: '.mn-button-group', type: 'clase', description: 'Lo que junta los botones. Un `aria-label` dice para qué son.' },
@@ -577,6 +621,8 @@ const order = ref('date');
         { name: 'data-mn-multiple', type: 'booleano', description: 'Se pueden elegir varios.' },
         { name: 'data-mn-selection-required', type: 'booleano', description: 'Siempre queda uno elegido.' },
         { name: 'data-mn-name', type: 'texto', description: 'El nombre en el formulario.' },
+        { name: 'data-mn-overflow', type: 'booleano', description: 'Recoge los botones que no caben en un menú desplegable automático.' },
+        { name: 'data-mn-overflow-label', type: 'texto', defaultVal: '"More"', description: 'Nombre del botón de menú cuando hay botones desbordados.' },
         { name: 'aria-pressed', type: '"true" | "false"', description: 'En cada botón. Si está elegido. El grupo lo cambia, y lo convierte en `aria-checked` cuando solo vale uno.' },
         { name: 'value / data-mn-value', type: 'texto', defaultVal: 'su texto', description: 'En cada botón. Lo que se envía en el formulario.' },
       ],
@@ -584,7 +630,7 @@ const order = ref('date');
         {
           name: 'enhanceButtonGroup(el, options?)',
           type: 'ButtonGroupHandle',
-          description: 'Opciones: `selectable`, `multiple`, `selectionRequired`, `name` y `onChange`. Devuelve cómo quitarlo, con `getValue()` y `setValue(values)`.',
+          description: 'Opciones: `selectable`, `multiple`, `selectionRequired`, `overflow`, `overflowLabel`, `name` y `onChange`. Devuelve cómo quitarlo, con `getValue()` y `setValue(values)`.',
         },
       ],
       events: [
@@ -714,10 +760,18 @@ const order = ref('date');
       cupGroup?.addEventListener('change', syncSummary);
       extrasGroup?.addEventListener('change', syncSummary);
 
+      const ovBox = container.querySelector<HTMLElement>('#cmp-bg-ov-box');
+      const ovSlider = container.querySelector<HTMLElement & { valueAsNumber: number }>('#cmp-bg-ov-slider');
+      const onOvInput = () => {
+        if (ovBox && ovSlider) ovBox.style.inlineSize = `min(${ovSlider.valueAsNumber}px, 100%)`;
+      };
+      ovSlider?.addEventListener('input', onOvInput);
+
       return () => {
         plainGroup?.removeEventListener('click', onPlainClick);
         cupGroup?.removeEventListener('change', syncSummary);
         extrasGroup?.removeEventListener('change', syncSummary);
+        ovSlider?.removeEventListener('input', onOvInput);
       };
     },
   },

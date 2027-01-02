@@ -21,9 +21,9 @@ const INTERNAL = {
     'data-table-check-cell data-table-count data-table-empty table-sort',
     'date-picker-cell date-picker-header date-picker-list date-picker-option date-picker-week date-picker-weekdays date-picker-year date-picker-years',
     'dial-face dial-hand dial-num dial-numbers dial-pivot dial-selector',
-    'field-resize-handle field-supporting-text otp-input-cell',
-    'paginator-controls paginator-pages progress-buffer progress-value',
-    'scroll-field-input scroll-field-list scroll-field-row',
+    'field-resize-handle field-supporting-text otp-input-cell overflow-trigger',
+    'paginator-controls paginator-pages progress-buffer progress-value pull-to-refresh-indicator',
+    'scroll-field-input scroll-field-list scroll-field-row scrollbar-thumb scrollbar-track',
     'seekbar-buffer seekbar-handle seekbar-remaining seekbar-svg seekbar-time seekbar-track-wrap',
     'select-arrow sheet-handle-button sheet-side-handle slide-group-nav',
     'slider-active slider-bubble slider-handle slider-inactive slider-rail slider-segment slider-thumb slider-ticks slider-track',
@@ -31,7 +31,7 @@ const INTERNAL = {
   ],
   attributes: [
     'active compressed dismissed editing enhanced file-empty file-enhanced filled icon inactive mode-toggle morph nav outside overlap',
-    'part placed pointer-focus range rippling running scrolled seeking settling stop submenu-open superseded view',
+    'part placed pointer-focus range reordering rippling running scrolled seeking settling stop submenu-open superseded view visible',
   ],
 };
 const list = (lines: readonly string[]) => lines.flatMap((line) => line.split(' ')).sort();

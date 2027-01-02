@@ -18,9 +18,11 @@
       ]
     },
     "loading-indicator": {
-      "about":"A shape that keeps changing during short waits.",
+      "about":"A shape that keeps changing during short waits, or morphs with `value`.",
       "rows": [
         {"name":"contained","type":"boolean","about":"Inside a tinted circle."},
+        {"name":"value","type":"number","about":"Determinate progress (`0` to `max`). Omit for indeterminate morphing."},
+        {"name":"max","type":"number","about":"Value at which determinate progress is complete.","default":"100"},
         {"name":"size","type":"string","about":"How wide it is, from 24 to 240 px: any CSS length."},
         {"name":"label","type":"string","about":"Text for screen readers. By default, the one of the language in use."}
       ]
@@ -203,6 +205,7 @@
         {"name":"variant","type":"\"multi-browse\" | \"hero\" | \"hero-centered\" | \"uncontained\" | \"uncontained-multi-aspect\" | \"fullscreen\"","about":"How many items show at once and how large each one is.","default":"\"multi-browse\""},
         {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"Slides to the sides or up and down. `vertical` is only for `fullscreen`.","default":"\"horizontal\""},
         {"name":"loop","type":"boolean","about":"After the last one comes the first."},
+        {"name":"infinite","type":"boolean","about":"Scrolls endlessly in both directions, repeating items seamlessly."},
         {"name":"autoplay-ms","type":"number","about":"Milliseconds between slides. Without it, it only moves when asked to."},
         {"name":"item-width","type":"number","about":"Width to aim for in the large items, in pixels.","default":"280"},
         {"name":"gap","type":"number","about":"Pixels between items. By default, 8, and 16 with `fullscreen`."},
@@ -337,6 +340,8 @@
         {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"In a row or in a column."},
         {"name":"resizing","type":"\"standard\" | \"flexible\"","about":"Each button as wide as its text, or all sharing the width."},
         {"name":"selectable","type":"boolean","about":"A button stays pressed until another one is. With a `name` or a value it is so already."},
+        {"name":"overflow","type":"boolean","about":"Collapses buttons that do not fit into an automatic overflow menu."},
+        {"name":"overflow-label","type":"string","about":"Accessible label for the overflow trigger button."},
         {"name":"change","type":"CustomEvent<ButtonGroupDetail>","about":"A button has been pressed or released.","kind":"event"}
       ]
     },
@@ -385,6 +390,8 @@
         {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"In a row or in a column."},
         {"name":"resizing","type":"\"standard\" | \"flexible\"","about":"Each button as wide as its text, or all sharing the width."},
         {"name":"selectable","type":"boolean","about":"A button stays pressed until another one is. With a `name` or a value it is so already."},
+        {"name":"overflow","type":"boolean","about":"Collapses buttons that do not fit into an automatic overflow menu."},
+        {"name":"overflowLabel","type":"string","about":"Accessible label for the overflow trigger button."},
         {"name":"onChange","type":"CustomEvent<ButtonGroupDetail>","about":"A button has been pressed or released.","kind":"event"}
       ]
     },
@@ -442,6 +449,8 @@
       "about":"A shape that keeps changing during short waits.",
       "rows": [
         {"name":"contained","type":"boolean","about":"Inside a tinted circle."},
+        {"name":"value","type":"number","about":"Determinate progress (`0` to `max`). Omit for indeterminate morphing."},
+        {"name":"max","type":"number","about":"Value at which determinate progress is complete.","default":"100"},
         {"name":"size","type":"string","about":"How wide it is, from 24 to 240 px: any CSS length."},
         {"name":"label","type":"string","about":"Text for screen readers. By default, the one of the language in use."}
       ]
@@ -539,7 +548,9 @@
         {"name":"variant","type":"\"small\" | \"medium\" | \"large\"","about":"With `medium` and `large` it is taller, and the title has a row of its own.","default":"\"small\""},
         {"name":"centered","type":"boolean","about":"The title goes in the middle."},
         {"name":"scrollBehavior","type":"\"elevate\" | \"transparent\" | \"float\" | \"hide\" | \"compress\"","about":"What it does as the page is scrolled: it takes a color (`elevate`), it has none until then (`transparent`), only its buttons take it (`float`), it leaves and comes back (`hide`) or it shrinks into a small one (`compress`)."},
-        {"name":"scrollTarget","type":"string","about":"`id` of what is scrolled. By default, the box around the bar that scrolls, or the page."}
+        {"name":"scrollTarget","type":"string","about":"`id` of what is scrolled. By default, the box around the bar that scrolls, or the page."},
+        {"name":"overflow","type":"boolean","about":"Collapses trailing actions that do not fit into an automatic overflow menu."},
+        {"name":"overflowLabel","type":"string","about":"Accessible label for the overflow trigger button."}
       ]
     },
     "Carousel": {
@@ -550,6 +561,7 @@
         {"name":"variant","type":"\"multi-browse\" | \"hero\" | \"hero-centered\" | \"uncontained\" | \"uncontained-multi-aspect\" | \"fullscreen\"","about":"How many items show at once and how large each one is.","default":"\"multi-browse\""},
         {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"Slides to the sides or up and down. `vertical` is only for `fullscreen`.","default":"\"horizontal\""},
         {"name":"loop","type":"boolean","about":"After the last one comes the first."},
+        {"name":"infinite","type":"boolean","about":"Scrolls endlessly in both directions, repeating items seamlessly."},
         {"name":"autoplayMs","type":"number","about":"Milliseconds between slides. Without it, it only moves when asked to."},
         {"name":"itemWidth","type":"number","about":"Width to aim for in the large items, in pixels.","default":"280"},
         {"name":"gap","type":"number","about":"Pixels between items. By default, 8, and 16 with `fullscreen`."},
@@ -574,6 +586,7 @@
         {"name":"helper","type":"content","about":"Help under the field."},
         {"name":"error","type":"content","about":"What is wrong with it. Without it, the browser says it when the form is sent."},
         {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With a border or with color.","default":"\"outlined\""},
+        {"name":"classic","type":"boolean","about":"Classic Compose styling: `4px` corners with notched outline or filled bottom indicator."},
         {"name":"leading","type":"content","about":"An icon or a button before the text."},
         {"name":"trailing","type":"content","about":"An icon or a button after the text."},
         {"name":"onChange","type":"CustomEvent<ComboboxDetail>","about":"The chosen options have changed.","kind":"event"},
@@ -631,6 +644,7 @@
         {"name":"helper","type":"content","about":"Help under the field."},
         {"name":"error","type":"content","about":"What is wrong with it. Without it, the browser says it when the form is sent."},
         {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With a border or with color.","default":"\"outlined\""},
+        {"name":"classic","type":"boolean","about":"Classic Compose styling: `4px` corners with notched outline or filled bottom indicator."},
         {"name":"leading","type":"content","about":"An icon or a button before the text."},
         {"name":"trailing","type":"content","about":"An icon or a button after the text."},
         {"name":"onChange","type":"CustomEvent<DateFieldDetail>","about":"There is another date, or none any more.","kind":"event"},
@@ -697,7 +711,9 @@
         {"name":"check","type":"\"start\" | \"end\"","about":"A check in the chosen rows, before or after their content, so that color is not the only sign."},
         {"name":"selectionTone","type":"\"primary\" | \"secondary\"","about":"Color of the chosen rows.","default":"\"secondary\""},
         {"name":"arrows","type":"boolean","about":"For rows that do something: the arrows go from one to another, and the Tab key only stops once."},
+        {"name":"reorderable","type":"boolean","about":"Rows can be reordered by dragging or with `Alt+ArrowUp` and `Alt+ArrowDown`."},
         {"name":"onChange","type":"CustomEvent<ListDetail>","about":"A row has been chosen or left: `detail` has `item`, `selected` and the `values` of every chosen row.","kind":"event"},
+        {"name":"onReorder","type":"CustomEvent<ListReorderDetail>","about":"A row has been moved to a new position: `detail` has `item`, `from`, `to` and `order`.","kind":"event"},
         {"name":"as","type":"component","about":"Another tag, or a component of the page, to draw it with: the link of a router, for example."}
       ]
     },
@@ -712,6 +728,7 @@
         {"name":"leading","type":"content","about":"An icon or a button before the text."},
         {"name":"trailing","type":"content","about":"An icon or a button after the text."},
         {"name":"helper","type":"content","about":"Help under the field."},
+        {"name":"classic","type":"boolean","about":"Classic Compose styling: `4px` corners with notched outline or filled bottom indicator."},
         {"name":"suffix","type":"string","about":"Short text that is always after what is written, like `kg`."},
         {"name":"counter","type":"boolean","about":"Counts the letters, up to `maxLength` if there is one."}
       ]
@@ -732,6 +749,7 @@
         {"name":"helper","type":"content","about":"Help under the field."},
         {"name":"error","type":"content","about":"What is wrong with it. Without it, the browser says it when the form is sent."},
         {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With a border or with color.","default":"\"outlined\""},
+        {"name":"classic","type":"boolean","about":"Classic Compose styling: `4px` corners with notched outline or filled bottom indicator."},
         {"name":"leading","type":"content","about":"An icon or a button before the text."},
         {"name":"trailing","type":"content","about":"An icon or a button after the text."}
       ]
@@ -774,6 +792,7 @@
         {"name":"helper","type":"content","about":"Help under the field."},
         {"name":"error","type":"content","about":"What is wrong with it. Without it, the browser says it when the form is sent."},
         {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With a border or with color.","default":"\"outlined\""},
+        {"name":"classic","type":"boolean","about":"Classic Compose styling: `4px` corners with notched outline or filled bottom indicator."},
         {"name":"leading","type":"content","about":"An icon or a button before the text."},
         {"name":"trailing","type":"content","about":"An icon or a button after the text."},
         {"name":"onChange","type":"CustomEvent<NumberFieldDetail>","about":"The number that the user stays with.","kind":"event"},
@@ -821,6 +840,25 @@
         {"name":"onChange","type":"CustomEvent<PaginatorDetail>","about":"Another page, or another size: `detail` has `page`, `pageSize`, `count` and `pageCount`.","kind":"event"}
       ]
     },
+    "PullToRefresh": {
+      "about":"Pulls down a contained loading indicator from the top to refresh content.",
+      "rows": [
+        {"name":"refreshing","type":"boolean","about":"Whether a refresh is currently active."},
+        {"name":"threshold","type":"number","about":"Adjusted pull distance (px) before refreshing starts.","default":"80"},
+        {"name":"disabled","type":"boolean","about":"Disables the pull gesture."},
+        {"name":"scrollTarget","type":"string","about":"`id` of the scrollable element inside. By default, the container itself."},
+        {"name":"onRefresh","type":"(event: ElementEvent<HTMLElement>) => void","about":"Fired when the user releases past `threshold`.","kind":"event"}
+      ]
+    },
+    "Scrollbar": {
+      "about":"Scrollable container with a Material 3 interactive overlay scrollbar.",
+      "rows": [
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"Scroll axis.","default":"\"vertical\""},
+        {"name":"fade","type":"boolean","about":"Auto-fades when idle.","default":"\"true\""},
+        {"name":"fadeDelay","type":"number","about":"Idle delay in ms before fading out.","default":"400"},
+        {"name":"thumbMinLength","type":"number","about":"Minimum thumb length in px.","default":"24"}
+      ]
+    },
     "SearchView": {
       "about":"A box to look for something, over the page, with the results under it. `onClose` says that it has closed.","models":["v-model","v-model:open","v-model:value"],
       "rows": [
@@ -849,6 +887,7 @@
         {"name":"helper","type":"content","about":"Help under the field."},
         {"name":"error","type":"content","about":"What is wrong with it. Without it, the browser says it when the form is sent."},
         {"name":"variant","type":"\"outlined\" | \"filled\"","about":"With a border or with color.","default":"\"outlined\""},
+        {"name":"classic","type":"boolean","about":"Classic Compose styling: `4px` corners with notched outline or filled bottom indicator."},
         {"name":"leading","type":"content","about":"An icon or a button before the text."},
         {"name":"trailing","type":"content","about":"An icon or a button after the text."},
         {"name":"onChange","type":"CustomEvent<SelectDetail>","about":"Another option has been chosen.","kind":"event"},
@@ -934,6 +973,7 @@
         {"name":"leading","type":"content","about":"An icon or a button before the text."},
         {"name":"trailing","type":"content","about":"An icon or a button after the text."},
         {"name":"helper","type":"content","about":"Help under the field."},
+        {"name":"classic","type":"boolean","about":"Classic Compose styling: `4px` corners with notched outline or filled bottom indicator."},
         {"name":"suffix","type":"string","about":"Short text that is always after what is written, like `kg`."},
         {"name":"counter","type":"boolean","about":"Counts the letters, up to `maxLength` if there is one."},
         {"name":"multiline","type":"boolean","about":"For a long text, in several lines."}
@@ -950,7 +990,9 @@
         {"name":"flat","type":"boolean","about":"Without a shadow."},
         {"name":"scrollExit","type":"boolean","about":"Leaves on scrolling down and comes back on scrolling up."},
         {"name":"scrollTarget","type":"string","about":"`id` of what is scrolled. By default, the box around the toolbar that scrolls, or the page."},
-        {"name":"exitDirection","type":"\"start\" | \"end\" | \"bottom\" | \"top\"","about":"Side by which it leaves.","default":"\"bottom\""}
+        {"name":"exitDirection","type":"\"start\" | \"end\" | \"bottom\" | \"top\"","about":"Side by which it leaves.","default":"\"bottom\""},
+        {"name":"overflow","type":"boolean","about":"Collapses actions that do not fit into an automatic overflow menu."},
+        {"name":"overflowLabel","type":"string","about":"Accessible label for the overflow trigger button."}
       ]
     },
     "Tooltip": {
@@ -1031,6 +1073,7 @@
         {"name":"variant","type":"\"error\" | \"text\" | \"outlined\" | \"filled\" | \"tonal\" | \"elevated\"","about":"How much it stands out.","default":"\"filled\""},
         {"name":"size","type":"\"xs\" | \"s\" | \"m\" | \"l\" | \"xl\"","about":"Height: 32, 40, 56, 96 or 136 px.","default":"\"s\""},
         {"name":"shape","type":"\"square\" | \"round\"","about":"Corners at rest."},
+        {"name":"shapeMotion","type":"\"spatial\" | \"effects\"","about":"Motion curve for corner morphing: `effects` matches Compose without bounce."},
         {"name":"pressed","type":"boolean","about":"With it, the button stays pressed or released, and says so."},
         {"name":"loading","type":"boolean","about":"Something is on its way: it shows the loading indicator and takes no more clicks."},
         {"name":"href","type":"string","about":"Makes it a link."},
@@ -1406,7 +1449,8 @@
     "MenuGroup": {
       "about":"Options that go together, on a surface of their own.",
       "rows": [
-        {"name":"label","type":"string","about":"Title of the group."}
+        {"name":"label","type":"string","about":"Title of the group."},
+        {"name":"orientation","type":"\"horizontal\" | \"vertical\"","about":"Stack vertically, or lay out horizontally as a segmented quick-action row."}
       ]
     },
     "MenuDivider": {

@@ -350,6 +350,26 @@ form.addEventListener('submit', (event) => {
 });
 ```
 
+### Classic style
+
+With `data-mn-style="classic"`, the field uses 4px corners with a notched border or a filled bottom indicator.
+
+```html
+<div class="mn-field" data-mn-style="classic" style="--mn-field-notch-bg: var(--mn-color-surface)">
+  <div class="mn-field-box">
+    <input id="full-name" class="mn-field-input" placeholder=" " />
+    <label class="mn-field-label" for="full-name">Full name</label>
+  </div>
+</div>
+
+<div class="mn-field" data-mn-variant="filled" data-mn-style="classic">
+  <div class="mn-field-box">
+    <input id="work-email" type="email" class="mn-field-input" placeholder=" " />
+    <label class="mn-field-label" for="work-email">Work email</label>
+  </div>
+</div>
+```
+
 ### An error that comes from the server
 
 Say it with `setCustomValidity()` and check the field: the message shows in its line and goes away on correcting it.
@@ -447,6 +467,7 @@ A box to write in. With `multiline`, of several lines.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 - `helper` (`content`): Help under the field.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `suffix` (`string`): Short text that is always after what is written, like `kg`.
 - `counter` (`boolean`): Counts the letters, up to `maxLength` if there is one.
 - `multiline` (`boolean`): For a long text, in several lines.
@@ -464,6 +485,7 @@ A field for a number, which it shows as the language writes it.
 - `helper` (`content`): Help under the field.
 - `error` (`content`): What is wrong with it. Without it, the browser says it when the form is sent.
 - `variant` (`"outlined" | "filled"`, default `"outlined"`): With a border or with color.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 - `onChange` (event, `CustomEvent<NumberFieldDetail>`): The number that the user stays with.
@@ -495,6 +517,7 @@ A box for a text with a shape: a phone, a card, the plate of a car.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 - `helper` (`content`): Help under the field.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `suffix` (`string`): Short text that is always after what is written, like `kg`.
 - `counter` (`boolean`): Counts the letters, up to `maxLength` if there is one.
 
@@ -504,6 +527,7 @@ In Vue, also: `v-model`.
 
 - `.mn-field`, `.mn-field-box` (`class`): The field and its box, with an `<input>`, a `<textarea>` or a `<select>` inside.
 - `data-mn-variant` (`"outlined" | "filled"`, default `"outlined"`): On `.mn-field`. With a border or filled.
+- `data-mn-style` (`"classic"`): On `.mn-field`. Classic look: 4px corners with a notched outline or filled bottom indicator.
 - `.mn-field-label` (`class (<label>)`): The label. It goes after the control, which needs a placeholder: a space is enough.
 - `.mn-field-prefix`, `.mn-field-suffix` (`class`): Fixed text before or after what is written.
 - `.mn-field-supporting` (`class`): The line below. A screen reader reads it with the field.

@@ -9,6 +9,8 @@ import { enhanceDrawerContainer } from '../advanced/drawer-container.ts';
 import { enhanceNumberField } from '../advanced/number-field.ts';
 import { enhanceOtpInput } from '../advanced/otp-input.ts';
 import { enhancePaginator } from '../advanced/paginator.ts';
+import { enhancePullToRefresh } from '../advanced/pull-to-refresh.ts';
+import { enhanceScrollbar } from '../advanced/scrollbar.ts';
 import { enhanceScrollField } from '../advanced/scroll-field.ts';
 import { enhanceSearchView } from '../advanced/search-view.ts';
 import { enhanceSeekbar } from '../advanced/seekbar.ts';
@@ -88,6 +90,8 @@ const BEHAVIORS: Record<Behavior, Enhance> = {
   drawerContainer: enhanceDrawerContainer,
   bottomSheet: enhanceBottomSheet,
   toolbar: enhanceToolbar,
+  pullToRefresh: enhancePullToRefresh,
+  scrollbar: enhanceScrollbar,
   form: enhanceForm,
   field: enhanceField,
 };

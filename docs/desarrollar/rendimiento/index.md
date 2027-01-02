@@ -6,11 +6,11 @@ The page is painted with CSS alone, and every file has a weight limit.
 
 Compressed, as it reaches the browser.
 
-### 45 KB
+### 46 KB
 
 All the CSS. The base alone, with the colors and the type, is 9.1 KB.
 
-### 9.0 KB
+### 9.1 KB
 
 The JavaScript that is downloaded first. Then, only that of what is on the page.
 
@@ -52,16 +52,16 @@ Each one is measured on its own, with everything it needs: several together weig
 
 | Part | Gzip | Brotli |
 | --- | --- | --- |
-| @moni-labs/ui/autoload | 10.0 KB | 9.0 KB |
+| @moni-labs/ui/autoload | 10 KB | 9.1 KB |
 | Without a bundler: classes, tags, and notices | 17 KB | 15 KB |
-| enhanceAll(): every component | 76 KB | 65 KB |
+| enhanceAll(): every component | 83 KB | 71 KB |
 | Tabs | 2.6 KB | 2.3 KB |
-| Menu | 5.2 KB | 4.7 KB |
-| Split button | 5.3 KB | 4.8 KB |
+| Menu | 5.3 KB | 4.8 KB |
+| Split button | 5.5 KB | 4.9 KB |
 | FAB menu | 4.3 KB | 3.8 KB |
-| Button group | 3.8 KB | 3.4 KB |
+| Button group | 5.6 KB | 5.1 KB |
 | Chip set | 3.7 KB | 3.3 KB |
-| List to choose from | 3.6 KB | 3.3 KB |
+| List to choose from | 5.6 KB | 5.0 KB |
 | Tooltip | 3.5 KB | 3.1 KB |
 | Slider | 5.2 KB | 4.7 KB |
 | Combobox | 6.5 KB | 5.9 KB |
@@ -69,9 +69,9 @@ Each one is measured on its own, with everything it needs: several together weig
 | Number field | 7.5 KB | 6.8 KB |
 | Date field | 14 KB | 13 KB |
 | Date picker | 7.1 KB | 6.3 KB |
-| Time picker | 5.4 KB | 4.8 KB |
+| Time picker | 5.4 KB | 4.9 KB |
 | Scroll field | 3.8 KB | 3.5 KB |
-| Carousel | 7.4 KB | 6.7 KB |
+| Carousel | 8.4 KB | 7.7 KB |
 | Swipe to reveal | 5.1 KB | 4.6 KB |
 | Data table | 12 KB | 11 KB |
 | Paginator | 2.8 KB | 2.5 KB |
@@ -80,7 +80,7 @@ Each one is measured on its own, with everything it needs: several together weig
 | Verification code | 3.2 KB | 2.9 KB |
 | Command palette | 4.4 KB | 3.9 KB |
 | Bottom sheet | 3.9 KB | 3.5 KB |
-| Side sheet | 4.0 KB | 3.6 KB |
+| Side sheet | 4.1 KB | 3.6 KB |
 | Dialog that grows from its button | 4.0 KB | 3.6 KB |
 | Snackbar | 3.2 KB | 2.8 KB |
 | Seekbar | 3.9 KB | 3.5 KB |
@@ -90,7 +90,7 @@ Each one is measured on its own, with everything it needs: several together weig
 | Built-in icons | 2.0 KB | 1.7 KB |
 | Springs | 1.3 KB | 1.2 KB |
 | One web component: <mn-switch> | 3.0 KB | 2.6 KB |
-| Every web component | 93 KB | 78 KB |
+| Every web component | 96 KB | 81 KB |
 | Themes from a color | 25 KB | 21 KB |
 
 ## What it does to be fast

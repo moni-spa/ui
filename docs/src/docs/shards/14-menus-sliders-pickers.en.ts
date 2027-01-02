@@ -66,6 +66,10 @@ export const SHARD_14_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
           ],
         },
         {
+          title: 'Quick actions',
+          description: 'A horizontal group places frequent actions in a row: left and right arrows move across it, and down jumps to the rest.',
+        },
+        {
           title: 'Right click',
           description: 'Right-click anywhere on the photo: the menu opens right there.',
         },
@@ -109,13 +113,17 @@ export const SHARD_14_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
           title: 'Staying open after a choice',
           description: 'Checkable options already leave it open. For the rest, data-mn-keep-open.',
         },
+        {
+          title: 'Horizontal action row',
+          description: 'With `data-mn-orientation="horizontal"`, an `.mn-menu-group` lays out in a row and responds to the left and right arrows.',
+        },
       ],
       attributes: [
         'The menu. With popover, it stays closed until its button opens it.',
         'An option: a `<button>` or an `<a>`, with its icon and its text.',
         'In an option: a second line, inside its text, and what goes at the end, like some keys.',
         'The title of the options that follow it.',
-        'A group of options on its own card.',
+        'A group of options on its own card. With `data-mn-orientation="horizontal"`, a segmented quick-action row.',
         'A line, or a gap that turns into a line while the list scrolls.',
         'On .mn-menu. The vibrant one has more color.',
         'On .mn-menu. The side of the button it opens on; if it doesn’t fit, it moves to the other one. A submenu opens beside it, with `end`.',
@@ -287,6 +295,11 @@ export const SHARD_14_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
       ['>Ir a inicio<', '>Go to home<'],
       ['>Ir a álbumes<', '>Go to albums<'],
       ['>Ir a mi perfil<', '>Go to my profile<'],
+      ['aria-label="Acciones rápidas"', 'aria-label="Quick actions"'],
+      ['aria-label="Edición"', 'aria-label="Edit"'],
+      ['aria-label="Más acciones"', 'aria-label="More actions"'],
+      ['>Guardar<', '>Save<'],
+      ['>Renombrar<', '>Rename<'],
     ],
   },
 

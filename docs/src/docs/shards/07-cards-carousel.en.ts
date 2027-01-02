@@ -293,7 +293,7 @@ export const SHARD_07_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         },
         {
           title: 'Endless',
-          description: 'After the last photo comes the first. Set it in motion and stop it whenever you like.',
+          description: 'With `infinite`, the row scrolls endlessly in both directions and photos come back without rewinding.',
         },
         {
           title: 'States',
@@ -371,6 +371,7 @@ export const SHARD_07_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         'On `.mn-carousel`. The width the large photos aim for, in pixels.',
         'On `.mn-carousel`. Pixels between photos. In full-screen, 16.',
         'On `.mn-carousel`. After the last one comes the first.',
+        'On `.mn-carousel`. Scrolls endlessly in both directions, repeating photos seamlessly without rewinding.',
         'On `.mn-carousel`. It moves on its own every so many milliseconds, 1200 at least.',
         'On `.mn-carousel`. How soon it stops once released: more is sooner.',
         'On `.mn-carousel`. It moves with the trackpad, and with the wheel and Shift.',
@@ -383,7 +384,7 @@ export const SHARD_07_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         'The buttons to go back and forward. They go directly in `.mn-carousel`.',
       ],
       jsApi: [
-        'Options: `variant`, `orientation`, `index`, `itemWidth`, `gap`, `loop`, `autoplayMs`, `friction`, `wheel`, and `onChange`. Returns how to remove it, with `goTo(index)` and `getIndex()`.',
+        'Options: `variant`, `orientation`, `index`, `itemWidth`, `gap`, `loop`, `infinite`, `autoplayMs`, `friction`, `wheel`, and `onChange`. Returns how to remove it, with `goTo(index)` and `getIndex()`.',
         'Brings a photo to the front. With `instant`, at once; with `silent`, without telling.',
       ],
       events: [
@@ -461,7 +462,7 @@ export const SHARD_07_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
       ],
     },
     knownIssues: [
-      'With `loop`, going from the last one to the first shows all of them passing by: they aren’t copied, so that no `id` is repeated.',
+      'With `loop`, going from the last one to the first rewinds across the whole row; use `infinite` for a seamless endless loop in both directions.',
     ],
     htmlReplacements: [
       ['aria-label="Cerca de ti"', 'aria-label="Near you"'],
@@ -479,6 +480,7 @@ export const SHARD_07_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
       ['aria-label="Vídeos"', 'aria-label="Videos"'],
       ['aria-label="Distribución"', 'aria-label="Layout"'],
       ['>Distribución<', '>Layout<'],
+      ['>Infinito<', '>Infinite<'],
       ['uncontained o fullscreen -->', 'uncontained, or fullscreen -->'],
       ['1:1 o 9:16 -->', '1:1, or 9:16 -->'],
       ['<!-- Los demás lugares -->', '<!-- The other places -->'],

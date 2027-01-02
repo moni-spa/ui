@@ -6,7 +6,7 @@ One stylesheet for everything, or only the pieces you use.
 
 The usual one is the first. The weight is compressed, as it reaches the browser.
 
-- `@moni-labs/ui/styles` (45 KB): Every component.
+- `@moni-labs/ui/styles` (46 KB): Every component.
 - `@moni-labs/ui/styles/base` (9.1 KB): The colors, the type and the surfaces, without components. It is the base to go piece by piece.
 - `@moni-labs/ui/styles/tokens` (4.4 KB): Only the values: it paints nothing. To use the colors and the shapes in your own components.
 - `@moni-labs/ui/styles/scoped`: Everything, but only inside `.mn-scope`. For [an existing site](../../empezar/arquitectura/index.md).
@@ -25,20 +25,20 @@ import '@moni-labs/ui/styles/components/overlays.min.css';
 
 | File | What it dresses | Weighs |
 | --- | --- | --- |
-| `button.min.css` | Buttons, groups, and split button | 2.3 KB |
+| `button.min.css` | Buttons, groups, and split button | 2.4 KB |
 | `fab-toolbar.min.css` | Floating button and toolbars | 2.1 KB |
-| `containment.min.css` | Cards, lists, tables, avatars, and badges | 4.8 KB |
-| `overlays.min.css` | Dialogs, sheets, menus, tooltips, and snackbars | 4.2 KB |
+| `containment.min.css` | Cards, lists, tables, avatars, and badges | 4.9 KB |
+| `overlays.min.css` | Dialogs, sheets, menus, tooltips, and snackbars | 4.3 KB |
 | `navigation.min.css` | App bar, tabs, and navigation | 4.5 KB |
 | `controls.min.css` | Checkboxes, switches, sliders, and chips | 4.2 KB |
-| `field.min.css` | Text fields and verification code | 3.1 KB |
+| `field.min.css` | Text fields and verification code | 3.2 KB |
 | `select.min.css` | Select and combobox | 1.0 KB |
 | `search.min.css` | Search bar and search view | 1.5 KB |
-| `progress.min.css` | Progress and loading indicator | 4.0 KB |
+| `progress.min.css` | Progress and loading indicator | 4.5 KB |
 | `pickers.min.css` | Calendar, clock, and scroll field | 4.1 KB |
 | `carousel.min.css` | Carousel | 1.2 KB |
 | `seekbar.min.css` | Seekbar | 0.9 KB |
-| `extras.min.css` | Steps, tree, breadcrumbs, paginator, and skeletons | 2.2 KB |
+| `extras.min.css` | Steps, tree, breadcrumbs, paginator, and skeletons | 2.4 KB |
 | `prose.min.css` | Articles | 0.7 KB |
 | `elements.min.css` | The place of each tag until its code arrives | 0.7 KB |
 | `media.min.css` | Photos and glass effect | 0.7 KB |

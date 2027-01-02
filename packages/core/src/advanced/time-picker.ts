@@ -403,7 +403,7 @@ export function enhanceTimePicker(container: HTMLElement, options: TimePickerOpt
     [face, 'pointermove', onPointerMove as EventListener],
     [face, 'pointerup', onPointerUp],
     [face, 'pointercancel', stopDrag],
-    [face, 'lostpointercapture', stopDrag],
+    [face, 'lostpointercapture', (e) => { if (e.target === face) stopDrag(); }],
     [face, 'keydown', onFaceKeyDown as EventListener],
     [periodEl, 'keydown', onPeriodKeyDown as EventListener],
   ]);

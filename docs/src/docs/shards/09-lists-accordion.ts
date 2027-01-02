@@ -2,6 +2,8 @@
 
 import { enhanceSwipeReveal, type ListDetail, showSnackbar } from '../../../../packages/core/src/index.ts';
 import { icon, ICONS } from '../../icons.ts';
+
+const DRAG_ICON = 'M9 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm6 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM9 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm6 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM9 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm6 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z';
 import { mediaImg, type MediaKey } from '../media.ts';
 import { amountRow, appCard, caption, marked, markedRow, mediaRow, optionGroup, sizeLadder, slot, svgCallout } from '../scene.ts';
 import type { ComponentDocDef } from '../types.ts';
@@ -507,6 +509,46 @@ export const SHARD_09_COMPONENTS: readonly ComponentDocDef[] = [
             { num: 2, label: 'Hacia la izquierda', detail: '· borrar' },
           ],
         },
+        {
+          id: 'cmp-list-reorder',
+          title: 'Reordenar',
+          description: 'Arrastra una fila por su tirador, o muévela con el teclado usando Alt y las flechas arriba y abajo.',
+          preview: `
+            <div style="flex: 0 1 380px; inline-size: min(380px, 100%)">
+              ${listScreen(
+                'Prioridades',
+                `<div class="mn-list" data-mn-variant="segmented" data-mn-reorderable aria-label="Prioridades">${(
+                  [
+                    ['tickets', 'Confirmar billetes', 'Vuelo de ida y vuelta'],
+                    ['hut', 'Reservar refugio', 'Dos noches en montaña'],
+                    ['pack', 'Preparar mochila', 'Botas y capa de lluvia'],
+                    ['weather', 'Revisar previsión', 'Tiempo del fin de semana'],
+                  ] as const
+                )
+                  .map(
+                    ([value, title, sub]) =>
+                      `<div class="mn-list-item" data-mn-value="${value}"><span class="mn-list-drag-handle" aria-hidden="true">${icon(DRAG_ICON, 20)}</span><span class="mn-list-item-body"><span class="mn-list-item-headline">${title}</span><span class="mn-list-item-supporting">${sub}</span></span></div>`,
+                  )
+                  .join('')}</div>`,
+                { tonal: true, inset: 8 },
+              )}
+            </div>
+          `,
+          code: `<div class="mn-list" data-mn-variant="segmented" data-mn-reorderable aria-label="Prioridades">
+  <div class="mn-list-item" data-mn-value="tickets">
+    <span class="mn-list-drag-handle" aria-hidden="true"><svg>...</svg></span>
+    <span class="mn-list-item-body">
+      <span class="mn-list-item-headline">Confirmar billetes</span>
+    </span>
+  </div>
+  <div class="mn-list-item" data-mn-value="hut">
+    <span class="mn-list-drag-handle" aria-hidden="true"><svg>...</svg></span>
+    <span class="mn-list-item-body">
+      <span class="mn-list-item-headline">Reservar refugio</span>
+    </span>
+  </div>
+</div>`,
+        },
       ],
       guidelines: [
         {
@@ -665,6 +707,18 @@ const swipe = enhanceSwipeReveal(row, {
   },
 });`,
         },
+        {
+          title: 'Reordenar filas',
+          description: 'Con `reorderable`, cada cambio dispara `reorder` con los índices y el orden actual.',
+          lang: 'TS',
+          code: `import { enhanceList } from '@moni-labs/ui';
+
+const list = document.querySelector<HTMLElement>('.mn-list')!;
+enhanceList(list, {
+  reorderable: true,
+  onReorder: ({ from, to, order }) => saveOrder(from, to, order),
+});`,
+        },
       ],
       attributes: [
         { name: '.mn-list', type: 'clase', description: 'Las filas, una debajo de otra. Puede ser un <ul>, un <div> o un <nav>.' },
@@ -681,6 +735,8 @@ const swipe = enhanceSwipeReveal(row, {
         { name: 'data-mn-check', type: '"start" | "end"', description: 'En .mn-list. Una marca en las filas elegidas, para que el color no sea la única señal.' },
         { name: 'data-mn-selection-tone', type: '"primary"', description: 'En .mn-list. Las elegidas, en un color más intenso.' },
         { name: 'data-mn-arrows', type: 'booleano', description: 'En .mn-list. Las flechas pasan de una acción a otra, y el tabulador solo para una vez.' },
+        { name: 'data-mn-reorderable', type: 'booleano', description: 'En .mn-list. Permite reordenar filas arrastrando o con `Alt+↑` y `Alt+↓`.' },
+        { name: '.mn-list-drag-handle', type: 'clase', description: 'Tirador opcional dentro de una fila para iniciar el arrastre sin bloquear el resto.' },
         { name: 'data-mn-value', type: 'texto', description: 'En cada fila. Su valor. Sin él, vale su título.' },
         { name: 'data-mn-selected', type: 'booleano', description: 'En cada fila. Elegida desde el principio.' },
         { name: 'data-mn-lines', type: '"3"', description: 'En cada fila. La altura de tres líneas, si el detalle ocupa dos.' },
@@ -700,7 +756,7 @@ const swipe = enhanceSwipeReveal(row, {
         {
           name: 'enhanceList(list, options?)',
           type: 'ListHandle',
-          description: 'Opciones: `selectable`, `multiple`, `selectionRequired`, `name` y `onChange`. Devuelve cómo quitarlo, con `getValue()` y `setValue(values)`.',
+          description: 'Opciones: `selectable`, `multiple`, `selectionRequired`, `reorderable`, `name`, `onChange` y `onReorder`. Devuelve cómo quitarlo, con `getValue()` y `setValue(values)`.',
         },
         {
           name: 'enhanceSwipeReveal(row, options?)',
@@ -710,6 +766,7 @@ const swipe = enhanceSwipeReveal(row, {
       ],
       events: [
         { name: 'change', type: 'CustomEvent<ListDetail>', description: 'En la lista. Se ha elegido o soltado una fila: `{ item, selected, values }`.' },
+        { name: 'reorder', type: 'CustomEvent<ListReorderDetail>', description: 'En la lista. Se ha movido una fila a otra posición: `{ item, from, to, order }`.' },
         { name: 'reveal', type: 'CustomEvent<SwipeRevealDetail>', description: 'En la fila que se desliza. Se ven las acciones de un lado: `{ side }`. Al esconderse llega `null`.' },
         { name: 'action', type: 'CustomEvent<SwipeActionDetail>', description: 'Se ha pulsado una acción: `{ action, button, side }`. Con `preventDefault()` la fila sigue abierta.' },
         { name: 'dismiss', type: 'CustomEvent<SwipeDismissDetail>', description: 'La fila se va: `{ side, finished }`. Con `preventDefault()` se queda.' },

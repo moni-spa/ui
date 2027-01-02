@@ -12,6 +12,7 @@ import {
   type DataTableState,
   getIconPath,
   type ListDetail,
+  type ListReorderDetail,
   type M3EShapeName,
   type OpenDetail,
   type PaginatorDetail,
@@ -246,6 +247,8 @@ export interface ButtonProps extends Pressable {
   size?: Size | undefined;
   /** Corners at rest. */
   shape?: 'round' | 'square' | undefined;
+  /** Motion curve for corner morphing: `effects` matches Compose without bounce. */
+  shapeMotion?: 'spatial' | 'effects' | undefined;
   /** With it, the button stays pressed or released, and says so. */
   pressed?: boolean | undefined;
   /** Something is on its way: it shows the loading indicator and takes no more clicks. */
@@ -255,7 +258,7 @@ export interface ButtonProps extends Pressable {
 /** A button, or a link that looks like one. */
 export const button: Part<ButtonProps> = {
   name: 'Button',
-  text: ['variant', 'size', 'shape', 'href'],
+  text: ['variant', 'size', 'shape', 'shapeMotion', 'href'],
   flags: ['disabled', 'pressed', 'loading'],
   defaults: 'button',
   draw: (h, p) =>
@@ -264,7 +267,7 @@ export const button: Part<ButtonProps> = {
       {
         main: true,
         class: 'button',
-        data: { variant: p.variant, size: p.size, shape: p.shape },
+        data: { variant: p.variant, size: p.size, shape: p.shape, 'shape-motion': p.shapeMotion },
         ...pressable(p),
         'aria-pressed': p.pressed,
         'aria-busy': p.loading || undefined,
@@ -429,12 +432,16 @@ export interface ToolbarProps {
   scrollTarget?: string | undefined;
   /** Side by which it leaves. By default, `bottom`. */
   exitDirection?: 'bottom' | 'top' | 'start' | 'end' | undefined;
+  /** Collapses actions that do not fit into an automatic overflow menu. */
+  overflow?: boolean | undefined;
+  /** Accessible label for the overflow trigger button. */
+  overflowLabel?: string | undefined;
 }
 /** A bar with the actions of a screen. */
 export const toolbar: Part<ToolbarProps> = {
   name: 'Toolbar',
-  text: ['label', 'variant', 'orientation', 'scrollTarget', 'exitDirection'],
-  flags: ['docked', 'collapsed', 'flat', 'scrollExit'],
+  text: ['label', 'variant', 'orientation', 'scrollTarget', 'exitDirection', 'overflowLabel'],
+  flags: ['docked', 'collapsed', 'flat', 'scrollExit', 'overflow'],
   defaults: 'toolbar',
   live: live.toolbar,
   draw: (h, p) =>
@@ -455,6 +462,8 @@ export const toolbar: Part<ToolbarProps> = {
           'scroll-exit': p.scrollExit,
           'scroll-target': p.scrollTarget,
           'exit-direction': p.exitDirection,
+          overflow: p.overflow,
+          'overflow-label': p.overflowLabel,
           manual: true,
         },
       },
@@ -743,16 +752,20 @@ export interface ListProps {
   selectionTone?: 'secondary' | 'primary' | undefined;
   /** For rows that do something: the arrows go from one to another, and the Tab key only stops once. */
   arrows?: boolean | undefined;
+  /** Rows can be reordered by dragging or with `Alt+ArrowUp` and `Alt+ArrowDown`. */
+  reorderable?: boolean | undefined;
   /** A row has been chosen or left: `detail` has `item`, `selected` and the `values` of every chosen row. */
   onChange?: ((event: ElementEvent<HTMLElement, CustomEvent<ListDetail>>) => void) | undefined;
+  /** A row has been moved to a new position: `detail` has `item`, `from`, `to` and `order`. */
+  onReorder?: ((event: ElementEvent<HTMLElement, CustomEvent<ListReorderDetail>>) => void) | undefined;
 }
 /** Rows of the same kind. */
 export const list: Part<ListProps> = {
   name: 'List',
   text: ['label', 'variant', 'value', 'defaultValue', 'name', 'check', 'selectionTone'],
-  flags: ['selectable', 'multiple', 'selectionRequired', 'arrows'],
+  flags: ['selectable', 'multiple', 'selectionRequired', 'arrows', 'reorderable'],
   objects: ['values', 'defaultValues'],
-  events: ['change'],
+  events: ['change', 'reorder'],
   models: { value: ({ values }: ListDetail) => values[0] ?? '', values: ({ values }: ListDetail) => values },
   live: live.list,
   remember: live.startChoice,
@@ -774,6 +787,7 @@ export const list: Part<ListProps> = {
           check: p.check,
           'selection-tone': p.selectionTone,
           arrows: p.arrows,
+          reorderable: p.reorderable,
         },
       },
       p.children,
@@ -1518,12 +1532,16 @@ export interface AppBarProps<Node = Content> {
   scrollBehavior?: 'elevate' | 'transparent' | 'float' | 'hide' | 'compress' | undefined;
   /** `id` of what is scrolled. By default, the box around the bar that scrolls, or the page. */
   scrollTarget?: string | undefined;
+  /** Collapses trailing actions that do not fit into an automatic overflow menu. */
+  overflow?: boolean | undefined;
+  /** Accessible label for the overflow trigger button. */
+  overflowLabel?: string | undefined;
 }
 /** The bar at the top of a screen. With a `SearchBar` inside and no title, it is a search bar. */
 export const appBar: Part<AppBarProps> = {
   name: 'AppBar',
-  text: ['variant', 'scrollBehavior', 'scrollTarget'],
-  flags: ['centered'],
+  text: ['variant', 'scrollBehavior', 'scrollTarget', 'overflowLabel'],
+  flags: ['centered', 'overflow'],
   slots: ['title', 'subtitle', 'leading', 'trailing'],
   live: live.appBar,
   draw: (h, p) => {
@@ -1542,6 +1560,8 @@ export const appBar: Part<AppBarProps> = {
           centered: p.centered,
           'scroll-behavior': p.scrollBehavior,
           'scroll-target': p.scrollTarget,
+          overflow: p.overflow,
+          'overflow-label': p.overflowLabel,
           manual: true,
         },
       },
@@ -1898,6 +1918,8 @@ interface FieldLook<Node> {
   error?: Node;
   /** With a border or with color. By default, `outlined`. */
   variant?: 'outlined' | 'filled' | undefined;
+  /** Classic Compose styling: `4px` corners with notched outline or filled bottom indicator. */
+  classic?: boolean | undefined;
   /** An icon or a button before the text. */
   leading?: Node;
   /** An icon or a button after the text. */
@@ -1927,7 +1949,11 @@ const field = (
 ) =>
   h(
     'div',
-    { ...place, class: 'field', data: { ...place.data, variant: p.variant, error: some(p.error), manual: true } },
+    {
+      ...place,
+      class: 'field',
+      data: { ...place.data, variant: p.variant, style: p.classic ? 'classic' : undefined, error: some(p.error), manual: true },
+    },
     h(
       'div',
       { class: 'field-box' },
@@ -1960,7 +1986,7 @@ export const textField: Part<TextFieldProps> = {
   name: 'TextField',
   boxed: true,
   text: ['variant', 'prefix', 'suffix'],
-  flags: ['counter', 'multiline'],
+  flags: ['classic', 'counter', 'multiline'],
   slots: FIELD_SLOTS,
   defaults: 'field',
   ids: true,
@@ -2444,16 +2470,77 @@ export const menuItem: Part<MenuItemProps> = {
 export interface MenuGroupProps {
   /** Title of the group. */
   label?: string | undefined;
+  /** Stack vertically, or lay out horizontally as a segmented quick-action row. */
+  orientation?: 'vertical' | 'horizontal' | undefined;
 }
 /** Options that go together, on a surface of their own. */
 export const menuGroup: Part<MenuGroupProps> = {
   name: 'MenuGroup',
-  text: ['label'],
+  text: ['label', 'orientation'],
   draw: (h, p) =>
     h(
       'div',
-      { main: true, class: 'menu-group', role: 'group', 'aria-label': p.label },
+      { main: true, class: 'menu-group', role: 'group', 'aria-label': p.label, data: { orientation: p.orientation } },
       p.label && h('span', { class: 'menu-label', 'aria-hidden': 'true' }, p.label),
+      p.children,
+    ),
+};
+
+export interface PullToRefreshProps {
+  /** Whether a refresh is currently active. */
+  refreshing?: boolean | undefined;
+  /** Adjusted pull distance (px) before refreshing starts. By default, `80`. */
+  threshold?: number | undefined;
+  /** Disables the pull gesture. */
+  disabled?: boolean | undefined;
+  /** `id` of the scrollable element inside. By default, the container itself. */
+  scrollTarget?: string | undefined;
+  /** Fired when the user releases past `threshold`. */
+  onRefresh?: ((event: ElementEvent<HTMLElement>) => void) | undefined;
+}
+/** Pulls down a contained loading indicator from the top to refresh content. */
+export const pullToRefresh: Part<PullToRefreshProps> = {
+  name: 'PullToRefresh',
+  text: ['threshold', 'scrollTarget'],
+  flags: ['refreshing', 'disabled'],
+  events: ['refresh'],
+  live: live.pullToRefresh,
+  draw: (h, p) =>
+    h(
+      'div',
+      {
+        main: true,
+        class: 'pull-to-refresh',
+        data: { refreshing: p.refreshing, threshold: p.threshold, disabled: p.disabled, 'scroll-target': p.scrollTarget, manual: true },
+      },
+      p.children,
+    ),
+};
+
+export interface ScrollbarProps {
+  /** Scroll axis. By default, `vertical`. */
+  orientation?: 'vertical' | 'horizontal' | undefined;
+  /** Auto-fades when idle. By default, `true`. */
+  fade?: boolean | undefined;
+  /** Idle delay in ms before fading out. By default, `400`. */
+  fadeDelay?: number | undefined;
+  /** Minimum thumb length in px. By default, `24`. */
+  thumbMinLength?: number | undefined;
+}
+/** Scrollable container with a Material 3 interactive overlay scrollbar. */
+export const scrollbar: Part<ScrollbarProps> = {
+  name: 'Scrollbar',
+  text: ['orientation', 'fadeDelay', 'thumbMinLength'],
+  flags: ['fade'],
+  live: live.scrollbar,
+  draw: (h, p) =>
+    h(
+      'div',
+      {
+        main: true,
+        class: 'scrollbar',
+        data: { orientation: p.orientation, fade: p.fade, 'fade-delay': p.fadeDelay, 'thumb-min-length': p.thumbMinLength, manual: true },
+      },
       p.children,
     ),
 };

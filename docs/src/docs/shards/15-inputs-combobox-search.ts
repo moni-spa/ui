@@ -13,7 +13,7 @@ import {
 } from '../../../../packages/core/src/index.ts';
 import { icon, ICONS } from '../../icons.ts';
 import { mediaImg, type MediaKey } from '../media.ts';
-import { appCard, appScreen, filling, heroPhone, markedRow, marker, mediaRow, optionGroup, svgCallout } from '../scene.ts';
+import { appCard, appScreen, filling, heroPhone, marked, markedRow, marker, mediaRow, optionGroup, svgCallout } from '../scene.ts';
 import type { ComponentDocDef } from '../types.ts';
 
 function escapeText(value: string): string {
@@ -663,6 +663,51 @@ form.addEventListener('submit', (event) => {
   placeOrder(new FormData(form));
 });`,
         },
+        {
+          id: 'tf-classic',
+          title: 'Estilo clásico',
+          description: 'Con `data-mn-style="classic"`, el campo adopta esquinas de 4px con muesca en el borde o indicador inferior relleno.',
+          preview: appCard(
+            `<div class="mn-stack" style="gap: 16px; --mn-field-notch-bg: var(--doc-demo-card)">
+              ${marked(
+                1,
+                `<div class="mn-field" data-mn-style="classic">
+                  <div class="mn-field-box">
+                    <input id="cmp-tf-classic-out" class="mn-field-input" value="Ana López" placeholder=" " />
+                    <label class="mn-field-label" for="cmp-tf-classic-out">Nombre completo</label>
+                  </div>
+                </div>`,
+              )}
+              ${marked(
+                2,
+                `<div class="mn-field" data-mn-variant="filled" data-mn-style="classic">
+                  <div class="mn-field-box">
+                    <input id="cmp-tf-classic-fill" class="mn-field-input" value="ana@estudio.es" placeholder=" " />
+                    <label class="mn-field-label" for="cmp-tf-classic-fill">Correo de trabajo</label>
+                  </div>
+                </div>`,
+              )}
+            </div>`,
+            { width: 400, padding: '24px' },
+          ),
+          legend: [
+            { num: 1, label: 'Con borde', detail: '· esquinas de 4px y etiqueta en muesca' },
+            { num: 2, label: 'Relleno', detail: '· esquinas superiores de 4px y línea inferior' },
+          ],
+          code: `<div class="mn-field" data-mn-style="classic" style="--mn-field-notch-bg: var(--mn-color-surface)">
+  <div class="mn-field-box">
+    <input id="full-name" class="mn-field-input" placeholder=" " />
+    <label class="mn-field-label" for="full-name">Nombre completo</label>
+  </div>
+</div>
+
+<div class="mn-field" data-mn-variant="filled" data-mn-style="classic">
+  <div class="mn-field-box">
+    <input id="work-email" type="email" class="mn-field-input" placeholder=" " />
+    <label class="mn-field-label" for="work-email">Correo de trabajo</label>
+  </div>
+</div>`,
+        },
       ],
       guidelines: [
         {
@@ -841,6 +886,7 @@ card.isComplete('4111 1111');            // false`,
       attributes: [
         { name: '.mn-field / .mn-field-box', type: 'clase', description: 'El campo y su caja, con un <input>, un <textarea> o un <select> dentro.' },
         { name: 'data-mn-variant', type: '"outlined" | "filled"', defaultVal: '"outlined"', description: 'En .mn-field. Con borde o relleno.' },
+        { name: 'data-mn-style', type: '"classic"', description: 'En .mn-field. Aspecto clásico: esquinas de 4px con muesca en el borde o línea inferior.' },
         { name: '.mn-field-label', type: 'clase (<label>)', description: 'La etiqueta. Va detrás del control, que necesita un placeholder: con un espacio basta.' },
         { name: '.mn-field-prefix / .mn-field-suffix', type: 'clase', description: 'Texto fijo delante o detrás de lo escrito.' },
         { name: '.mn-field-supporting', type: 'clase', description: 'La línea de debajo. Un lector de pantalla la lee con el campo.' },

@@ -332,6 +332,7 @@ A field to write a date in, or to choose it in the calendar that its button open
 - `helper` (`content`): Help under the field.
 - `error` (`content`): What is wrong with it. Without it, the browser says it when the form is sent.
 - `variant` (`"outlined" | "filled"`, default `"outlined"`): With a border or with color.
+- `classic` (`boolean`): Classic Compose styling: `4px` corners with notched outline or filled bottom indicator.
 - `leading` (`content`): An icon or a button before the text.
 - `trailing` (`content`): An icon or a button after the text.
 - `onChange` (event, `CustomEvent<DateFieldDetail>`): There is another date, or none any more.

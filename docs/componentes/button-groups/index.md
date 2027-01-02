@@ -237,6 +237,26 @@ Each step trims the height. The area that responds to a finger stays the same.
 </div>
 ```
 
+### Overflow
+
+Adjust the container width: buttons that do not fit fold into a menu while keeping their state.
+
+```html
+<div
+  class="mn-button-group"
+  data-mn-overflow
+  data-mn-overflow-label="More formatting"
+  data-mn-selectable
+  data-mn-multiple
+  aria-label="Text formatting"
+>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="true">Bold</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Italic</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Underline</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Code</button>
+</div>
+```
+
 ### Several in a form
 
 Each chosen button is sent with the same name.
@@ -305,6 +325,19 @@ const order = ref('date');
 </template>
 ```
 
+### Overflow menu
+
+With `overflow`, buttons beyond the available width fold into an automatic dropdown menu.
+
+```html
+<mn-button-group overflow overflow-label="More formatting" selectable multiple aria-label="Text formatting">
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="true">Bold</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Italic</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Underline</button>
+  <button type="button" class="mn-button" data-mn-variant="tonal" aria-pressed="false">Code</button>
+</mn-button-group>
+```
+
 ## Custom elements
 
 ### `<mn-button-group>`
@@ -324,6 +357,8 @@ Buttons that go together. When they can be chosen it fires `change` with a `Butt
 - `orientation` (`"horizontal" | "vertical"`): In a row or in a column.
 - `resizing` (`"standard" | "flexible"`): Each button as wide as its text, or all sharing the width.
 - `selectable` (`boolean`): A button stays pressed until another one is. With a `name` or a value it is so already.
+- `overflow` (`boolean`): Collapses buttons that do not fit into an automatic overflow menu.
+- `overflow-label` (`string`): Accessible label for the overflow trigger button.
 - `change` (event, `CustomEvent<ButtonGroupDetail>`): A button has been pressed or released.
 
 ## React and Vue
@@ -345,6 +380,8 @@ Buttons that go together. With `selectable`, a `name` or a value, one of them st
 - `orientation` (`"horizontal" | "vertical"`): In a row or in a column.
 - `resizing` (`"standard" | "flexible"`): Each button as wide as its text, or all sharing the width.
 - `selectable` (`boolean`): A button stays pressed until another one is. With a `name` or a value it is so already.
+- `overflow` (`boolean`): Collapses buttons that do not fit into an automatic overflow menu.
+- `overflowLabel` (`string`): Accessible label for the overflow trigger button.
 - `onChange` (event, `CustomEvent<ButtonGroupDetail>`): A button has been pressed or released.
 
 In Vue, also: `v-model`, `v-model:value`, `v-model:values`.
@@ -361,12 +398,14 @@ In Vue, also: `v-model`, `v-model:value`, `v-model:values`.
 - `data-mn-multiple` (`boolean`): Several can be chosen.
 - `data-mn-selection-required` (`boolean`): One always stays chosen.
 - `data-mn-name` (`text`): The name in the form.
+- `data-mn-overflow` (`boolean`): Folds buttons that do not fit into an automatic overflow menu.
+- `data-mn-overflow-label` (`text`, default `"More"`): Accessible label for the overflow menu button.
 - `aria-pressed` (`"true" | "false"`): On each button. Whether it is chosen. The group changes it, and turns it into `aria-checked` when only one can be.
 - `value`, `data-mn-value` (`text`, default `its text`): On each button. What is sent with the form.
 
 ## JavaScript
 
-- `enhanceButtonGroup(el, options?)` (`ButtonGroupHandle`): Options: `selectable`, `multiple`, `selectionRequired`, `name`, and `onChange`. It returns how to remove it, with `getValue()` and `setValue(values)`.
+- `enhanceButtonGroup(el, options?)` (`ButtonGroupHandle`): Options: `selectable`, `multiple`, `selectionRequired`, `overflow`, `overflowLabel`, `name`, and `onChange`. It returns how to remove it, with `getValue()` and `setValue(values)`.
 
 ## Events
 

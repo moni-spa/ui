@@ -582,7 +582,97 @@
     pointer-events: none;
   }
 
+  /* ==========================================================================
+   * INTERACTIVE SCROLLBAR (InteractiveScrollbar.kt): 8dp overlay pill with auto-fade
+   * ========================================================================== */
+  .mn-scrollbar {
+    position: relative;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .mn-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mn-scrollbar[data-mn-orientation='horizontal'] {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .mn-scrollbar-track {
+    --_sb-track: 0px;
+    --_sb-scroll: 0px;
+    --_sb-alpha: 0.7;
+
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 2px;
+    z-index: 2;
+    inline-size: 8px;
+    block-size: var(--_sb-track);
+    translate: 0 var(--_sb-scroll);
+    border-radius: var(--mn-shape-full);
+    background-color: transparent;
+    opacity: 0;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    transition: opacity 250ms var(--mn-easing-standard);
+  }
+
+  .mn-scrollbar[data-mn-orientation='horizontal'] > .mn-scrollbar-track {
+    inset-block: auto 2px;
+    inset-inline: 2px auto;
+    inline-size: var(--_sb-track);
+    block-size: 8px;
+    translate: var(--_sb-scroll) 0;
+  }
+
+  .mn-scrollbar-track[data-mn-visible],
+  .mn-scrollbar-track[data-mn-dragging],
+  .mn-scrollbar-track:hover {
+    opacity: 1;
+  }
+
+  .mn-scrollbar-track:hover {
+    --_sb-alpha: 0.8;
+  }
+
+  .mn-scrollbar-track[data-mn-dragging] {
+    --_sb-alpha: 0.95;
+    cursor: grabbing;
+  }
+
+  .mn-scrollbar-thumb {
+    --_sb-thumb: 24px;
+    --_sb-pos: 0px;
+
+    inline-size: 100%;
+    block-size: var(--_sb-thumb);
+    translate: 0 var(--_sb-pos);
+    border-radius: var(--mn-shape-full);
+    background-color: color-mix(in srgb, var(--mn-color-outline) calc(var(--_sb-alpha) * 100%), transparent);
+    transition: background-color var(--mn-motion-effects-fast);
+  }
+
+  .mn-scrollbar[data-mn-orientation='horizontal'] .mn-scrollbar-thumb {
+    inline-size: var(--_sb-thumb);
+    block-size: 100%;
+    translate: var(--_sb-pos) 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mn-scrollbar-track {
+      transition-duration: 1ms;
+    }
+  }
+
   @media (forced-colors: active) {
+    .mn-scrollbar-thumb {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
     .mn-breadcrumb [aria-current='page'],
     .mn-step-dot,
     .mn-skeleton {

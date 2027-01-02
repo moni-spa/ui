@@ -2,6 +2,28 @@
 
 The format is that of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org).
 
+## 1.1.0 - 2027-01-02
+
+### Added
+
+- **Determinate `LoadingIndicator`**: supports `data-mn-value` / `data-mn-max` (`value` / `max` on `<mn-loading-indicator>`) with Circle-to-SoftBurst morphing, `-180deg` rotation, and a `LoadingIndicatorHandle` API (`getValue`, `setValue`).
+- **`PullToRefresh`**: new `.mn-pull-to-refresh` container, `enhancePullToRefresh()`, autoload support, and React/Vue `PullToRefresh` components with rubber-band resistance and a contained determinate-to-indeterminate loading indicator.
+- **`Scrollbar`**: new `.mn-scrollbar` interactive overlay scrollbar (`enhanceScrollbar()`, autoload support, and React/Vue `Scrollbar` components) with auto-fade, thumb dragging, track jump, and RTL support.
+- **Accessible reorderable lists**: `.mn-list[data-mn-reorderable]` with pointer drag reordering, `Alt+ArrowUp`/`Alt+ArrowDown` keyboard reordering, `Escape` cancellation, and `reorder` / `onReorder` events.
+- **Automatic overflow menus**: `data-mn-overflow` / `overflow` / `overflowLabel` in `ButtonGroup`, `Toolbar`, and `AppBar` to fold trailing actions that do not fit into an accessible `.mn-menu`.
+- **Seamless infinite carousel**: `data-mn-infinite` (`<mn-carousel infinite>`) with cyclic CSS `order` scrolling (and id-free `aria-hidden` clones only when items fit inside the viewport).
+- **Horizontal segmented menu groups**: `.mn-menu-group[data-mn-orientation="horizontal"]` with `ArrowLeft`/`ArrowRight` navigation and `ArrowDown`/`ArrowUp` group traversal.
+- **Compose parity styling options**: `.mn-field[data-mn-style="classic"]` notched outlined text fields and `.mn-button[data-mn-shape-motion="effects"]` effects-spring shape motion.
+
+### Fixed
+
+- Ignored bubbling `lostpointercapture` events from child elements during touch capture handoff in carousel, seekbar, time picker, slider handles, and gestures.
+- Flexible button groups now properly shrink neighboring buttons when an item expands on press.
+
+### Changed
+
+- Updated documentation, API reference, CSS name inventory, size budgets, and bundled LLM docs for `1.1.0`.
+
 ## 1.0.2 - 2027-01-02
 
 ### Fixed

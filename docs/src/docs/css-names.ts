@@ -230,6 +230,7 @@ export const VARIABLE_GROUPS: readonly VariableGroup[] = [
       ['badge-ring-color', 'El anillo que separa un badge de lo que tiene debajo', 'The ring that sets a badge apart from what is under it', 'componentes/badges'],
       ['badge-dot-size', 'El tamaño del punto', 'The size of the dot', 'componentes/badges'],
       ['field-radius', 'Las esquinas de los campos', 'The corners of the fields', 'componentes/text-fields'],
+      ['field-notch-bg', 'Fondo detrás de la etiqueta en la muesca de un campo clásico', 'Background behind the notched label of a classic field', 'componentes/text-fields'],
       ['loading-indicator-size', 'El tamaño del indicador de carga', 'The size of the loading indicator', 'componentes/progress-indicators'],
       ['progress-size', 'El tamaño de un anillo de progreso', 'The size of a progress ring', 'componentes/progress-indicators'],
       ['progress-value', 'Por dónde va, de 0 a 1', 'How far it is, from 0 to 1', 'componentes/progress-indicators'],

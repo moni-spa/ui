@@ -263,6 +263,24 @@ export const SHARD_01_COMPONENTS: readonly ComponentDocDef[] = [
 <button class="mn-button" data-mn-size="m" disabled>Agotado</button>
 <button class="mn-button" data-mn-size="m" data-mn-variant="error">Anular compra</button>`,
         },
+        {
+          id: 'cmp-btn-motion',
+          title: 'Curva de las esquinas',
+          description: 'Mantén pulsado cada botón para comparar la curva con ligero rebote frente a `effects`, sin rebote.',
+          preview: markedRow(
+            [
+              marked(1, `<button type="button" class="mn-button" data-mn-variant="filled" data-mn-size="m">Con rebote</button>`),
+              marked(2, `<button type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="m" data-mn-shape-motion="effects">Sin rebote</button>`),
+            ],
+            '24px 36px',
+          ),
+          legend: [
+            { num: 1, label: 'Spatial', detail: '· por defecto, con rebote elástico' },
+            { num: 2, label: 'Effects', detail: '· amortiguada, sin rebote' },
+          ],
+          code: `<button type="button" class="mn-button" data-mn-size="m">Con rebote</button>
+<button type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="m" data-mn-shape-motion="effects">Sin rebote</button>`,
+        },
       ],
       guidelines: [
         {
@@ -387,6 +405,7 @@ const interested = ref(false);
         { name: 'data-mn-variant', type: '"filled" | "tonal" | "elevated" | "outlined" | "text" | "error"', defaultVal: '"filled"', description: 'Cuánto destaca. `error` es para borrar o anular algo.' },
         { name: 'data-mn-size', type: '"xs" | "s" | "m" | "l" | "xl"', defaultVal: '"s"', description: 'Mide 32, 40, 56, 96 o 136px de alto.' },
         { name: 'data-mn-shape', type: '"round" | "square"', defaultVal: '"round"', description: 'Sus esquinas en reposo.' },
+        { name: 'data-mn-shape-motion', type: '"spatial" | "effects"', defaultVal: '"spatial"', description: 'Curva de sus esquinas al cambiar: `effects` cambia sin rebote.' },
         { name: 'aria-pressed', type: '"true" | "false"', description: 'Lo convierte en un botón que se queda elegido. Al estarlo cambia de color y de forma. Lo cambia tu página.' },
         { name: 'data-mn-when', type: '"on" | "off"', description: 'En un icono del botón. Con `on` solo se ve cuando está elegido; con `off`, el resto del tiempo.' },
         { name: 'aria-busy', type: '"true"', description: 'Está ocupado: el indicador de carga ocupa el lugar de su icono.' },
@@ -975,6 +994,7 @@ const favorite = ref(false);
         { name: 'data-mn-size', type: '"xs" | "s" | "m" | "l" | "xl"', defaultVal: '"s"', description: 'Mide 32, 40, 56, 96 o 136px de alto.' },
         { name: 'data-mn-width', type: '"narrow" | "wide"', description: 'Más estrecho o más ancho. Sin él, es tan ancho como alto.' },
         { name: 'data-mn-shape', type: '"round" | "square"', defaultVal: '"round"', description: 'Sus esquinas en reposo.' },
+        { name: 'data-mn-shape-motion', type: '"spatial" | "effects"', defaultVal: '"spatial"', description: 'Curva de sus esquinas al cambiar: `effects` cambia sin rebote.' },
         { name: 'aria-pressed', type: '"true" | "false"', description: 'Lo convierte en un botón que se queda elegido. Al estarlo cambia de color y de forma. Lo cambia tu página.' },
         { name: 'data-mn-when', type: '"on" | "off"', description: 'En un icono del botón. Con `on` solo se ve cuando está elegido; con `off`, el resto del tiempo.' },
         { name: 'aria-busy', type: '"true"', description: 'Está ocupado: el indicador de carga ocupa el lugar de su icono.' },

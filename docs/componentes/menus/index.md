@@ -154,6 +154,24 @@ With a mouse, a long menu can tighten up a little to show more.
 </div>
 ```
 
+### Quick actions
+
+A horizontal group places frequent actions in a row: left and right arrows move across it, and down jumps to the rest.
+
+```html
+<div class="mn-menu" id="item-menu" popover role="menu">
+  <div class="mn-menu-group" data-mn-orientation="horizontal" role="group" aria-label="Edit">
+    <button type="button" class="mn-menu-item" role="menuitem">Copy</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Share</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Save</button>
+  </div>
+  <div class="mn-menu-group" role="group" aria-label="More actions">
+    <button type="button" class="mn-menu-item" role="menuitem">Rename</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Delete</button>
+  </div>
+</div>
+```
+
 ### Right click
 
 Right-click anywhere on the photo: the menu opens right there.
@@ -193,6 +211,23 @@ Checkable options already leave it open. For the rest, `data-mn-keep-open`.
 </div>
 ```
 
+### Horizontal action row
+
+With `data-mn-orientation="horizontal"`, an `.mn-menu-group` lays out in a row and responds to the left and right arrows.
+
+```html
+<div class="mn-menu" id="quick-menu" popover role="menu">
+  <div class="mn-menu-group" data-mn-orientation="horizontal" role="group" aria-label="Edit">
+    <button type="button" class="mn-menu-item" role="menuitem">Copy</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Share</button>
+    <button type="button" class="mn-menu-item" role="menuitem">Save</button>
+  </div>
+  <div class="mn-menu-group" role="group" aria-label="More actions">
+    <button type="button" class="mn-menu-item" role="menuitem">Delete</button>
+  </div>
+</div>
+```
+
 ## React and Vue
 
 ### `<Menu>`
@@ -221,6 +256,7 @@ One of the options of a `Menu`.
 Options that go together, on a surface of their own.
 
 - `label` (`string`): Title of the group.
+- `orientation` (`"horizontal" | "vertical"`): Stack vertically, or lay out horizontally as a segmented quick-action row.
 
 ### `<MenuDivider>`
 
@@ -242,7 +278,7 @@ An area with a menu of its own: with the right button, with press and hold, or w
 - `.mn-menu-item` (`class`): An option: a `<button>` or an `<a>`, with its icon and its text.
 - `.mn-menu-item-supporting`, `.mn-menu-item-trailing` (`class`): In an option: a second line, inside its text, and what goes at the end, like some keys.
 - `.mn-menu-label` (`class`): The title of the options that follow it.
-- `.mn-menu-group` (`class`): A group of options on its own card.
+- `.mn-menu-group` (`class`): A group of options on its own card. With `data-mn-orientation="horizontal"`, a segmented quick-action row.
 - `.mn-menu-divider`, `.mn-menu-gap` (`class`): A line, or a gap that turns into a line while the list scrolls.
 - `data-mn-variant` (`"standard" | "vibrant"`, default `"standard"`): On `.mn-menu`. The vibrant one has more color.
 - `data-mn-placement` (`"bottom-start" | "bottom-end" | "bottom" | "top-start" | "top-end" | "top" | "start" | "end"`, default `"bottom-start"`): On `.mn-menu`. The side of the button it opens on; if it doesn’t fit, it moves to the other one. A submenu opens beside it, with `end`.

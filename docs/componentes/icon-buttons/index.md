@@ -214,6 +214,7 @@ A button with only an icon inside.
 - `data-mn-size` (`"xs" | "s" | "m" | "l" | "xl"`, default `"s"`): It is 32, 40, 56, 96 or 136px tall.
 - `data-mn-width` (`"narrow" | "wide"`): Narrower or wider. Without it, it is as wide as it is tall.
 - `data-mn-shape` (`"round" | "square"`, default `"round"`): Its corners at rest.
+- `data-mn-shape-motion` (`"spatial" | "effects"`, default `"spatial"`): Curve of its corners when changing: `effects` changes without bounce.
 - `aria-pressed` (`"true" | "false"`): Makes it a button that stays chosen. It then changes color and shape. Your page changes it.
 - `data-mn-when` (`"on" | "off"`): On an icon of the button. With `on` it only shows while it is chosen; with `off`, the rest of the time.
 - `aria-busy` (`"true"`): It is busy: the loading indicator takes the place of its icon.

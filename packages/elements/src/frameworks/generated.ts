@@ -21,10 +21,14 @@ import { defineButtonGroup, type MoniButtonGroupElement } from '../elements/butt
 import { defineChipSet, type MoniChipSetElement } from '../elements/chip-set.ts';
 import { defineTooltip, type MoniTooltipElement } from '../elements/tooltip.ts';
 
-/** Props of `<mn-loading-indicator>`: a shape that keeps changing during short waits. */
+/** Props of `<mn-loading-indicator>`: a shape that keeps changing during short waits, or morphs with `value`. */
 export interface LoadingIndicatorProps {
   /** Inside a tinted circle. */
   contained?: boolean | undefined;
+  /** Determinate progress (`0` to `max`). Omit for indeterminate morphing. */
+  value?: number | undefined;
+  /** Value at which determinate progress is complete. By default, `100`. */
+  max?: number | undefined;
   /** How wide it is, from 24 to 240 px: any CSS length. */
   size?: string | undefined;
   /** Text for screen readers. By default, the one of the language in use. */
@@ -34,7 +38,7 @@ export const loadingIndicatorBinding: ElementBinding = {
   key: 'loading-indicator',
   define: defineLoadingIndicator,
   class: 'loading-indicator',
-  props: ['size', 'label'],
+  props: ['value', 'max', 'size', 'label'],
   flags: ['contained'],
   on: [],
   objects: [],
@@ -429,6 +433,8 @@ export interface CarouselProps {
   orientation?: 'horizontal' | 'vertical' | undefined;
   /** After the last one comes the first. */
   loop?: boolean | undefined;
+  /** Scrolls endlessly in both directions, repeating items seamlessly. */
+  infinite?: boolean | undefined;
   /** Milliseconds between slides. Without it, it only moves when asked to. */
   autoplayMs?: number | undefined;
   /** Width to aim for in the large items, in pixels. By default, `280`. */
@@ -447,7 +453,7 @@ export const carouselBinding: ElementBinding = {
   define: defineCarousel,
   class: 'carousel',
   props: ['index', 'variant', 'orientation', 'autoplayMs', 'itemWidth', 'gap', 'friction'],
-  flags: ['loop', 'wheel'],
+  flags: ['loop', 'infinite', 'wheel'],
   on: ['wheel'],
   objects: [],
   model: ['index'],
@@ -670,6 +676,10 @@ export interface ButtonGroupProps {
   resizing?: 'standard' | 'flexible' | undefined;
   /** A button stays pressed until another one is. With a `name` or a value it is so already. */
   selectable?: boolean | undefined;
+  /** Collapses buttons that do not fit into an automatic overflow menu. */
+  overflow?: boolean | undefined;
+  /** Accessible label for the overflow trigger button. */
+  overflowLabel?: string | undefined;
   /** A button has been pressed or released. */
   onChange?: ((event: ElementEvent<MoniButtonGroupElement, CustomEvent<ButtonGroupDetail>>) => void) | undefined;
 }
@@ -677,8 +687,8 @@ export const buttonGroupBinding: ElementBinding = {
   key: 'button-group',
   define: defineButtonGroup,
   class: 'button-group',
-  props: ['value', 'name', 'variant', 'size', 'shape', 'orientation', 'resizing'],
-  flags: ['multiple', 'selectionRequired', 'disabled', 'required', 'selectable'],
+  props: ['value', 'name', 'variant', 'size', 'shape', 'orientation', 'resizing', 'overflowLabel'],
+  flags: ['multiple', 'selectionRequired', 'disabled', 'required', 'selectable', 'overflow'],
   on: [],
   objects: ['values'],
   model: ['value', 'values'],

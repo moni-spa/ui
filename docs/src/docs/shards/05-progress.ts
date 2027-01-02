@@ -1,7 +1,7 @@
 /** Component docs: progress and loading indicators. */
 
-import { type ChipSetDetail, M3E_SHAPES } from '../../../../packages/core/src/index.ts';
-import type { MoniProgressElement, MoniSliderElement } from '../../../../packages/elements/src/index.ts';
+import { type ChipSetDetail, enhancePullToRefresh, M3E_SHAPES } from '../../../../packages/core/src/index.ts';
+import type { MoniLoadingIndicatorElement, MoniProgressElement, MoniSliderElement } from '../../../../packages/elements/src/index.ts';
 import { icon, ICONS } from '../../icons.ts';
 import { mediaImg } from '../media.ts';
 import { appCard, appScreen, glyphRow, iconBtn, marked, markedRow, mediaRow, optionGroup, px, slot, svgAnchorDot, svgCallout } from '../scene.ts';
@@ -455,6 +455,57 @@ export const SHARD_05_COMPONENTS: readonly ComponentDocDef[] = [
 <!-- En un botón, sin avance conocido -->
 <button class="mn-button" aria-busy="true">Guardando…</button>`,
         },
+        {
+          id: 'cmp-load-determinate',
+          title: 'Indicador determinado',
+          description: 'Con un valor, la forma pasa de círculo a estrella girando 180°. Mueve el control para probarlo.',
+          preview: markedRow(
+            [
+              marked(1, `<mn-loading-indicator id="cmp-load-det-plain" value="65" max="100" size="64px" label="Preparando álbum"></mn-loading-indicator>`),
+              marked(2, `<mn-loading-indicator id="cmp-load-det-contained" value="65" max="100" contained size="64px" label="Preparando álbum"></mn-loading-indicator>`),
+            ],
+            '24px 48px',
+          ),
+          controls: `<mn-slider id="cmp-load-det-slider" value="65" min="0" max="100" aria-label="Progreso del indicador"></mn-slider>`,
+          legend: [
+            { num: 1, label: 'Sin contenedor' },
+            { num: 2, label: 'Con contenedor' },
+          ],
+          code: `<mn-loading-indicator value="65" label="Preparando álbum"></mn-loading-indicator>
+
+<div class="mn-loading-indicator" data-mn-contained data-mn-value="65" aria-label="Preparando álbum"></div>`,
+        },
+        {
+          id: 'cmp-load-ptr',
+          title: 'Tirar para actualizar',
+          description: 'Arrastra la lista hacia abajo para desplegar el indicador y refrescar los álbumes.',
+          preview: appScreen(
+            `<div class="mn-row mn-justify-between" style="align-items: baseline"><span class="mn-title-medium mn-emphasized">Álbumes</span><span class="mn-label-medium mn-text-muted" id="cmp-ptr-status" aria-live="polite">Al día</span></div>
+            <div class="mn-pull-to-refresh" id="cmp-ptr-demo" data-mn-manual style="flex: 1; min-block-size: 0; overflow-y: auto; padding-block-start: 4px; cursor: grab">
+              <div class="mn-stack" style="gap: 12px">
+                ${mediaRow('coastalSunset', 'Costa norte', 'Julio · 18 fotos')}
+                ${mediaRow('alpineCamp', 'Acampada', 'Agosto · 24 fotos')}
+                ${mediaRow('artisanBread', 'Taller de pan', 'Junio · 11 fotos')}
+              </div>
+            </div>`,
+            { width: 320, height: 272, padding: '16px', gap: 12 },
+          ),
+          controls: `<button type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="xs" id="cmp-ptr-btn">Actualizar</button>`,
+          code: `<div class="mn-pull-to-refresh" id="albums">
+  <div class="mn-list" data-mn-variant="segmented">...</div>
+</div>
+
+<script type="module">
+  import { enhancePullToRefresh } from '@moni-labs/ui';
+
+  const pull = enhancePullToRefresh(document.querySelector('#albums'), {
+    onRefresh: async () => {
+      await loadAlbums();
+      pull.setRefreshing(false);
+    },
+  });
+</script>`,
+        },
       ],
       guidelines: [
         {
@@ -729,6 +780,21 @@ defineProps<{ photos?: File[]; uploaded?: number }>();
   />
 </template>`,
         },
+        {
+          title: 'Tirar para actualizar',
+          description: 'Con `enhancePullToRefresh()`, el gesto despliega el indicador contenido y avisa en `onRefresh`. Llama a `setRefreshing(false)` al terminar.',
+          lang: 'TS',
+          code: `import { enhancePullToRefresh } from '@moni-labs/ui';
+
+const feed = document.querySelector<HTMLElement>('#albums')!;
+const pull = enhancePullToRefresh(feed, {
+  threshold: 80,
+  onRefresh: async () => {
+    await loadAlbums();
+    pull.setRefreshing(false);
+  },
+});`,
+        },
       ],
       attributes: [
         { name: '.mn-progress / .mn-progress-wavy', type: 'clase', description: 'La línea, plana u ondulada. Su nombre va en `aria-label`.' },
@@ -745,11 +811,16 @@ defineProps<{ photos?: File[]; uploaded?: number }>();
         { name: 'data-mn-contained', type: 'booleano', description: 'En `.mn-loading-indicator`. Dentro de un círculo de color.' },
         { name: '--mn-loading-indicator-size', type: 'medida', defaultVal: '48px', description: 'Lo que mide el indicador de carga, de 24 a 240px. En un botón, lo que su icono.' },
         { name: '.mn-loading-indicator-shape', type: 'clase', description: 'La forma que cambia. Escríbela tú si la página no usa JavaScript.' },
+        { name: '.mn-pull-to-refresh', type: 'clase', description: 'Contenedor que tira hacia abajo un indicador de carga para actualizar su contenido.' },
+        { name: 'data-mn-refreshing', type: 'booleano', description: 'En `.mn-pull-to-refresh`. Mantiene el indicador visible mientras dura la actualización.' },
+        { name: 'data-mn-threshold', type: 'número', defaultVal: '80', description: 'En `.mn-pull-to-refresh`. Distancia ajustada en píxeles antes de disparar la actualización.' },
+        { name: 'data-mn-disabled', type: 'booleano', description: 'En `.mn-pull-to-refresh`. Desactiva el gesto de tirar para actualizar.' },
         { name: '.mn-progress-active / .mn-progress-track / .mn-progress-ring', type: 'clase', description: 'El avance y la pista de la línea, y el dibujo del anillo. También se crean solos; escríbelos tú si la página no usa JavaScript.' },
       ],
       jsApi: [
         { name: 'enhanceProgress(el, options?)', type: '() => void', description: 'Vale para la línea y el anillo, planos u ondulados. Dibuja lo que falte dentro y sigue al valor. Devuelve cómo quitarlo.' },
-        { name: 'enhanceLoadingIndicator(el, options?)', type: '() => void', description: 'Pone la forma y el nombre, si faltan. Devuelve cómo quitarlo.' },
+        { name: 'enhanceLoadingIndicator(el, options?)', type: 'LoadingIndicatorHandle', description: 'Opciones: `value` y `max`. Pone la forma y el nombre, y mueve la transición determinada. Devuelve cómo quitarlo, con `getValue()` y `setValue(value)`.' },
+        { name: 'enhancePullToRefresh(el, options?)', type: 'PullToRefreshHandle', description: 'Opciones: `threshold`, `refreshing`, `disabled`, `scrollTarget` y `onRefresh`. Devuelve cómo quitarlo, con `isRefreshing()` y `setRefreshing(on)`.' },
       ],
       notes: [
         'La línea ocupa todo el ancho que tenga. Dale al menos 40px.',
@@ -902,6 +973,42 @@ defineProps<{ photos?: File[]; uploaded?: number }>();
         }, 320);
       });
       cleanups.push(() => clearInterval(timer));
+
+      // Determinate loading indicator slider
+      const detSlider = find<MoniSliderElement>('#cmp-load-det-slider');
+      const detLoaders = ['#cmp-load-det-plain', '#cmp-load-det-contained'].flatMap((id) => find<MoniLoadingIndicatorElement>(id) ?? []);
+      on(detSlider, 'input', () => {
+        for (const el of detLoaders) el.value = detSlider!.valueAsNumber;
+      });
+
+      // Pull-to-refresh demo
+      const ptrEl = find('#cmp-ptr-demo');
+      const ptrStatus = find('#cmp-ptr-status');
+      const ptrBtn = find('#cmp-ptr-btn');
+      let ptrTimer: ReturnType<typeof setTimeout> | undefined;
+      if (ptrEl) {
+        let count = 0;
+        const isEn = () => (document.documentElement.lang || '').toLowerCase().startsWith('en');
+        const finish = () => {
+          clearTimeout(ptrTimer);
+          if (ptrStatus) ptrStatus.textContent = isEn() ? 'Refreshing…' : 'Actualizando…';
+          ptrTimer = setTimeout(() => {
+            count += 1;
+            pull.setRefreshing(false);
+            if (ptrStatus) ptrStatus.textContent = isEn() ? `Updated (${count})` : `Actualizado (${count})`;
+          }, 1100);
+        };
+        const pull = enhancePullToRefresh(ptrEl, { threshold: 72, onRefresh: finish });
+        cleanups.push(() => {
+          clearTimeout(ptrTimer);
+          pull();
+        });
+        on(ptrBtn, 'click', () => {
+          if (pull.isRefreshing()) return;
+          pull.setRefreshing(true);
+          finish();
+        });
+      }
 
       return () => cleanups.forEach((cleanup) => cleanup());
     },

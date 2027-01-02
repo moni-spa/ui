@@ -45,6 +45,10 @@ export const List = /* @__PURE__ */ clientComponent(parts.list) as Flexible<part
 export const SwipeReveal = /* @__PURE__ */ clientComponent(parts.swipeReveal) as Fixed<parts.SwipeRevealProps<ReactNode>, 'div'>;
 /** Two panes with a divider that can be dragged. */
 export const SplitPane = /* @__PURE__ */ clientComponent(parts.splitPane) as Fixed<parts.SplitPaneProps<ReactNode>, 'div'>;
+/** Pulls down a contained loading indicator from the top to refresh content. */
+export const PullToRefresh = /* @__PURE__ */ clientComponent(parts.pullToRefresh) as Fixed<parts.PullToRefreshProps, 'div'>;
+/** Scrollable container with a Material 3 interactive overlay scrollbar. */
+export const Scrollbar = /* @__PURE__ */ clientComponent(parts.scrollbar) as Fixed<parts.ScrollbarProps, 'div'>;
 
 /** A column of a `DataTable`. `render` gives what goes in each cell. */
 export type DataTableColumn<Row extends object = DataTableRow> = parts.TableColumn<Row, ReactNode>;

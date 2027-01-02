@@ -683,6 +683,10 @@ export const SHARD_10_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
             { label: 'Footer', detail: '· how you are doing and what comes next' },
           ],
         },
+        {
+          title: 'Scrollbar',
+          description: 'Scroll the list or drag the side thumb: it shows while moving and fades out when idle.',
+        },
       ],
       guidelines: [
         {
@@ -728,6 +732,10 @@ export const SHARD_10_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
           title: 'Drawer with a fixed header and footer',
           description: 'Only the content scrolls: its box needs `min-block-size: 0` to be able to shrink.',
         },
+        {
+          title: 'Interactive scrollbar',
+          description: '`enhanceScrollbar()` draws the overlay thumb and lets people drag it or click anywhere on the track.',
+        },
         { title: 'In React' },
         { title: 'In Vue', description: 'The drawer goes in its `slot`; the rest is the content.' },
       ],
@@ -751,12 +759,18 @@ export const SHARD_10_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         'On .mn-drawer-container. The drawer sits beside the content, pushes it or covers it. `auto` puts it beside if it fits and, if not, over it.',
         'On .mn-drawer-container. It starts open. Without it, `auto` opens it where it does not cover the content.',
         'At the start and at the end of a box that scrolls. They fade the edge where there is more to see.',
+        'Scrollable container with an interactive overlay scrollbar.',
+        'On `.mn-scrollbar`. Auto-fades the scrollbar when idle; set `"false"` to keep it visible.',
+        'On `.mn-scrollbar`. Idle delay in milliseconds before fading out.',
+        'On `.mn-scrollbar`. Minimum thumb length in pixels.',
+        'On `.mn-scrollbar`. Maximum fraction of the track that the thumb can occupy.',
         'It only shows in that window class. With `hide` instead of `only`, in all the others.',
       ],
       jsApi: [
         'Options: `value`, `min`, `max`, `detents`, `orientation`, `breakpoint` and `onSizeChange`. Returns how to undo it, with `getValue()` and `setValue(value)`.',
         'Options: `stepRatio`, `prevLabel` and `nextLabel`. Returns how to undo it.',
         'Options: `mode`, `breakpoint`, `open` and `onOpenChange`. Returns how to undo it, with `open()`, `close()` and `toggle()`.',
+        'Options: `orientation`, `fade`, `fadeDelay`, `thumbMinLength` and `thumbMaxLengthFraction`. Returns how to undo it, with `update()`.',
         'The class of a width: `compact`, `medium`, `expanded`, `large` or `extra-large`.',
         'Tells the class and the width of the window, at first and every time it moves into another class. Returns how to stop listening.',
       ],
@@ -954,6 +968,9 @@ export const SHARD_10_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
       ['>Mías<', '>Mine<'],
       ['>Compartidas<', '>Shared<'],
       ['>Ordenar<', '>Sort<'],
+      ['aria-label="Notas recientes"', 'aria-label="Recent notes"'],
+      ['<!-- Siempre visible -->', '<!-- Always visible -->'],
+      ['// si cambia el contenido', '// if content changes'],
     ],
   },
 };

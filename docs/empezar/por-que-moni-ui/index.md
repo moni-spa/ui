@@ -6,7 +6,7 @@ What makes it different, and when another one suits you better.
 
 ### Light
 
-Almost all of it is CSS: 45 KB with every component. Of the JavaScript, only that of what is on the page is downloaded.
+Almost all of it is CSS: 46 KB with every component. Of the JavaScript, only that of what is on the page is downloaded.
 
 ### Really Expressive
 

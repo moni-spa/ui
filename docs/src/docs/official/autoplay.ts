@@ -393,7 +393,7 @@ async function openAndShut(hand: Hand, opener: Element): Promise<number> {
 
 async function carousel(hand: Hand, el: HTMLElement): Promise<number> {
   const upright = el.dataset.mnOrientation === 'vertical';
-  const by = (upright ? el.offsetHeight : el.offsetWidth) * 0.42;
+  const by = (upright ? el.offsetHeight : el.offsetWidth) * (upright ? 0.42 : 0.62);
   const rtl = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
   if (upright) {
     const inner = [el, ...el.querySelectorAll('*')].find((x) => x.scrollHeight > x.clientHeight + 8 && getComputedStyle(x).overflowY !== 'visible');
@@ -408,8 +408,8 @@ async function carousel(hand: Hand, el: HTMLElement): Promise<number> {
     else for (let left = 12; at() !== home && left; left -= 1) press(at() < home === rtl > 0 ? 'ArrowRight' : 'ArrowLeft');
   });
   let taps = 0;
-  if (await hand.drag(el, rtl > 0 ? [0.72, 0.5] : [0.28, 0.5], -by * rtl, 0)) taps += 1;
-  if (await hand.drag(el, rtl > 0 ? [0.28, 0.5] : [0.72, 0.5], by * rtl, 0)) taps += 1;
+  if (await hand.drag(el, rtl > 0 ? [0.82, 0.5] : [0.18, 0.5], -by * rtl, 0)) taps += 1;
+  if (await hand.drag(el, rtl > 0 ? [0.18, 0.5] : [0.82, 0.5], by * rtl, 0)) taps += 1;
   return taps;
 }
 

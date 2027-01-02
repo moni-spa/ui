@@ -293,13 +293,17 @@ export function sliderHandles(container: HTMLElement, options: SliderOptions, pr
     emit();
   };
 
+  const onLostCapture = (e: Event) => {
+    if (e.target === container) onPointerUp();
+  };
+
   const LISTENERS: Array<[string, (event: never) => void]> = [
     ['mousedown', onMouseDown],
     ['pointerdown', onPointerDown],
     ['pointermove', onPointerMove],
     ['pointerup', onPointerUp],
     ['pointercancel', onPointerUp],
-    ['lostpointercapture', onPointerUp],
+    ['lostpointercapture', onLostCapture],
     ['keydown', onKeyDown],
   ];
   for (const [type, listener] of LISTENERS) container.addEventListener(type, listener as EventListener);

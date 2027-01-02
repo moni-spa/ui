@@ -84,6 +84,10 @@ export const SHARD_04_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
           title: 'On scroll',
           description: 'Scroll through the email: the bar moves aside as you read. It returns on scrolling up, or when the keyboard gets to it.',
         },
+        {
+          title: 'Overflow',
+          description: 'Move the slider to narrow the bar: actions that do not fit fold into a menu.',
+        },
       ],
       guidelines: [
         {
@@ -114,6 +118,10 @@ export const SHARD_04_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         },
         { title: 'In React', description: 'It moves aside on scrolling down the page.' },
         { title: 'In Vue', description: 'A button stays pressed with `pressed`.' },
+        {
+          title: 'Automatic overflow menu',
+          description: 'With `data-mn-overflow`, the toolbar watches its width and folds actions that do not fit into a menu.',
+        },
       ],
       attributes: [
         'The bar. It floats unless told otherwise. It needs an `aria-label`.',
@@ -126,9 +134,11 @@ export const SHARD_04_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
         'On `.mn-toolbar`. It moves aside on scrolling down. It returns on scrolling up, or when the keyboard gets to it.',
         'On `.mn-toolbar`. What is scrolled; with it, `data-mn-scroll-exit` is not needed. Without it, the box around the bar that scrolls, or the page.',
         'On `.mn-toolbar`. Side by which it leaves.',
+        'On `.mn-toolbar`. Folds actions that do not fit into an automatic overflow menu.',
+        'On `.mn-toolbar`. Accessible label for the overflow trigger button.',
         'On `.mn-toolbar`. Your page hides it.',
       ],
-      jsApi: ['Options: `scrollExit`, `scrollTarget` (an element, `window` or an `id`) and `exitDirection`. Returns how to undo it.'],
+      jsApi: ['Options: `scrollExit`, `scrollTarget` (an element, `window` or an `id`), `exitDirection`, `overflow` and `overflowLabel`. Returns how to undo it.'],
       notes: [
         'A floating bar does not place itself: put it where you want with `position: sticky` or `fixed`.',
         'When a button that stays pressed is clicked, your page changes its `aria-pressed`.',
@@ -251,6 +261,12 @@ export const SHARD_04_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
       ['aria-label="Barra normal"', 'aria-label="Regular toolbar"'],
       ['aria-label="Barra compacta"', 'aria-label="Compact toolbar"'],
       ['aria-label="Demasiadas acciones destacadas"', 'aria-label="Too many standout actions"'],
+      ['data-mn-overflow-label="Más acciones"', 'data-mn-overflow-label="More actions"'],
+      ['aria-label="Acciones rápidas"', 'aria-label="Quick actions"'],
+      ['aria-label="Ancho de la barra"', 'aria-label="Toolbar width"'],
+      ['>Copiar<', '>Copy<'],
+      ['>Compartir<', '>Share<'],
+      ["overflowLabel: 'Más acciones'", "overflowLabel: 'More actions'"],
     ],
   },
 

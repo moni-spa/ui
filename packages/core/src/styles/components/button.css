@@ -12,6 +12,7 @@
     --_radius: calc(var(--_h) / 2);
     --_radius-square: var(--mn-shape-md);
     --_radius-pressed: var(--mn-shape-sm);
+    --_radius-motion: var(--mn-motion-spatial-fast);
     --_bw: 0px;
     --_bg: var(--mn-color-primary);
     --_fg: var(--mn-color-on-primary);
@@ -45,7 +46,7 @@
     vertical-align: middle;
 
     transition:
-      border-radius var(--mn-motion-spatial-fast),
+      border-radius var(--_radius-motion),
       background-color var(--mn-motion-spatial-fast-clamped),
       color var(--mn-motion-spatial-fast-clamped),
       box-shadow var(--mn-motion-effects-fast),
@@ -80,6 +81,10 @@
   }
 
   /* Square, and the change from one shape to the other when it is chosen */
+  .mn-button[data-mn-shape-motion='effects'] {
+    --_radius-motion: var(--mn-motion-effects-default);
+  }
+
   .mn-button[data-mn-shape='square'] {
     border-radius: var(--_radius-square);
   }
@@ -297,6 +302,17 @@
   .mn-button-group[data-mn-size='xl'] { --_gap: 8px; --_gp: 20px; }
 
   .mn-button-group > .mn-button {
+    flex-shrink: 0;
+  }
+
+  .mn-button-group[data-mn-overflow] {
+    display: flex;
+    inline-size: 100%;
+    flex-wrap: nowrap;
+    max-inline-size: 100%;
+  }
+
+  .mn-overflow-trigger {
     flex-shrink: 0;
   }
 

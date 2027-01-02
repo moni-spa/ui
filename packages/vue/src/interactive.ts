@@ -40,6 +40,10 @@ export const SplitPane = /* @__PURE__ */ clientComponent(parts.splitPane) as Fix
   'div',
   Model<number> & { 'onUpdate:value'?: ((value: number) => void) | undefined }
 >;
+/** Pulls down a contained loading indicator from the top to refresh content. */
+export const PullToRefresh = /* @__PURE__ */ clientComponent(parts.pullToRefresh) as Fixed<parts.PullToRefreshProps, 'div'>;
+/** Scrollable container with a Material 3 interactive overlay scrollbar. */
+export const Scrollbar = /* @__PURE__ */ clientComponent(parts.scrollbar) as Fixed<parts.ScrollbarProps, 'div'>;
 
 /** A column of a `DataTable`. For anything but text in its cells, there is the slot `#cell-<key>="{ row }"`, or `render`. */
 export type DataTableColumn<Row extends object = DataTableRow> = parts.TableColumn<Row, VueNode>;

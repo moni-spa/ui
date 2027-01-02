@@ -124,6 +124,14 @@ export const SHARD_15_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
           title: 'In context',
           description: 'Place the order with nothing filled in: each field warns and the cursor goes to the first.',
         },
+        {
+          title: 'Classic style',
+          description: 'With `data-mn-style="classic"`, the field uses 4px corners with a notched border or a filled bottom indicator.',
+          legend: [
+            { label: 'Outlined', detail: '· 4px corners and notched label' },
+            { label: 'Filled', detail: '· 4px top corners and bottom line' },
+          ],
+        },
       ],
       guidelines: [
         {
@@ -176,6 +184,7 @@ export const SHARD_15_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
       attributes: [
         'The field and its box, with an <input>, a <textarea> or a <select> inside.',
         'On .mn-field. With a border or filled.',
+        'On .mn-field. Classic look: 4px corners with a notched outline or filled bottom indicator.',
         'The label. It goes after the control, which needs a placeholder: a space is enough.',
         'Fixed text before or after what is written.',
         'The line below. A screen reader reads it with the field.',
@@ -352,6 +361,9 @@ export const SHARD_15_EN: Readonly<Record<string, ComponentDocEnOverlay>> = {
       ['aria-label="Nombre"', 'aria-label="Name"'],
       ['aria-label="Correo"', 'aria-label="Email"'],
       ['aria-label="Ciudad"', 'aria-label="City"'],
+      ['>Nombre completo</label>', '>Full name</label>'],
+      ['>Correo de trabajo</label>', '>Work email</label>'],
+      ['ana@estudio.es', 'ana@studio.com'],
       ['aria-label="Teléfono"', 'aria-label="Phone"'],
       ['aria-label="Código postal"', 'aria-label="Postal code"'],
       ['aria-label="Calle y número"', 'aria-label="Street and number"'],

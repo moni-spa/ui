@@ -555,6 +555,12 @@ const LOADING_SCALE = 0.834;
 
 const loadingShapes = LOADING_SEQUENCE.map((name) => toCssPolygon(shapeEntries[name]!.points, (1 - LOADING_SCALE) / 2));
 
+/** As in Compose: determinate loading morphs from Circle (rotated 360/20 = 18 deg) to SoftBurst. */
+const determinateStart = toCssPolygon(
+  sampleAlignedPolygon(normalizePoly(rotatePoly(SHAPE_BUILDERS.circle!(), 18)), VERTEX_COUNT),
+  (1 - LOADING_SCALE) / 2,
+);
+
 const loadingCss = `/* Written by scripts/generate-shapes.ts */
 @layer mn.reset, mn.tokens, mn.base, mn.surfaces, mn.components, mn.variants, mn.utilities;
 
@@ -571,6 +577,12 @@ const loadingCss = `/* Written by scripts/generate-shapes.ts */
       mn-loading-spin 4666ms linear infinite,
       mn-loading-turn 2600ms var(--mn-motion-spatial-fast-easing) infinite,
       mn-loading-morph 4550ms var(--mn-motion-spatial-fast-easing) infinite;
+  }
+
+  /* Determinate mode: morphs from Circle to SoftBurst while rotating -180deg, driven by --_value (0..1) */
+  .mn-loading-indicator[data-mn-value] > .mn-loading-indicator-shape {
+    rotate: calc(-180deg * clamp(0, var(--_value, 0), 1));
+    animation: mn-loading-determinate 1s linear calc(-0.9999s * clamp(0, var(--_value, 0), 1)) paused both;
   }
 
   .mn-button[aria-busy='true']::before {
@@ -607,6 +619,15 @@ const loadingCss = `/* Written by scripts/generate-shapes.ts */
 ${loadingShapes.map((shape, i) => `    ${i === 0 ? '0%, 100%' : `${((i / loadingShapes.length) * 100).toFixed(2)}%`} { clip-path: ${shape}; }`).join('\n')}
   }
 
+  @keyframes mn-loading-determinate {
+    from {
+      clip-path: ${determinateStart};
+    }
+    to {
+      clip-path: ${loadingShapes[0]};
+    }
+  }
+
   @keyframes mn-loading-fade {
     50% {
       opacity: 0.5;
@@ -618,6 +639,11 @@ ${loadingShapes.map((shape, i) => `    ${i === 0 ? '0%, 100%' : `${((i / loading
     .mn-loading-indicator-shape,
     .mn-button[aria-busy='true']::before {
       animation: mn-loading-fade 2s ease-in-out infinite;
+    }
+    /* A determinate indicator still shows its morphed shape, without turning */
+    .mn-loading-indicator[data-mn-value] > .mn-loading-indicator-shape {
+      rotate: 0deg;
+      animation: mn-loading-determinate 1s linear calc(-0.9999s * clamp(0, var(--_value, 0), 1)) paused both;
     }
   }
 

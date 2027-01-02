@@ -977,7 +977,7 @@ const chosen = defineModel<boolean>({ default: false });
               </div>
             </div>
           `,
-          controls: `<div style="max-inline-size: 100%; overflow: auto hidden; scrollbar-width: none">${optionGroup('Distribución', 'data-car-layout', CAROUSEL_LAYOUTS.map(([value, label]) => [value, label] as const))}</div>`,
+          controls: `<div style="display: flex; align-items: center; gap: 8px; max-inline-size: 100%; overflow: auto hidden; scrollbar-width: none">${optionGroup('Distribución', 'data-car-layout', CAROUSEL_LAYOUTS.map(([value, label]) => [value, label] as const))}<button type="button" class="mn-button" data-mn-variant="outlined" data-mn-size="xs" id="cmp-car-infinite-toggle" aria-pressed="false" style="flex-shrink: 0">Infinito</button></div>`,
           code: `<!-- multi-browse, hero, hero-centered, uncontained o fullscreen -->
 <div class="mn-carousel" data-mn-variant="hero" aria-label="Cerca de ti">
   <div class="mn-carousel-track">
@@ -1027,10 +1027,10 @@ const chosen = defineModel<boolean>({ default: false });
         {
           id: 'cmp-car-wc',
           title: 'Sin fin',
-          description: 'Después de la última foto vuelve la primera. Ponlo en marcha y páralo cuando quieras.',
+          description: 'Con `infinite`, la fila sigue sin tope en ambos sentidos y las fotos vuelven a aparecer sin rebobinar.',
           preview: `
             <div class="mn-stack" style="inline-size: 720px; max-inline-size: 100%; margin-inline: auto; gap: 16px; align-items: stretch">
-              <mn-carousel id="cmp-car-wc-el" variant="hero-centered" item-width="420" index="1" loop aria-label="Paseo por los lugares" style="block-size: 248px">
+              <mn-carousel id="cmp-car-wc-el" variant="hero-centered" item-width="420" index="1" infinite aria-label="Paseo por los lugares" style="block-size: 248px">
                 <div class="mn-carousel-track">${CAROUSEL_SLIDES.slice(0, 6).map((slide) => slideItem(slide)).join('')}</div>
               </mn-carousel>
               <div class="mn-row mn-gap-2" style="justify-content: center; align-items: center">
@@ -1040,7 +1040,7 @@ const chosen = defineModel<boolean>({ default: false });
               </div>
             </div>
           `,
-          code: `<mn-carousel variant="hero-centered" item-width="420" loop aria-label="Paseo">
+          code: `<mn-carousel variant="hero-centered" item-width="420" infinite aria-label="Paseo">
   <div class="mn-carousel-track">...</div>
 </mn-carousel>
 <button class="mn-button mn-icon-button" aria-label="Reproducir">
@@ -1325,6 +1325,7 @@ const front = defineModel<number>({ default: 0 });
         { name: 'data-mn-item-width', type: 'número', defaultVal: '280', description: 'En `.mn-carousel`. El ancho que buscan las fotos grandes, en píxeles.' },
         { name: 'data-mn-gap', type: 'número', defaultVal: '8', description: 'En `.mn-carousel`. Píxeles entre fotos. A pantalla completa, 16.' },
         { name: 'data-mn-loop', type: 'booleano', description: 'En `.mn-carousel`. Después de la última viene la primera.' },
+        { name: 'data-mn-infinite', type: 'booleano', description: 'En `.mn-carousel`. Desplazamiento infinito y continuo en ambos sentidos, repitiendo las fotos sin rebobinar.' },
         { name: 'data-mn-autoplay-ms', type: 'número', description: 'En `.mn-carousel`. Avanza solo cada tantos milisegundos, 1200 como mínimo.' },
         { name: 'data-mn-friction', type: 'número', defaultVal: '2.6', description: 'En `.mn-carousel`. Lo pronto que se para al soltarlo: más es antes.' },
         { name: 'data-mn-wheel', type: '"true" | "false"', defaultVal: '"true"', description: 'En `.mn-carousel`. Se mueve con el panel táctil, y con la rueda y Mayús.' },
@@ -1337,7 +1338,7 @@ const front = defineModel<number>({ default: 0 });
         { name: '.mn-carousel-prev / .mn-carousel-next', type: 'clase', description: 'Los botones para retroceder y avanzar. Van directamente en `.mn-carousel`.' },
       ],
       jsApi: [
-        { name: 'enhanceCarousel(el, options?)', type: 'CarouselHandle', description: 'Opciones: `variant`, `orientation`, `index`, `itemWidth`, `gap`, `loop`, `autoplayMs`, `friction`, `wheel` y `onChange`. Devuelve cómo quitarlo, con `goTo(index)` y `getIndex()`.' },
+        { name: 'enhanceCarousel(el, options?)', type: 'CarouselHandle', description: 'Opciones: `variant`, `orientation`, `index`, `itemWidth`, `gap`, `loop`, `infinite`, `autoplayMs`, `friction`, `wheel` y `onChange`. Devuelve cómo quitarlo, con `goTo(index)` y `getIndex()`.' },
         { name: 'goTo(index, { instant, silent }?)', type: 'void', description: 'Lleva delante una foto. Con `instant`, de golpe; con `silent`, sin avisar.' },
       ],
       events: [
@@ -1448,7 +1449,7 @@ const front = defineModel<number>({ default: 0 });
       ],
     },
     knownIssues: [
-      'Con `loop`, al ir de la última a la primera se ven pasar todas: no se copian, para no repetir sus `id`.',
+      'Con `loop`, al ir de la última a la primera se rebobina la fila entera; usa `infinite` si quieres un bucle continuo en ambos sentidos sin saltos.',
     ],
     captureSpecimen: 'carousel',
     workbenchStory: 'carousel-swipe',
@@ -1469,6 +1470,9 @@ const front = defineModel<number>({ default: 0 });
       const grid = find('#cmp-car-all-grid');
       const showAll = find('#cmp-car-show-all');
       const note = find('#cmp-car-note');
+      const infToggle = find('#cmp-car-infinite-toggle');
+      let currentVariant: CarouselVariant = 'multi-browse';
+      let isInfinite = false;
       let handle: CarouselHandle | null = null;
       const setGrid = (open: boolean) => {
         if (wrap) wrap.hidden = open;
@@ -1479,16 +1483,19 @@ const front = defineModel<number>({ default: 0 });
         }
         if (!open) handle?.refresh();
       };
-      const arrange = (variant: CarouselVariant) => {
+      const arrange = (variant: CarouselVariant, infiniteMode = isInfinite) => {
         if (!main || !wrap) return;
+        currentVariant = variant;
+        isInfinite = infiniteMode;
         handle?.();
         setGrid(false);
         const full = variant === 'fullscreen';
         wrap.style.maxInlineSize = full ? '260px' : '';
         main.setAttribute('data-mn-variant', variant);
+        main.toggleAttribute('data-mn-infinite', infiniteMode);
         main.style.blockSize = full ? '428px' : 'calc(clamp(220px, 28vw, 280px) + 48px)';
         const itemWidth = variant === 'hero' ? 680 : variant === 'hero-centered' ? 460 : wrap.clientWidth < 480 ? 186 : 280;
-        handle = enhanceCarousel(main, { itemWidth, index: variant === 'hero-centered' ? 1 : 0 });
+        handle = enhanceCarousel(main, { itemWidth, index: variant === 'hero-centered' ? 1 : 0, infinite: infiniteMode });
         const layout = CAROUSEL_LAYOUTS.find(([value]) => value === variant);
         if (note && layout) note.textContent = t(layout[2], layout[3]);
       };
@@ -1497,6 +1504,11 @@ const front = defineModel<number>({ default: 0 });
       on(find('[data-car-layout]')?.closest('.mn-button-group'), 'change', (e) => {
         const layout = (e as CustomEvent<{ button?: HTMLElement }>).detail?.button?.getAttribute('data-car-layout');
         if (layout) arrange(layout as CarouselVariant);
+      });
+      on(infToggle, 'click', () => {
+        const next = infToggle?.getAttribute('aria-pressed') !== 'true';
+        infToggle?.setAttribute('aria-pressed', String(next));
+        arrange(currentVariant, next);
       });
       on(main, 'click', (e) => {
         const name = hit(e, 'data-car-open');

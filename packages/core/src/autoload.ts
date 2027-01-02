@@ -51,6 +51,8 @@ const LOADERS: Record<Behavior, () => Promise<Enhance>> = {
   drawerContainer: () => import('./advanced/drawer-container.ts').then((m) => m.enhanceDrawerContainer),
   bottomSheet: () => import('./advanced/bottom-sheet.ts').then((m) => m.enhanceBottomSheet),
   toolbar: () => import('./advanced/toolbar.ts').then((m) => m.enhanceToolbar),
+  pullToRefresh: () => import('./advanced/pull-to-refresh.ts').then((m) => m.enhancePullToRefresh),
+  scrollbar: () => import('./advanced/scrollbar.ts').then((m) => m.enhanceScrollbar),
   form: () => import('./forms/index.ts').then((m) => m.enhanceForm),
   field: () => import('./forms/index.ts').then((m) => m.enhanceField),
 };

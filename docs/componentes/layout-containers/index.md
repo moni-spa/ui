@@ -175,6 +175,19 @@ Scroll the recipe and tick what you have: the count and the button never leave t
 </section>
 ```
 
+### Scrollbar
+
+Scroll the list or drag the side thumb: it shows while moving and fades out when idle.
+
+```html
+<div class="mn-scrollbar" style="block-size: 260px">
+  <div class="mn-list" data-mn-variant="segmented">...</div>
+</div>
+
+<!-- Always visible -->
+<div class="mn-scrollbar" data-mn-fade="false" style="block-size: 260px">...</div>
+```
+
 ### Remember how the panes were split
 
 `sizechange` tells while the divider is dragged and when it is released. Save the value when `moving` is `false`.
@@ -228,6 +241,18 @@ Only the content scrolls: its box needs `min-block-size: 0` to be able to shrink
     <footer>...</footer>
   </div>
 </div>
+```
+
+### Interactive scrollbar
+
+`enhanceScrollbar()` draws the overlay thumb and lets people drag it or click anywhere on the track.
+
+```ts
+import { enhanceScrollbar } from '@moni-labs/ui';
+
+const box = document.querySelector<HTMLElement>('.mn-scrollbar')!;
+const sb = enhanceScrollbar(box, { fadeDelay: 400 });
+sb.update(); // if content changes
 ```
 
 ### In React
@@ -314,6 +339,15 @@ A screen with a drawer that sits beside the content where there is room, and ove
 
 In Vue, also: `v-model`, `v-model:open`.
 
+### `<Scrollbar>`
+
+Scrollable container with a Material 3 interactive overlay scrollbar.
+
+- `orientation` (`"horizontal" | "vertical"`, default `"vertical"`): Scroll axis.
+- `fade` (`boolean`, default `"true"`): Auto-fades when idle.
+- `fadeDelay` (`number`, default `400`): Idle delay in ms before fading out.
+- `thumbMinLength` (`number`, default `24`): Minimum thumb length in px.
+
 ## Classes and attributes
 
 - `.mn-shell` (`class`): Shell of the app. It puts the top bar, the rail, `main`, `aside`, `footer` and the bottom bar in their place.
@@ -335,6 +369,11 @@ In Vue, also: `v-model`, `v-model:open`.
 - `data-mn-mode` (`"side" | "push" | "over" | "auto"`, default `"auto"`): On `.mn-drawer-container`. The drawer sits beside the content, pushes it or covers it. `auto` puts it beside if it fits and, if not, over it.
 - `data-mn-open` (`boolean`): On `.mn-drawer-container`. It starts open. Without it, `auto` opens it where it does not cover the content.
 - `.mn-scroll-fade-top`, `.mn-scroll-fade-bottom` (`class`): At the start and at the end of a box that scrolls. They fade the edge where there is more to see.
+- `.mn-scrollbar` (`class`): Scrollable container with an interactive overlay scrollbar.
+- `data-mn-fade` (`boolean`, default `true`): On `.mn-scrollbar`. Auto-fades the scrollbar when idle; set `"false"` to keep it visible.
+- `data-mn-fade-delay` (`number`, default `400`): On `.mn-scrollbar`. Idle delay in milliseconds before fading out.
+- `data-mn-thumb-min-length` (`number`, default `24`): On `.mn-scrollbar`. Minimum thumb length in pixels.
+- `data-mn-thumb-max-length-fraction` (`number`, default `0.9`): On `.mn-scrollbar`. Maximum fraction of the track that the thumb can occupy.
 - `.mn-only-compact`, `.mn-only-medium`, `.mn-only-expanded`, `.mn-only-large`, `.mn-only-extra-large` (`class`): It only shows in that window class. With `hide` instead of `only`, in all the others.
 
 ## JavaScript
@@ -342,6 +381,7 @@ In Vue, also: `v-model`, `v-model:open`.
 - `enhanceSplitPane(el, options?)` (`SplitPaneHandle`): Options: `value`, `min`, `max`, `detents`, `orientation`, `breakpoint` and `onSizeChange`. Returns how to undo it, with `getValue()` and `setValue(value)`.
 - `enhanceSlideGroup(el, options?)` (`() => void`): Options: `stepRatio`, `prevLabel` and `nextLabel`. Returns how to undo it.
 - `enhanceDrawerContainer(el, options?)` (`DrawerContainerHandle`): Options: `mode`, `breakpoint`, `open` and `onOpenChange`. Returns how to undo it, with `open()`, `close()` and `toggle()`.
+- `enhanceScrollbar(el, options?)` (`ScrollbarHandle`): Options: `orientation`, `fade`, `fadeDelay`, `thumbMinLength` and `thumbMaxLengthFraction`. Returns how to undo it, with `update()`.
 - `getWindowSizeClass(width)` (`WindowSizeClass`): The class of a width: `compact`, `medium`, `expanded`, `large` or `extra-large`.
 - `observeWindowSizeClass(callback)` (`() => void`): Tells the class and the width of the window, at first and every time it moves into another class. Returns how to stop listening.
 

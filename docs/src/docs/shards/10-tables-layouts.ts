@@ -2109,6 +2109,27 @@ const open = ref(true);
             { num: 3, label: 'Pie', detail: '· cómo vas y qué hacer después' },
           ],
         },
+        {
+          id: 'cmp-lay-scrollbar',
+          title: 'Barra de desplazamiento',
+          description: 'Desplaza la lista o arrastra el tirador lateral: aparece al moverse y se atenúa en reposo.',
+          preview: `
+            <div class="doc-mini-app" style="max-inline-size: 400px; border-radius: 24px; background: var(--doc-demo-card)">
+              <div class="mn-scrollbar" tabindex="0" role="region" aria-label="Notas recientes" style="block-size: 264px; padding: 10px 18px 10px 12px">
+                <div class="mn-list" data-mn-variant="segmented">${SHELF.map(
+                  ([, title, folder]) =>
+                    `<div class="mn-list-item"><span class="mn-list-item-body"><span class="mn-list-item-headline">${title}</span><span class="mn-list-item-supporting">${FOLDERS.find(([k]) => k === folder)?.[1] ?? folder}</span></span></div>`,
+                ).join('')}</div>
+              </div>
+            </div>
+          `,
+          code: `<div class="mn-scrollbar" style="block-size: 260px">
+  <div class="mn-list" data-mn-variant="segmented">...</div>
+</div>
+
+<!-- Siempre visible -->
+<div class="mn-scrollbar" data-mn-fade="false" style="block-size: 260px">...</div>`,
+        },
       ],
       guidelines: [
         {
@@ -2302,6 +2323,16 @@ const stop = observeWindowSizeClass((size) => {
 </div>`,
         },
         {
+          title: 'Barra de desplazamiento interactiva',
+          description: '`enhanceScrollbar()` dibuja el tirador superpuesto y permite arrastrarlo o pulsar en cualquier punto de la pista.',
+          lang: 'TS',
+          code: `import { enhanceScrollbar } from '@moni-labs/ui';
+
+const box = document.querySelector<HTMLElement>('.mn-scrollbar')!;
+const sb = enhanceScrollbar(box, { fadeDelay: 400 });
+sb.update(); // si cambia el contenido`,
+        },
+        {
           title: 'En React',
           lang: 'TSX',
           code: `import { SplitPane } from '@moni-labs/ui-react';
@@ -2366,12 +2397,18 @@ const open = ref(false);
         { name: 'data-mn-mode', type: '"side" | "push" | "over" | "auto"', defaultVal: '"auto"', description: 'En .mn-drawer-container. El cajón va al lado del contenido, lo empuja o lo cubre. `auto` lo pone al lado si cabe y, si no, encima.' },
         { name: 'data-mn-open', type: 'booleano', description: 'En .mn-drawer-container. Empieza abierto. Sin él, `auto` lo abre donde no tapa el contenido.' },
         { name: '.mn-scroll-fade-top / .mn-scroll-fade-bottom', type: 'clase', description: 'Al principio y al final de una caja que se desplaza. Funden el borde por el que queda contenido.' },
+        { name: '.mn-scrollbar', type: 'clase', description: 'Caja con barra de desplazamiento interactiva superpuesta.' },
+        { name: 'data-mn-fade', type: 'booleano', defaultVal: 'true', description: 'En `.mn-scrollbar`. Atenúa la barra cuando no se desplaza; usa `"false"` para mantenerla siempre visible.' },
+        { name: 'data-mn-fade-delay', type: 'número', defaultVal: '400', description: 'En `.mn-scrollbar`. Milisegundos en reposo antes de atenuarla.' },
+        { name: 'data-mn-thumb-min-length', type: 'número', defaultVal: '24', description: 'En `.mn-scrollbar`. Longitud mínima en píxeles del tirador.' },
+        { name: 'data-mn-thumb-max-length-fraction', type: 'número', defaultVal: '0.9', description: 'En `.mn-scrollbar`. Fracción máxima de la pista que puede ocupar el tirador.' },
         { name: '.mn-only-compact / .mn-only-medium / .mn-only-expanded / .mn-only-large / .mn-only-extra-large', type: 'clase', description: 'Se ve solo en esa clase de ventana. Con `hide` en lugar de `only`, en todas las demás.' },
       ],
       jsApi: [
         { name: 'enhanceSplitPane(el, options?)', type: 'SplitPaneHandle', description: 'Opciones: `value`, `min`, `max`, `detents`, `orientation`, `breakpoint` y `onSizeChange`. Devuelve cómo quitarlo, con `getValue()` y `setValue(value)`.' },
         { name: 'enhanceSlideGroup(el, options?)', type: '() => void', description: 'Opciones: `stepRatio`, `prevLabel` y `nextLabel`. Devuelve cómo quitarlo.' },
         { name: 'enhanceDrawerContainer(el, options?)', type: 'DrawerContainerHandle', description: 'Opciones: `mode`, `breakpoint`, `open` y `onOpenChange`. Devuelve cómo quitarlo, con `open()`, `close()` y `toggle()`.' },
+        { name: 'enhanceScrollbar(el, options?)', type: 'ScrollbarHandle', description: 'Opciones: `orientation`, `fade`, `fadeDelay`, `thumbMinLength` y `thumbMaxLengthFraction`. Devuelve cómo quitarlo, con `update()`.' },
         { name: 'getWindowSizeClass(width)', type: 'WindowSizeClass', description: 'La clase de un ancho: `compact`, `medium`, `expanded`, `large` o `extra-large`.' },
         { name: 'observeWindowSizeClass(callback)', type: '() => void', description: 'Dice la clase y el ancho de la ventana, al empezar y cada vez que cambia de clase. Devuelve cómo dejar de escuchar.' },
       ],
