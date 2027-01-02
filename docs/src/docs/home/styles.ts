@@ -111,7 +111,7 @@ export const HOME_STYLES = `
 .home-phone--music .home-phone-body { align-items: center; gap: 0; }
 .home-phone--music .mn-shape { margin-block: 10px 18px; }
 .home-phone--music .home-flex { font-size: 68px; font-weight: 800; font-stretch: 62%; color: var(--mn-color-primary); margin-block-end: 6px; }
-.home-phone--music .of-row { inline-size: 100%; margin-block-start: auto; }
+.home-phone--music .mn-button-group { display: flex; inline-size: calc(100% + 12px); margin-block-start: auto; }
 .home-music-wave { inline-size: 100%; margin-block-start: 24px; }
 .home-music-wave mn-progress { display: block; }
 .home-music-time { display: flex; justify-content: space-between; inline-size: 100%; margin-block-start: 8px; font-size: 0.78rem; font-variant-numeric: tabular-nums; }

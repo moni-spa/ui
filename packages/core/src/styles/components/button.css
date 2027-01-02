@@ -307,25 +307,28 @@
   }
 
   .mn-button-group[data-mn-resizing='flexible'] > .mn-button {
-    flex: 1 1 0;
+    flex: var(--_fg, 1) 1 0;
     min-inline-size: 48px;
-    padding-inline: calc(12px + var(--_gx, 0px) / 2);
+    padding-inline: 12px;
   }
 
-  /* --_gx and --_gy: what a pressed button takes, and what the ones beside it give. The behavior sets the exact 15%;
-     without JavaScript it is a measure of each size */
+  /* --_gx, --_gy and --_fg: what a pressed button takes, and what the ones beside it give. The behavior sets the
+     exact 15%; without JavaScript it is a measure of each size */
   @media (prefers-reduced-motion: no-preference) {
     .mn-button-group:not([data-mn-variant='connected'], [data-mn-orientation='vertical']) {
       & > .mn-button:not(:only-child, :disabled, [aria-disabled='true']):active {
         --_gx: calc(var(--_gp) * 2);
+        --_fg: 1.15;
       }
       & > .mn-button:has(+ .mn-button:not(:last-child, :disabled, [aria-disabled='true']):active),
       & > .mn-button:not(:first-child, :disabled, [aria-disabled='true']):active + .mn-button {
         --_gx: calc(var(--_gp) * -1);
+        --_fg: 0.925;
       }
       & > .mn-button:has(+ .mn-button:last-child:not(:disabled, [aria-disabled='true']):active),
       & > .mn-button:first-child:not(:disabled, [aria-disabled='true']):active + .mn-button {
         --_gx: calc(var(--_gp) * -2);
+        --_fg: 0.85;
       }
     }
   }

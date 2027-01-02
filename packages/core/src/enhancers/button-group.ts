@@ -87,9 +87,15 @@ export function enhanceButtonGroup(container: HTMLElement, options: ButtonGroupO
 
   /* --------------------------------------------------------- The pressed one takes room from the others */
 
-  let moved: HTMLElement[] = [];
+  let moved: Array<[HTMLElement, string | null]> = [];
   const settle = () => {
-    for (const button of moved.splice(0)) for (const side of ['--_gx', '--_gy']) button.style.removeProperty(side);
+    for (const [button, grow] of moved.splice(0)) {
+      for (const side of ['--_gx', '--_gy']) button.style.removeProperty(side);
+      if (grow !== null) {
+        if (grow) button.style.flexGrow = grow;
+        else button.style.removeProperty('flex-grow');
+      }
+    }
   };
   const press = (button: HTMLElement) => {
     settle();
@@ -102,16 +108,30 @@ export function enhanceButtonGroup(container: HTMLElement, options: ButtonGroupO
 
     const vertical = container.getAttribute(dataAttr('orientation', prefix)) === 'vertical';
     const sizeOf = (b: HTMLElement) => (vertical ? b.offsetHeight : b.offsetWidth);
-    // A text gives only the room around it
+    const growOf = (b: HTMLElement) => Number.parseFloat(getComputedStyle(b).flexGrow) || 0;
+    const flexible = !vertical && sizeOf(button) > 0 && [button, ...beside].every((b) => growOf(b) > 0 && Number.parseFloat(getComputedStyle(b).flexBasis) === 0);
+    // A text gives only the room around it; flexible items share space through flex-grow
     const room = (b: HTMLElement) => {
-      const around = vertical ? 0 : Number.parseFloat(getComputedStyle(b).paddingInlineStart) * 2;
+      const cs = getComputedStyle(b);
+      if (flexible) return Math.max(0, sizeOf(b) - Math.max(LEAST, Number.parseFloat(cs.minInlineSize) || 0));
+      const around = vertical ? 0 : Number.parseFloat(cs.paddingInlineStart) * 2;
       return Math.max(0, around || sizeOf(b) - LEAST);
     };
     const part = Math.min((sizeOf(button) * GROWTH) / beside.length, ...beside.map(room));
+    if (flexible) {
+      const delta = part * (growOf(button) / sizeOf(button));
+      const put = (b: HTMLElement, change: number): [HTMLElement, string] => {
+        const was = b.style.flexGrow;
+        b.style.flexGrow = String(growOf(b) + change);
+        return [b, was];
+      };
+      moved = [put(button, delta * beside.length), ...beside.map((b) => put(b, -delta))];
+      return;
+    }
     const side = vertical ? '--_gy' : '--_gx';
     button.style.setProperty(side, `${part * beside.length}px`);
     for (const b of beside) b.style.setProperty(side, `${-part}px`);
-    moved = [button, ...beside];
+    moved = [button, ...beside].map((b) => [b, null]);
   };
 
   const onPointerDown = (e: PointerEvent) => {
@@ -128,7 +148,7 @@ export function enhanceButtonGroup(container: HTMLElement, options: ButtonGroupO
   };
 
   const onFocusOut = (e: FocusEvent) => {
-    if (e.target === moved[0]) settle();
+    if (e.target === moved[0]?.[0]) settle();
   };
 
   const observer = new MutationObserver(() => {

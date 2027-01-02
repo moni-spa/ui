@@ -3,7 +3,7 @@
  * press, slide, toggle and type in.
  */
 import { generateThemeTokens, type ThemeVariant } from '../../../../packages/theme/src/index.ts';
-import { appBar, bar, btn, face, G, grow, ib, icon, mute, pic, ring, row, seg, slider, tr, tx, type Html } from '../official/kit.ts';
+import { appBar, bar, btn, face, G, group, grow, ib, icon, mute, pic, ring, row, seg, slider, tr, tx, type Html } from '../official/kit.ts';
 import { mediaImg, type PhotoMediaKey } from '../media.ts';
 
 interface Look {
@@ -51,7 +51,7 @@ const music = (): Html => {
     <span class="mn-title-medium" style="color: var(--mn-color-on-surface-variant)" data-home-track-artist>${first.artist}</span>
     <div class="home-music-wave">${bar(first.value / 100, tr('Canción', 'Song'), { wavy: true, thick: true })}</div>
     <div class="home-music-time"><span data-home-track-now>${first.now}</span><span data-home-track-end>${first.end}</span></div>
-    ${row([ib(tr('Anterior', 'Previous'), G.skipPrevious, { v: 'tonal', s: 'm', w: 'narrow', a: 'data-home-track="-1"' }), btn(tr('Pausa', 'Pause'), { s: 'm', i: G.pause, alt: tr('Reproducir', 'Play'), altIcon: G.play, on: false, a: 'data-home-play', style: 'flex: 1' }), ib(tr('Siguiente', 'Next'), G.skipNext, { v: 'tonal', s: 'm', w: 'narrow', a: 'data-home-track="1"' })], 8)}`,
+    ${group([ib(tr('Anterior', 'Previous'), G.skipPrevious, { v: 'tonal', s: 'm', w: 'narrow', a: 'data-home-track="-1"' }), btn(tr('Pausa', 'Pause'), { s: 'm', i: G.pause, alt: tr('Reproducir', 'Play'), altIcon: G.play, on: false, a: 'data-home-play', style: 'flex: 1; --_px: 12px' }), ib(tr('Siguiente', 'Next'), G.skipNext, { v: 'tonal', s: 'm', w: 'narrow', a: 'data-home-track="1"' })], tr('Reproducción', 'Playback'), { s: 'm' })}`,
   );
 };
 

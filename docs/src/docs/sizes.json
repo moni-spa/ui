@@ -4,9 +4,9 @@
       "id": "css",
       "es": "Todo",
       "en": "Everything",
-      "raw": 331.16,
-      "gzip": 57.31,
-      "brotli": 45.14,
+      "raw": 331.17,
+      "gzip": 57.32,
+      "brotli": 45.13,
       "budget": 46,
       "file": "moni-ui.min.css",
       "separate": false
@@ -48,9 +48,9 @@
       "id": "css-button",
       "es": "Botones, grupos y botón dividido",
       "en": "Buttons, groups, and split button",
-      "raw": 13.08,
-      "gzip": 2.72,
-      "brotli": 2.32,
+      "raw": 13.1,
+      "gzip": 2.73,
+      "brotli": 2.33,
       "budget": 3,
       "file": "components/button.min.css",
       "separate": false
@@ -259,9 +259,9 @@
       "id": "enhance-all",
       "es": "enhanceAll(): todos los componentes",
       "en": "enhanceAll(): every component",
-      "raw": 215.4,
-      "gzip": 75.96,
-      "brotli": 65.35,
+      "raw": 215.9,
+      "gzip": 76.13,
+      "brotli": 65.55,
       "budget": 70
     },
     {
@@ -304,9 +304,9 @@
       "id": "button-group",
       "es": "Grupo de botones",
       "en": "Button group",
-      "raw": 9.26,
-      "gzip": 3.82,
-      "brotli": 3.42,
+      "raw": 9.76,
+      "gzip": 4.01,
+      "brotli": 3.6,
       "budget": 4.7
     },
     {
@@ -583,9 +583,9 @@
       "id": "elements",
       "es": "Todos los web components",
       "en": "Every web component",
-      "raw": 262.66,
-      "gzip": 92.56,
-      "brotli": 78.03,
+      "raw": 263.18,
+      "gzip": 92.82,
+      "brotli": 78.21,
       "budget": 83.5
     },
     {
@@ -604,7 +604,7 @@
       "es": "@moni-labs/ui/autoload",
       "en": "@moni-labs/ui/autoload",
       "raw": 25.2,
-      "gzip": 9.98,
+      "gzip": 9.99,
       "brotli": 9,
       "budget": 9
     },
@@ -613,8 +613,8 @@
       "es": "Sin empaquetador: clases, etiquetas y avisos",
       "en": "Without a bundler: classes, tags, and notices",
       "raw": 44.01,
-      "gzip": 16.93,
-      "brotli": 14.64,
+      "gzip": 16.94,
+      "brotli": 14.63,
       "budget": 15
     }
   ]

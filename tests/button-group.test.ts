@@ -168,6 +168,24 @@ describe('Button group · the pressed one takes room from the ones beside it', (
     expect(moved()).toEqual(['12px', '-12px']);
   });
 
+  test('flexible items trade flex-grow and restore their original weight', () => {
+    const el = group('', 'A', 'B', 'C', 'D');
+    measure(60, 60, 60, 120);
+    all().forEach((b, i) => {
+      b.style.flex = `${i === 3 ? 2 : 1} 1 0px`;
+    });
+    enhanceButtonGroup(el);
+    press(1);
+    expect(all().map((b) => Number(b.style.flexGrow))).toEqual([0.925, 1.15, 0.925, 2]);
+    expect(moved()).toEqual(['', '', '', '']);
+    release();
+    expect(all().map((b) => b.style.flexGrow)).toEqual(['1', '1', '1', '2']);
+    press(3);
+    expect(all().map((b) => Number(b.style.flexGrow))).toEqual([1, 1, 0.7, 2.3]);
+    release();
+    expect(all().map((b) => b.style.flexGrow)).toEqual(['1', '1', '1', '2']);
+  });
+
   test('in a column it is the height', () => {
     enhanceButtonGroup(group('data-mn-orientation="vertical"', 'A', 'B', 'C'));
     measure(100, 100, 100);
