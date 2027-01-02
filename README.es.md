@@ -20,8 +20,8 @@ Sin dependencias en el núcleo.
 
 <a href="https://moni-spa.github.io/ui/">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/preview-es-dark.webp">
-    <img src="assets/preview-es-light.webp" alt="Portada de Moni UI — Material 3 Expressive para la web, con apps en vivo, formas, colores, movimiento y comando de instalación" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/preview-hero-es-dark.webp">
+    <img src="assets/preview-hero-es-light.webp" alt="Portada de Moni UI — Material 3 Expressive para la web, con apps en vivo, formas, colores, movimiento y comando de instalación" width="100%">
   </picture>
 </a>
 

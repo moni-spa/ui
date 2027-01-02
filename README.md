@@ -20,8 +20,8 @@ Zero dependencies in core.
 
 <a href="https://moni-spa.github.io/ui/?lang=en">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/preview-dark.webp">
-    <img src="assets/preview-light.webp" alt="Moni UI landing page — Material 3 Expressive for the web, with live mini-apps, shapes, colors, motion, and install command" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/preview-hero-dark.webp">
+    <img src="assets/preview-hero-light.webp" alt="Moni UI landing page — Material 3 Expressive for the web, with live mini-apps, shapes, colors, motion, and install command" width="100%">
   </picture>
 </a>
 
