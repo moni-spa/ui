@@ -1,0 +1,91 @@
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Check for unpublished package versions
+        id: check
+        run: |
+          pending=""
+          for dir in core elements theme icons react vue cli; do
+            pkg=$(node -p "require('./packages/$dir/package.json').name")
+            ver=$(node -p "require('./packages/$dir/package.json').version")
+            published=$(npm view "$pkg@$ver" version 2>/dev/null || true)
+            if [ "$published" != "$ver" ]; then
+              pending="$pending $dir"
+              echo "Pending: $pkg@$ver (npm has: ${published:-none})"
+            else
+              echo "Already published: $pkg@$ver"
+            fi
+          done
+          pending="${pending# }"
+          echo "pending=$pending" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Bun
+        if: steps.check.outputs.pending != ''
+        uses: oven-sh/setup-bun@v2
+
+      - name: Ensure npm supports OIDC Trusted Publishing
+        if: steps.check.outputs.pending != ''
+        run: npm install -g npm@latest && npm --version
+
+      - name: Install, verify, and build
+        if: steps.check.outputs.pending != ''
+        run: |
+          bun install --frozen-lockfile
+          bun run generate && git diff --exit-code -- packages docs/src/docs/reference.json
+          bun run build
+          bun run typecheck
+          bun run test
+          bun run check:node
+
+      - name: Pack with Bun and publish via npm OIDC
+        if: steps.check.outputs.pending != ''
+        run: |
+          set -euo pipefail
+          for dir in ${{ steps.check.outputs.pending }}; do
+            pkg=$(node -p "require('./packages/$dir/package.json').name")
+            ver=$(node -p "require('./packages/$dir/package.json').version")
+            echo "::group::Publishing $pkg@$ver"
+            (
+              cd "packages/$dir"
+              tgz=$(bun pm pack --quiet)
+              npm publish "./$tgz" --provenance --access public
+              rm -f "./$tgz"
+            )
+            echo "::endgroup::"
+          done
+
+      - name: Create release tag if missing
+        if: steps.check.outputs.pending != ''
+        run: |
+          ver=$(node -p "require('./package.json').version")
+          tag="v$ver"
+          if ! git ls-remote --tags origin "refs/tags/$tag" | grep -q .; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$tag" -m "Release $ver"
+            git push origin "$tag"
+          fi
