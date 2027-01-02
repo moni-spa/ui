@@ -23,7 +23,6 @@ const NOT_TEXT = new Set([
   'empezar/creditos-privacidad',
   'desarrollar/herramientas',
   'desarrollar/workbench',
-  'desarrollar/lab',
   'desarrollar/demos',
   'desarrollar/galeria-estados',
 ]);

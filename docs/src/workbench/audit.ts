@@ -8,7 +8,7 @@ import type {
   FocusStop,
   InspectedElement,
   RectBox,
-} from './types.ts';
+} from './audit-types.ts';
 
 const INTERACTIVE_SELECTOR =
   'button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="slider"], [role="switch"], [role="checkbox"], [role="radio"], [role="option"], [role="menuitem"], [role="spinbutton"]';

@@ -8,7 +8,7 @@
  *
  * Usage:
  *   bun run test:e2e
- *   bun run test:e2e -- --stories=scene-workspace,scene-settings,button --screenshots
+ *   bun run test:e2e -- --stories=button,nav-drawer,elements-parity --screenshots
  */
 
 import { mkdir } from 'node:fs/promises';
@@ -32,7 +32,7 @@ const saveShots = args.includes('--screenshots');
 const storiesArg = args.find((a) => a.startsWith('--stories='))?.slice('--stories='.length);
 const storyIds = storiesArg
   ? storiesArg.split(',').map((s) => s.trim()).filter(Boolean)
-  : ['scene-workspace', 'scene-settings', 'scene-shell-matrix', 'button', 'nav-drawer', 'elements-parity'];
+  : ['button', 'nav-drawer', 'elements-parity'];
 
 const MATRIX = [
   { name: '320-light', width: 320, height: 640, scheme: 'light', dir: 'ltr' },

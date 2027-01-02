@@ -1,9 +1,9 @@
 /**
- * QA Lab-only Pseudo-Class Transformer (0 bytes in @moni-labs/ui production bundles!).
+ * Workbench Pseudo-Class Transformer (0 bytes in @moni-labs/ui production bundles!).
  *
  * Clones active stylesheets and rewrites interactive pseudo-classes (`:hover`, `:focus-visible`,
  * `:active`, `:disabled`, `:invalid`, `:user-invalid`, `:autofill`) into explicit
- * `[data-mn-force-state="<state>"]` rules so the Lab can render a simultaneous
+ * `[data-mn-force-state="<state>"]` rules so the Workbench can render a simultaneous
  * 7-State Matrix (Rest · Hover · Focus-Visible · Active · Disabled · Error · Autofill).
  */
 
@@ -55,7 +55,7 @@ export function transformPseudoClasses(selector: string): string | null {
   return changed ? out : null;
 }
 
-const STYLE_ID = 'moni-ui-lab-forced-states-css';
+const STYLE_ID = 'moni-ui-wb-forced-states-css';
 
 /**
  * Inspects loaded stylesheets in `doc` and injects a synthetic `<style>` sheet mirroring

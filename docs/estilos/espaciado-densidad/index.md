@@ -6,21 +6,31 @@ How much room to leave between things and how to lay them out on screen.
 
 Thirteen sizes, almost all of them multiples of four. The classes have the same number as the variables.
 
-| Variable | Size | Preview |
-| --- | --- | --- |
-| `--mn-space-0` | `0px` | - |
-| `--mn-space-0-5` | `2px` | - |
-| `--mn-space-1` | `4px` | - |
-| `--mn-space-1-5` | `6px` | - |
-| `--mn-space-2` | `8px` | - |
-| `--mn-space-3` | `12px` | - |
-| `--mn-space-4` | `16px` | - |
-| `--mn-space-5` | `20px` | - |
-| `--mn-space-6` | `24px` | - |
-| `--mn-space-8` | `32px` | - |
-| `--mn-space-10` | `40px` | - |
-| `--mn-space-12` | `48px` | - |
-| `--mn-space-16` | `64px` | - |
+`--mn-space-0`, `0px`
+
+`--mn-space-0-5`, `2px`
+
+`--mn-space-1`, `4px`
+
+`--mn-space-1-5`, `6px`
+
+`--mn-space-2`, `8px`
+
+`--mn-space-3`, `12px`
+
+`--mn-space-4`, `16px`
+
+`--mn-space-5`, `20px`
+
+`--mn-space-6`, `24px`
+
+`--mn-space-8`, `32px`
+
+`--mn-space-10`, `40px`
+
+`--mn-space-12`, `48px`
+
+`--mn-space-16`, `64px`
 
 In the main stylesheet
 
@@ -79,13 +89,15 @@ The width is split in twelve and each block says how many parts it takes.
 
 The wider the window, the more panes fit: one on a phone, up to three on large screens.
 
-| Size | Width | Panes |
-| --- | --- | --- |
-| compact | less than 600px | 1 |
-| medium | from 600 to 839px | 1 or 2 |
-| expanded | from 840 to 1199px | 1 or 2 |
-| large | from 1200 to 1599px | 1 or 2 |
-| extra-large | from 1600px | 1 to 3 |
+`compact` < 600 px 1 pane
+
+`medium` 600 – 839 px 1 or 2 panes
+
+`expanded` 840 – 1199 px 1 or 2 panes
+
+`large` 1200 – 1599 px 1 or 2 panes
+
+`extra-large` ≥ 1600 px 1 to 3 panes
 
 - `.mn-only-compact` (class): Shows only in that size. There is one for each.
 - `.mn-hide-compact` (class): Shows in all of them but that one. There is one for each too.

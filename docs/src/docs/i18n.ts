@@ -69,7 +69,6 @@ const ES_MESSAGES = {
   'shell.docTitle': 'Moni UI — Documentación',
   'shell.demos': 'Demos',
   'shell.qaHub': 'Hub QA',
-  'shell.lab': 'Lab',
   'shell.workbench': 'Workbench',
 
   // Search
@@ -133,7 +132,6 @@ const ES_MESSAGES = {
   'footer.demos': 'Demos',
   'footer.playground': 'Playground',
   'footer.workbench': 'Workbench',
-  'footer.lab': 'Lab',
   'footer.assistants': 'Editores e IA',
 
   // Theme Studio
@@ -246,10 +244,8 @@ const ES_MESSAGES = {
   'comp.considerations': 'Te toca a ti',
   'comp.openWorkbench': 'Abrir en Workbench',
   'comp.openCapture': 'Abrir en Capture',
-  'comp.openLab': 'Abrir en el Lab',
   'comp.openWorkbenchShort': 'Workbench',
   'comp.openCaptureShort': 'Capture',
-  'comp.openLabShort': 'Lab',
   'comp.filterSpecsPlaceholder': 'Busca una medida o un color',
   'comp.filterSpecsAria': 'Buscar en las tablas',
   'comp.specsPanelTitle': 'Todos los valores',
@@ -333,7 +329,6 @@ const EN_MESSAGES: Readonly<Record<I18nKey, string>> = {
   'shell.docTitle': 'Moni UI — Documentation',
   'shell.demos': 'Demos',
   'shell.qaHub': 'QA Hub',
-  'shell.lab': 'Lab',
   'shell.workbench': 'Workbench',
 
   // Search
@@ -397,7 +392,6 @@ const EN_MESSAGES: Readonly<Record<I18nKey, string>> = {
   'footer.demos': 'Demos',
   'footer.playground': 'Playground',
   'footer.workbench': 'Workbench',
-  'footer.lab': 'Lab',
   'footer.assistants': 'Editors and AI',
 
   // Theme Studio
@@ -510,10 +504,8 @@ const EN_MESSAGES: Readonly<Record<I18nKey, string>> = {
   'comp.considerations': 'Up to you',
   'comp.openWorkbench': 'Open in Workbench',
   'comp.openCapture': 'Open in Capture',
-  'comp.openLab': 'Open in the Lab',
   'comp.openWorkbenchShort': 'Workbench',
   'comp.openCaptureShort': 'Capture',
-  'comp.openLabShort': 'Lab',
   'comp.filterSpecsPlaceholder': 'Look for a measurement or a color',
   'comp.filterSpecsAria': 'Search in the tables',
   'comp.specsPanelTitle': 'Every value',

@@ -30,7 +30,7 @@ import '@moni-labs/ui/styles/components/overlays.min.css';
 | `containment.min.css` | Cards, lists, tables, avatars, and badges | 4.8 KB |
 | `overlays.min.css` | Dialogs, sheets, menus, tooltips, and snackbars | 4.2 KB |
 | `navigation.min.css` | App bar, tabs, and navigation | 4.5 KB |
-| `controls.min.css` | Checkboxes, switches, sliders, and chips | 4.1 KB |
+| `controls.min.css` | Checkboxes, switches, sliders, and chips | 4.2 KB |
 | `field.min.css` | Text fields and verification code | 3.1 KB |
 | `select.min.css` | Select and combobox | 1.0 KB |
 | `search.min.css` | Search bar and search view | 1.5 KB |

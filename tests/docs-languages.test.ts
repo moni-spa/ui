@@ -20,7 +20,6 @@ import { renderComponentPage } from '../docs/src/docs/templates.ts';
 import { COMPONENT_TABS, type DocsContext } from '../docs/src/docs/types.ts';
 import { ADVANCED_STORIES } from '../docs/src/workbench/stories-advanced.ts';
 import { CORE_STORIES } from '../docs/src/workbench/stories-core.ts';
-import { SCENE_STORIES } from '../docs/src/workbench/stories-scenes.ts';
 
 const ROOT_DIR = resolve(import.meta.dir, '..');
 
@@ -330,9 +329,9 @@ describe('The docs say the same in both languages', () => {
     }
   });
 
-  test('QA Workbench defines 52/52 stories with interactive knobs and renderInteractive()', () => {
-    const allStories = [...SCENE_STORIES, ...CORE_STORIES, ...ADVANCED_STORIES];
-    expect(allStories.length).toBe(52);
+  test('QA Workbench defines 45/45 stories with interactive knobs and renderInteractive()', () => {
+    const allStories = [...CORE_STORIES, ...ADVANCED_STORIES];
+    expect(allStories.length).toBe(45);
 
     const missingKnobs = allStories.filter((s) => !s.knobs?.length).map((s) => s.id);
     const missingRender = allStories

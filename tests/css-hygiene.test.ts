@@ -146,7 +146,6 @@ describe('CSS Hygiene & Token Integrity', () => {
   test('docs HTML pages declare viewport-fit=cover for notched displays', async () => {
     for (const page of [
       'docs/index.html',
-      'docs/lab.html',
       'docs/workbench.html',
       'docs/capture.html',
       'docs/demo-inbox.html',

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Moni UI — Component Isolation Workbench & QA Lab</title>
+    <title>Workbench · Moni UI</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%236750A4'/></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,10 +15,12 @@
     <link rel="stylesheet" href="./assets/utilities.min.css" />
     <style>
       :root {
-        --wb-sidebar-w: 272px;
         --mn-font-brand: 'Plus Jakarta Sans', 'Google Sans Flex', 'Roboto Flex', system-ui, -apple-system, sans-serif;
         --mn-font-plain: 'Plus Jakarta Sans', 'Google Sans Flex', 'Roboto Flex', system-ui, -apple-system, sans-serif;
         --mn-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+        --wb-gap: 8px;
+        --wb-r: 28px;
+        --wb-panel: var(--mn-color-surface-container-low);
       }
 
       *,
@@ -36,35 +38,6 @@
         -webkit-font-smoothing: antialiased;
       }
 
-      /* Pure Isolation Mode (?isolate=1) — strips all workbench chrome for focused QA & captures */
-      html[data-wb-isolate='true'] .wb-shell {
-        display: block;
-        min-block-size: 100dvh;
-      }
-      html[data-wb-isolate='true'] .wb-sidebar,
-      html[data-wb-isolate='true'] .wb-sidebar-backdrop,
-      html[data-wb-isolate='true'] .wb-topbar,
-      html[data-wb-isolate='true'] .wb-knobs-bar,
-      html[data-wb-isolate='true'] .wb-log,
-      html[data-wb-isolate='true'] .wb-log-bar,
-      html[data-wb-isolate='true'] .wb-chrome-divider {
-        display: none !important;
-      }
-      html[data-wb-isolate='true'] .wb-main {
-        padding: 0;
-      }
-      html[data-wb-isolate='true'] .wb-canvas-wrap {
-        padding: 20px;
-        min-block-size: 100dvh;
-      }
-      html[data-wb-isolate='true'][data-wb-fullbleed='true'] .wb-canvas-wrap {
-        padding: 0;
-      }
-      html[data-wb-isolate='true'][data-wb-fullbleed='true'] .wb-stage {
-        max-inline-size: none;
-        gap: 0;
-      }
-
       html[data-mn-reduced-motion='true'] *,
       html[data-mn-reduced-motion='true'] *::before,
       html[data-mn-reduced-motion='true'] *::after {
@@ -74,37 +47,38 @@
         scroll-behavior: auto !important;
       }
 
-      /* WCAG 1.4.4 Real Text Resize Emulation (rem scales cleanly without zooming viewport) */
+      /* Larger text, as someone who needs it would have it: everything in rem grows (WCAG 1.4.4) */
       html[data-mn-text-scale='1.25'] { font-size: 125%; }
       html[data-mn-text-scale='1.5'] { font-size: 150%; }
       html[data-mn-text-scale='2'] { font-size: 200%; }
 
-      /* Root shell */
+      /* ---------- the page: the list of pieces, and the one chosen ---------- */
+
       .wb-shell {
         display: grid;
-        grid-template-columns: var(--wb-sidebar-w) minmax(0, 1fr);
+        grid-template-columns: 264px minmax(0, 1fr);
+        gap: var(--wb-gap);
         min-block-size: 100dvh;
-        background: var(--mn-color-surface);
+        padding: var(--wb-gap);
       }
 
-      /* Borderless tonal sidebar matching docs/index.html */
       .wb-sidebar {
         position: sticky;
-        inset-block-start: 0;
-        block-size: 100dvh;
+        inset-block-start: var(--wb-gap);
         display: flex;
         flex-direction: column;
-        background: var(--mn-color-surface-container-low);
-        border: 0;
+        block-size: calc(100dvh - 2 * var(--wb-gap));
+        border-radius: 32px;
+        background: var(--wb-panel);
         overflow: hidden;
       }
 
       .wb-sidebar-head {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        padding: 16px 14px 12px;
+        gap: 14px;
         flex-shrink: 0;
+        padding: 16px 16px 8px;
       }
 
       .wb-brand-row {
@@ -112,364 +86,593 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
+        padding-inline-start: 4px;
       }
 
       .wb-brand {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
         min-inline-size: 0;
-        color: var(--mn-color-on-surface);
-        text-decoration: none;
+        min-block-size: 48px;
         border-radius: var(--mn-shape-full);
+        color: inherit;
+        font: 600 1.15rem/1.2 var(--mn-font-brand);
+        letter-spacing: -0.025em;
+        text-decoration: none;
+      }
+
+      .wb-brand > .mn-shape {
+        --mn-shape-size: 36px;
+        background: var(--mn-color-primary);
+        color: var(--mn-color-on-primary);
       }
 
       .wb-brand:focus-visible {
         outline: var(--mn-focus-width) solid var(--mn-color-primary);
-        outline-offset: 3px;
+        outline-offset: 2px;
       }
 
-      .wb-brand-badge {
-        display: inline-grid;
-        place-items: center;
-        inline-size: 32px;
-        block-size: 28px;
-        flex-shrink: 0;
-        border-radius: var(--mn-shape-full);
-        background: var(--mn-color-primary-container);
-        color: var(--mn-color-on-primary-container);
-        font-family: var(--mn-font-brand);
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-      }
-
-      .wb-brand-title {
-        font-family: var(--mn-font-brand);
-        font-size: 0.98rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: var(--mn-color-on-surface);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .wb-sidebar-links {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 4px;
-      }
-
-      /* Seamless Docs embed mode (?embed=docs) — hides redundant brand/tool links */
-      html[data-wb-embed='docs'] .wb-brand-row,
-      html[data-wb-embed='docs'] .wb-sidebar-links {
+      #wb-sidebar-close,
+      #wb-sidebar-toggle,
+      .wb-sidebar-backdrop {
         display: none;
       }
 
-      /* Compact layout adjustments for real .mn-search-bar */
-      .wb-search {
-        min-block-size: 40px;
-        padding-inline: 12px;
-        gap: 8px;
+      /* Inside the docs their own rail is already there */
+      html[data-wb-embed='docs'] .wb-brand-row {
+        display: none;
       }
 
-      .wb-search > input {
-        font-size: 0.84rem;
+      html:not([data-wb-embed='docs']) #wb-open {
+        display: none;
+      }
+
+      .wb-search {
+        min-block-size: 48px;
+        background: var(--mn-color-surface-container-highest);
       }
 
       .wb-sidebar-list {
         flex: 1 1 auto;
+        display: block;
+        padding: 0 12px 24px;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 4px 10px 20px;
-        gap: 2px;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--mn-color-on-surface) 22%, transparent) transparent;
       }
 
-      .wb-cat-title {
-        padding: 14px 14px 4px;
-        font-family: var(--mn-font-brand);
-        font-size: 0.6875rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+      .wb-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        padding: 22px 8px 8px;
+        color: var(--mn-color-on-surface);
+        font: 600 0.9rem/1.3 var(--mn-font-brand);
+        letter-spacing: -0.01em;
+      }
+
+      .wb-group > .mn-shape {
+        --mn-shape-size: 28px;
+        flex-shrink: 0;
+        background: var(--wb-tone);
+        color: var(--wb-on);
+      }
+
+      .wb-nav-btn {
+        min-block-size: 40px;
+        padding: 6px 14px;
+      }
+
+      .wb-none {
+        margin: 24px 12px;
         color: var(--mn-color-on-surface-variant);
+        font-size: 0.9rem;
+        line-height: 1.5;
       }
 
-      .wb-sidebar-backdrop,
-      #wb-sidebar-toggle,
-      #wb-sidebar-close {
-        display: none;
-      }
-
-      /* Main content column */
       .wb-main {
+        min-inline-size: 0;
+      }
+
+      /* ---------- the colors of each group ---------- */
+
+      /* In dark the strong colors of the palette are too bright for something this large */
+      [data-tone='primary'] {
+        --wb-tone: light-dark(var(--mn-color-primary), var(--mn-color-primary-container));
+        --wb-on: light-dark(var(--mn-color-on-primary), var(--mn-color-on-primary-container));
+      }
+      [data-tone='secondary'] {
+        --wb-tone: light-dark(var(--mn-color-secondary), var(--mn-color-secondary-container));
+        --wb-on: light-dark(var(--mn-color-on-secondary), var(--mn-color-on-secondary-container));
+      }
+      [data-tone='tertiary'] {
+        --wb-tone: light-dark(var(--mn-color-tertiary), color-mix(in srgb, var(--mn-color-tertiary-container) 34%, var(--mn-color-surface)));
+        --wb-on: light-dark(var(--mn-color-on-tertiary), var(--mn-color-tertiary-container));
+      }
+      [data-tone='lavender'] {
+        --wb-tone: light-dark(var(--mn-color-primary-container), color-mix(in srgb, var(--mn-color-primary-container) 46%, var(--mn-color-surface)));
+        --wb-on: light-dark(var(--mn-color-on-primary-container), var(--mn-color-primary));
+      }
+      [data-tone='rose'] {
+        --wb-tone: light-dark(var(--mn-color-tertiary-container), color-mix(in srgb, var(--mn-color-tertiary-container) 24%, var(--mn-color-surface)));
+        --wb-on: light-dark(var(--mn-color-on-tertiary-container), var(--mn-color-tertiary-container));
+      }
+      [data-tone='dark'] {
+        --wb-tone: light-dark(var(--mn-color-inverse-surface), var(--mn-color-surface-container-highest));
+        --wb-on: light-dark(var(--mn-color-inverse-on-surface), var(--mn-color-on-surface));
+      }
+
+      /* ---------- a piece: who it is and its options, and beside them the piece itself ---------- */
+
+      .wb-canvas-wrap {
+        display: grid;
+        grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: var(--wb-gap);
+      }
+
+      /* Its parts are laid out by the page */
+      .wb-stage {
+        display: contents;
+      }
+
+      .wb-intro,
+      .wb-knobs-bar {
+        grid-column: 1;
+        border-radius: 32px;
+        background: var(--wb-panel);
+      }
+
+      .wb-intro {
+        grid-row: 1;
         display: flex;
         flex-direction: column;
-        min-inline-size: 0;
-        background: var(--mn-color-surface);
+        gap: 14px;
+        padding: 24px;
       }
 
-      /* Frosted tonal header bar */
-      .wb-topbar {
-        position: sticky;
-        inset-block-start: 0;
-        z-index: 20;
+      .wb-intro-top {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
-        padding: 10px 20px;
-        background: color-mix(in srgb, var(--mn-color-surface-container-low) 90%, transparent);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-block-end: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 45%, transparent);
+        gap: 4px;
+        margin: -4px -8px 8px 0;
       }
 
-      .wb-topbar .mn-button > svg,
-      .wb-sidebar-links .mn-button > svg {
-        inline-size: 16px;
-        block-size: 16px;
-        fill: currentColor;
-        flex-shrink: 0;
-      }
-
-      .wb-title-group {
-        display: inline-flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
+      #wb-group {
         margin-inline-end: auto;
-        min-inline-size: 0;
+        padding: 6px 14px;
+        border-radius: var(--mn-shape-full);
+        background: var(--wb-tone);
+        color: var(--wb-on);
+        font: 500 0.82rem/1.4 var(--mn-font-brand);
       }
 
       .wb-title {
-        font-family: var(--mn-font-brand);
-        font-size: 1.05rem;
-        font-weight: 600;
-        letter-spacing: -0.015em;
-        color: var(--mn-color-on-surface);
-        white-space: nowrap;
+        margin: 0;
+        font: 500 2.5rem/1.02 var(--mn-font-brand);
+        letter-spacing: -0.045em;
+        text-wrap: balance;
+        overflow-wrap: break-word;
+      }
+
+      .wb-title[data-long] {
+        font-size: 2.05rem;
+      }
+
+      .wb-line {
+        margin: 0;
+        color: var(--mn-color-on-surface-variant);
+        font-size: 1rem;
+        line-height: 1.5;
+        letter-spacing: -0.005em;
+        text-wrap: pretty;
       }
 
       .wb-story-links {
-        display: inline-flex;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-block-start: 6px;
+      }
+
+      .wb-knobs-bar {
+        grid-row: 2;
+        padding: 20px 24px 24px;
+      }
+
+      .wb-knobs-head {
+        display: flex;
         align-items: center;
-        gap: 6px;
+        justify-content: space-between;
+        min-block-size: 48px;
+        margin: -4px -12px 8px 0;
       }
 
-      /* Compact .mn-field (42px): the label always sits above the value */
-      .wb-field {
-        --_fh: 42px;
-        --_flp: 12px;
-        --_ft: 5px;
-        --_fy: 0;
-        --_lf: 0.65rem;
-        --_lh: 12px;
-        contain: none;
-        inline-size: auto;
-        min-inline-size: 96px;
-        flex: 0 0 auto;
+      .wb-knobs-head > h2 {
+        margin: 0;
+        font: 600 1.15rem/1.2 var(--mn-font-brand);
+        letter-spacing: -0.025em;
       }
 
-      .wb-field .mn-field-box {
-        padding-inline: 12px;
+      #wb-reset {
+        transition: opacity var(--mn-motion-effects-fast), visibility var(--mn-motion-effects-fast);
       }
 
-      .wb-field .mn-field-input {
-        padding-block: 17px 5px;
-        font-size: 0.78rem;
-        line-height: 20px;
+      #wb-reset[data-idle] {
+        opacity: 0;
+        visibility: hidden;
       }
 
-      .wb-field select.mn-field-input {
-        padding-inline-end: 20px;
-      }
-
-      .wb-field .mn-field-box:has(> select.mn-field-input)::after {
-        inset-inline-end: 10px;
-        inline-size: 6px;
-        block-size: 6px;
-      }
-
-      .wb-field select.mn-field-input option {
-        background: var(--mn-color-surface-container-high);
-        color: var(--mn-color-on-surface);
-      }
-
-      /* Circular seed color swatch inside tonal pill */
-      .wb-seed-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        min-block-size: 32px;
-        padding-block: 0;
-        padding-inline: 5px 11px;
-        border-radius: var(--mn-shape-full);
-        border: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 75%, transparent);
-        background: var(--mn-color-surface-container-high);
-        color: var(--mn-color-on-surface);
-        cursor: pointer;
-        transition:
-          background-color var(--mn-motion-effects-fast),
-          border-color var(--mn-motion-effects-fast);
-      }
-
-      .wb-seed-pill:hover {
-        background: var(--mn-color-surface-container-highest);
-      }
-
-      .wb-seed-pill:has(> input:focus-visible) {
-        outline: var(--mn-focus-width) solid var(--mn-color-primary);
-        outline-offset: 2px;
-      }
-
-      #wb-seed {
-        appearance: none;
-        inline-size: 22px;
-        block-size: 22px;
-        padding: 0;
-        border: 1.5px solid color-mix(in srgb, var(--mn-color-outline) 50%, transparent);
-        border-radius: var(--mn-shape-full);
-        background: transparent;
-        cursor: pointer;
-        overflow: hidden;
-        flex-shrink: 0;
-      }
-
-      #wb-seed::-webkit-color-swatch-wrapper {
-        padding: 0;
-      }
-
-      #wb-seed::-webkit-color-swatch {
-        border: 0;
-        border-radius: var(--mn-shape-full);
-      }
-
-      #wb-seed::-moz-color-swatch {
-        border: 0;
-        border-radius: var(--mn-shape-full);
-      }
-
-      .wb-seed-hex {
-        font-family: var(--mn-font-mono);
-        font-size: 0.72rem;
-        font-weight: 500;
-        letter-spacing: 0.01em;
-        color: var(--mn-color-on-surface-variant);
-        user-select: none;
-      }
-
-      /* Real M3E Popover Menu (#wb-more-btn + #wb-more-popover) */
-      #wb-more-btn[aria-expanded='true'] {
-        --_bg: var(--mn-color-secondary);
-        --_fg: var(--mn-color-on-secondary);
-      }
-
-      #wb-more-popover:not(:popover-open) {
-        display: none;
-      }
-
-      #wb-more-popover:popover-open {
+      #wb-knobs {
         display: grid;
-        grid-template-columns: repeat(2, minmax(140px, 1fr));
-        gap: 10px 12px;
-        inline-size: min(340px, calc(100vw - 24px));
-        max-inline-size: min(340px, calc(100vw - 24px));
-        padding: 14px 16px;
-        background-color: var(--mn-color-surface-container-high);
-        box-shadow: var(--mn-elevation-3);
+        gap: 20px;
       }
 
-      #wb-more-popover .wb-field {
-        inline-size: 100%;
+      .wb-option {
         min-inline-size: 0;
       }
 
-      #wb-more-popover .wb-field-wide {
-        grid-column: 1 / -1;
+      .wb-option-name {
+        display: block;
+        margin-block-end: 8px;
+        color: var(--mn-color-on-surface-variant);
+        font: 500 0.85rem/1.3 var(--mn-font-plain);
       }
 
-      /* Tonal knobs control strip */
-      .wb-knobs-bar {
+      .wb-choice > .mn-button {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        padding-inline: 8px;
+      }
+
+      .wb-chips {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
-        gap: 10px 16px;
-        padding: 10px 20px;
-        background: var(--mn-color-surface-container-low);
+        gap: 8px 6px;
       }
 
-      .wb-knob {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 0.78rem;
-        font-weight: 500;
-        color: var(--mn-color-on-surface-variant);
+      .wb-chips > .mn-chip {
+        min-block-size: 36px;
+        padding-inline: 13px;
       }
 
-      .wb-knob-switch {
-        font-size: 0.78rem;
-        font-weight: 500;
-        color: var(--mn-color-on-surface-variant);
+      .wb-range {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
       }
 
-      .wb-knob-slider {
-        inline-size: 148px;
-        flex-shrink: 0;
+      .wb-range > mn-slider {
+        grid-column: 1 / -1;
+        inline-size: 100%;
       }
 
-      .wb-knob-val {
-        font-family: var(--mn-font-mono);
-        font-size: 0.74rem;
-        font-weight: 500;
-        min-inline-size: 2.5ch;
-        color: var(--mn-color-on-surface);
+      .wb-range-value {
+        font: 600 0.9rem/1.3 var(--mn-font-plain);
         font-variant-numeric: tabular-nums;
       }
 
-      .wb-knob-field {
-        min-inline-size: 120px;
+      .wb-switches {
+        display: grid;
+        gap: 4px;
       }
 
-      .wb-knob-text {
-        min-inline-size: 164px;
-      }
-
-      /* Stage canvas & rounded borderless tonal sections */
-      .wb-canvas-wrap {
-        flex: 1 1 auto;
-        padding: 24px;
-        background: var(--mn-color-surface);
-        overflow-x: clip;
-      }
-
-      html[data-wb-zoomed='true'] .wb-canvas-wrap {
-        overflow-x: auto;
-      }
-
-      .wb-stage {
+      .wb-switch {
         display: flex;
-        flex-direction: column;
-        gap: 20px;
-        max-inline-size: 1200px;
+        flex-direction: row-reverse;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-block-size: 48px;
+        font: 500 0.95rem/1.35 var(--mn-font-plain);
+        letter-spacing: 0;
+      }
+
+      /* The color behind the piece */
+      .wb-art {
+        grid-area: 1 / 2 / 3 / 3;
+        position: relative;
+        min-block-size: clamp(440px, 68vh, 660px);
+        border-radius: 32px;
+        background: var(--wb-tone);
+        overflow: hidden;
+        transition: background-color var(--mn-motion-effects-slow);
+      }
+
+      .wb-art > svg {
+        position: absolute;
+        inline-size: clamp(380px, 44vw, 620px);
+        aspect-ratio: 1;
+        fill: color-mix(in srgb, var(--wb-on) 12%, transparent);
+        rotate: calc(var(--wb-turn, 0) * 40deg);
+        transition: rotate var(--mn-motion-spatial-slow);
+      }
+
+      .wb-art > svg:first-child {
+        inset-block-end: -18%;
+        inset-inline-start: -14%;
+      }
+
+      .wb-art > svg:last-child {
+        inline-size: clamp(120px, 15vw, 210px);
+        inset-block-start: 16%;
+        inset-inline-end: -4%;
+        rotate: calc(var(--wb-turn, 0) * -60deg);
+      }
+
+      /* How the piece is seen: it stays at hand all the way down */
+      .wb-topbar {
+        grid-area: 1 / 2 / 4 / 3;
+        position: sticky;
+        inset-block-start: 16px;
+        z-index: 20;
+        align-self: start;
+        justify-self: end;
+        margin: 16px 16px 0 0;
+        padding: 4px 8px;
+        min-block-size: 56px;
+        gap: 0;
+        background-color: var(--mn-color-surface-container-high);
+      }
+
+      [dir='rtl'] .wb-topbar {
+        margin: 16px 0 0 16px;
+      }
+
+      .wb-topbar .wb-seed-dot {
+        display: block;
+        inline-size: 24px;
+        block-size: 24px;
+        border-radius: 50%;
+        background: var(--wb-seed);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--mn-color-on-surface) 24%, transparent);
+      }
+
+      .wb-view {
+        inset: auto;
+        margin: 0;
+        inline-size: min(344px, calc(100vw - 24px));
+        max-inline-size: none;
+        max-block-size: min(680px, calc(100dvh - 104px));
+        padding: 20px 22px 24px;
+        border: 0;
+        border-radius: var(--wb-r);
+        background: var(--mn-color-surface-container-high);
+        color: var(--mn-color-on-surface);
+        box-shadow: var(--mn-elevation-3);
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+
+      .wb-view:popover-open {
+        display: grid;
+        gap: 18px;
+      }
+
+      .wb-view h2 {
+        margin: 0;
+        font: 600 1.15rem/1.3 var(--mn-font-brand);
+        letter-spacing: -0.025em;
+      }
+
+      .wb-seeds {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+      }
+
+      .wb-seed {
+        position: relative;
+        display: grid;
+        place-items: center;
+        block-size: 68px;
+        padding: 0;
+        border: 0;
+        border-radius: 20px;
+        background: none;
+        cursor: pointer;
+      }
+
+      .wb-seed > .mn-shape {
+        --mn-shape-size: 48px;
+        background: var(--wb-swatch, var(--mn-color-surface-container-lowest));
+        color: var(--mn-color-on-surface);
+        pointer-events: none;
+        transition:
+          clip-path var(--mn-motion-spatial-default),
+          scale var(--mn-motion-spatial-fast);
+      }
+
+      .wb-seed[aria-pressed='true'] > .mn-shape {
+        scale: 1.18;
+      }
+
+      .wb-seed[aria-pressed='true']::after {
+        content: '';
+        position: absolute;
+        inline-size: 14px;
+        block-size: 14px;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      .wb-seed > input {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .wb-seed:focus-visible,
+      .wb-seed:has(> :focus-visible) {
+        outline: var(--mn-focus-width) solid var(--mn-color-primary);
+        outline-offset: -2px;
+      }
+
+      #wb-seed-hex {
+        font: 600 1.5rem/1 var(--mn-font-mono);
+        letter-spacing: -0.03em;
+      }
+
+      .wb-seed-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+
+      /* The piece, on a sheet of paper in the middle of its color */
+      .wb-live {
+        grid-area: 1 / 2 / 3 / 3;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        min-inline-size: 0;
+        padding: 88px clamp(16px, 4%, 48px) 80px;
+      }
+
+      .wb-paper {
+        display: grid;
+        place-items: center;
+        inline-size: fit-content;
+        min-inline-size: min(100%, 360px);
+        max-inline-size: min(100%, var(--wb-width, 100%));
+        min-block-size: 220px;
+        padding: 40px;
+        border-radius: 40px;
+        background: var(--mn-color-surface);
+      }
+
+      .wb-paper > .wb-body {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+      }
+
+      /* Some need all the width there is */
+      .wb-canvas-wrap[data-wide] .wb-paper,
+      html[data-wb-zoomed='true'] .wb-paper {
+        inline-size: 100%;
+      }
+      .wb-canvas-wrap[data-wide] .wb-body,
+      html[data-wb-zoomed='true'] .wb-body {
+        inline-size: 100%;
+      }
+
+      .wb-paper .wb-section {
+        display: block;
+        padding: 0;
+        border-radius: 0;
+        background: none;
+      }
+
+      .wb-paper .wb-section-head {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      .wb-paper .wb-section > :is(.wb-row, .wb-col) {
+        justify-content: center;
+      }
+
+      .wb-paper .wb-section > .wb-col {
+        align-items: center;
+      }
+
+      .wb-canvas-wrap[data-wide] .wb-section > .wb-col {
+        align-items: stretch;
+      }
+
+      .wb-canvas-wrap[data-wide] .wb-paper .wb-section > * {
         margin-inline: auto;
-        transform-origin: top left;
+      }
+
+      /* What the piece tells */
+      .wb-log-bar {
+        grid-area: 1 / 2 / 3 / 3;
+        z-index: 1;
+        align-self: end;
+        justify-self: start;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-inline-size: calc(100% - 32px);
+        min-block-size: 44px;
+        margin: 0 16px 16px;
+        padding: 6px 18px 6px 14px;
+        border-radius: var(--mn-shape-full);
+        background: color-mix(in srgb, var(--mn-color-surface) 92%, transparent);
+        font-size: 0.87rem;
+        line-height: 1.4;
+        letter-spacing: 0;
+        overflow: hidden;
+      }
+
+      .wb-log-bar > svg {
+        flex-shrink: 0;
+        color: var(--mn-color-primary);
+      }
+
+      #wb-event-log {
+        display: flex;
+        gap: 20px;
+        min-inline-size: 0;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+
+      #wb-event-log > span {
+        min-inline-size: 0;
+        overflow: hidden;
+        color: var(--mn-color-on-surface-variant);
+        text-overflow: ellipsis;
+      }
+
+      #wb-event-log > span:first-child {
+        flex-shrink: 0;
+        max-inline-size: 100%;
+        color: var(--mn-color-on-surface);
+        font-weight: 500;
+      }
+
+      #wb-event-log[data-new] > span:first-child {
+        animation: wb-arrive 0.35s var(--mn-motion-spatial-fast-easing);
+      }
+
+      @keyframes wb-arrive {
+        from {
+          opacity: 0;
+          translate: -14px 0;
+        }
+      }
+
+      /* ---------- all the ways a piece can be ---------- */
+
+      .wb-rest {
+        grid-area: 3 / 1 / 4 / 3;
+        display: grid;
+        align-content: start;
+        gap: var(--wb-gap);
+        inline-size: 100%;
+        max-inline-size: var(--wb-width, none);
+        min-inline-size: 0;
+        margin-inline: auto;
       }
 
       .wb-section {
-        --_bg: var(--mn-color-surface-container-low);
-        --_shadow: var(--mn-elevation-0);
         display: flex;
         flex-direction: column;
-        gap: 16px;
-        padding: 20px 22px;
-        border-radius: var(--mn-shape-xl);
-        background: var(--mn-color-surface-container-low);
-        box-shadow: var(--mn-elevation-0);
-        border: 0;
+        gap: 24px;
+        min-inline-size: 0;
+        padding: 32px;
+        border-radius: 32px;
+        background: var(--wb-panel);
       }
 
       .wb-section-head {
@@ -477,32 +680,19 @@
         flex-wrap: wrap;
         align-items: baseline;
         justify-content: space-between;
-        gap: 8px;
-      }
-
-      .wb-section-head:not(:has(+ .mn-divider)) {
-        padding-block-end: 10px;
-        border-block-end: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 40%, transparent);
+        gap: 8px 16px;
       }
 
       .wb-section-title {
         margin: 0;
-        font-family: var(--mn-font-brand);
-        font-size: 0.92rem;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-        color: var(--mn-color-on-surface);
+        font: 500 1.75rem/1.15 var(--mn-font-brand);
+        letter-spacing: -0.035em;
       }
 
-      .wb-section-note {
-        font-size: 0.78rem;
-        color: var(--mn-color-on-surface-variant);
-      }
-
+      .wb-section-note,
       .wb-section-desc {
-        font-family: var(--mn-font-mono);
-        font-size: 0.72rem;
         color: var(--mn-color-on-surface-variant);
+        font-size: 0.9rem;
       }
 
       .wb-row {
@@ -516,6 +706,10 @@
         display: flex;
         flex-direction: column;
         gap: 14px;
+      }
+
+      .wb-rest .wb-section > .wb-col:has(> .wb-cell) {
+        gap: var(--wb-gap);
       }
 
       .wb-grid-2 {
@@ -533,64 +727,22 @@
       .wb-cell {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        padding: 14px 16px;
-        border-radius: 18px;
+        gap: 16px;
+        padding: 20px 24px 24px;
+        border-radius: 24px;
         background: var(--mn-color-surface);
       }
 
       .wb-cell-label {
-        font-size: 0.72rem;
-        font-family: var(--mn-font-mono);
         color: var(--mn-color-on-surface-variant);
-      }
-
-      /* Compact tonal event log footer */
-      .wb-log-bar {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 9px 20px;
-        background: var(--mn-color-surface-container-low);
-        font-family: var(--mn-font-mono);
-        font-size: 0.74rem;
-        color: var(--mn-color-on-surface-variant);
-        overflow-x: auto;
-        white-space: nowrap;
-      }
-
-      .wb-log-label {
-        display: inline-flex;
-        align-items: center;
-        padding: 2px 8px;
-        border-radius: var(--mn-shape-full);
-        background: var(--mn-color-primary-container);
-        color: var(--mn-color-on-primary-container);
-        font-family: var(--mn-font-brand);
-        font-size: 0.68rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        flex-shrink: 0;
-      }
-
-      /* QA Geometry & Touch-Target Debug Overlays */
-      html[data-wb-overlay='boxes'] .wb-stage [class^='mn-'],
-      html[data-wb-overlay='boxes'] .wb-stage [class*=' mn-'] {
-        outline: 1px dashed rgba(255, 0, 128, 0.45) !important;
-      }
-
-      html[data-wb-overlay='touch'] .wb-stage :is(button, a, input, select, textarea, summary, [role='slider'], [role='tab'], [role='spinbutton'], [role='option']) {
-        outline: 1.5px solid rgba(0, 150, 255, 0.7) !important;
-        outline-offset: -1px;
+        font: 400 0.78rem/1.5 var(--mn-font-mono);
       }
 
       .wb-scroll-box {
         position: relative;
         block-size: 280px;
         overflow-y: auto;
-        border-radius: 18px;
-        border: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 65%, transparent);
+        border-radius: 24px;
         background: var(--mn-color-surface);
       }
 
@@ -600,9 +752,8 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        padding: 12px;
-        border-radius: 18px;
-        border: 1px dashed var(--mn-color-outline-variant);
+        padding: 16px;
+        border-radius: 24px;
         background: var(--mn-color-surface);
       }
 
@@ -614,88 +765,224 @@
         gap: 12px;
       }
 
-      /* Tablet / compact layout */
-      @media (max-width: 820px) {
+      /* Only the tables, or only the piece */
+      .wb-canvas-wrap[data-parts='rest'] :is(.wb-art, .wb-log-bar) {
+        display: none;
+      }
+      .wb-canvas-wrap[data-parts='rest'] {
+        grid-template-rows: auto auto 1fr;
+      }
+      .wb-canvas-wrap[data-parts='rest'] .wb-rest {
+        grid-area: 1 / 2 / 4 / 3;
+        padding-block-start: 80px;
+      }
+
+      /* ---------- what can be seen on top ---------- */
+
+      html[data-wb-overlay='boxes'] .wb-stage [class^='mn-'],
+      html[data-wb-overlay='boxes'] .wb-stage [class*=' mn-'] {
+        outline: 1px dashed rgba(255, 0, 128, 0.45) !important;
+      }
+
+      html[data-wb-overlay='touch'] .wb-stage :is(button, a, input, select, textarea, summary, [role='slider'], [role='tab'], [role='spinbutton'], [role='option']) {
+        outline: 1.5px solid rgba(0, 150, 255, 0.7) !important;
+        outline-offset: -1px;
+      }
+
+      html[data-wb-zoomed='true'] .wb-canvas-wrap {
+        overflow-x: clip;
+      }
+
+      /* ---------- narrower ---------- */
+
+      @media (max-width: 1039px) {
         .wb-shell {
           grid-template-columns: minmax(0, 1fr);
         }
-        .wb-sidebar {
-          position: static;
-          block-size: auto;
-          max-block-size: 236px;
-          border-block-end: 1px solid color-mix(in srgb, var(--mn-color-outline-variant) 45%, transparent);
-        }
-        .wb-canvas-wrap {
-          padding: 14px;
-        }
-        html[data-wb-isolate='true'] .wb-canvas-wrap {
-          padding: 12px;
-        }
-        .wb-section {
-          padding: 16px;
-          border-radius: var(--mn-shape-lg-inc);
-        }
-      }
 
-      /* Mobile collapsible rounded M3E drawer (<= 640px) */
-      @media (max-width: 640px) {
         html[data-wb-embed='docs'] .wb-brand-row {
           display: flex;
-          justify-content: flex-end;
         }
-        html[data-wb-embed='docs'] .wb-brand {
-          display: none;
-        }
-        .wb-row > .wb-cell {
-          flex: 1 1 100%;
-        }
-        .wb-topbar {
-          gap: 6px;
-          padding: 8px 12px;
-        }
-        .wb-title-group {
-          flex: 1 1 100%;
-          margin-inline-end: 0;
-        }
-        #wb-sidebar-toggle {
-          display: inline-flex;
-        }
+
+        #wb-sidebar-toggle,
         #wb-sidebar-close {
           display: inline-flex;
         }
+
         .wb-sidebar-backdrop {
+          display: block;
           position: fixed;
           inset: 0;
           z-index: 49;
           background: color-mix(in srgb, var(--mn-color-scrim, #000000) 42%, transparent);
-          backdrop-filter: blur(2px);
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity var(--mn-motion-effects-default), visibility var(--mn-motion-effects-default);
         }
-        html[data-wb-sidebar-open='true'] .wb-sidebar-backdrop {
-          display: block;
-        }
+
         .wb-sidebar {
           position: fixed;
           inset-block: 0;
           inset-inline-start: 0;
           z-index: 50;
-          inline-size: min(312px, 88vw);
+          inline-size: min(328px, 88vw);
           block-size: 100dvh;
-          max-block-size: none;
-          border: 0;
-          border-start-end-radius: 24px;
-          border-end-end-radius: 24px;
+          border-start-start-radius: 0;
+          border-end-start-radius: 0;
+          translate: -104% 0;
+          visibility: hidden;
+          transition: translate var(--mn-motion-spatial-default), visibility var(--mn-motion-spatial-default);
+        }
+
+        [dir='rtl'] .wb-sidebar {
+          translate: 104% 0;
+        }
+
+        html[data-wb-sidebar-open='true'] .wb-sidebar {
+          translate: 0 0;
+          visibility: visible;
+          /* Visible from the first moment: that way it can take the focus */
+          transition: translate var(--mn-motion-spatial-default);
           box-shadow: var(--mn-elevation-4);
         }
-        html:not([data-wb-sidebar-open='true']) .wb-sidebar {
-          display: none;
+
+        html[data-wb-sidebar-open='true'] .wb-sidebar-backdrop {
+          opacity: 1;
+          visibility: visible;
         }
-        .wb-knobs-bar {
-          padding: 8px 12px;
-          gap: 8px 12px;
+      }
+
+      @media (max-width: 759px) {
+        .wb-canvas-wrap,
+        .wb-canvas-wrap[data-parts='rest'] {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: auto;
         }
-        .wb-log-bar {
-          padding: 8px 12px;
+
+        .wb-canvas-wrap .wb-intro {
+          grid-area: 1 / 1;
+          margin-block-start: 72px;
         }
+
+        .wb-canvas-wrap .wb-topbar {
+          grid-area: 1 / 1 / 5 / 2;
+          justify-self: stretch;
+          justify-content: space-between;
+          inset-block-start: 8px;
+          margin: 0;
+        }
+
+        .wb-canvas-wrap :is(.wb-art, .wb-live, .wb-log-bar) {
+          grid-area: 2 / 1;
+        }
+
+        .wb-canvas-wrap .wb-knobs-bar {
+          grid-area: 3 / 1;
+        }
+
+        .wb-canvas-wrap .wb-rest,
+        .wb-canvas-wrap[data-parts='rest'] .wb-rest {
+          grid-area: 4 / 1;
+          padding-block-start: 0;
+        }
+
+        .wb-art {
+          min-block-size: 360px;
+        }
+
+        .wb-live {
+          padding: 20px 12px 76px;
+        }
+
+        .wb-paper {
+          min-inline-size: 100%;
+          padding: 28px 20px;
+          border-radius: 28px;
+        }
+
+        .wb-section {
+          padding: 24px 20px 20px;
+          border-radius: 28px;
+        }
+
+        .wb-section:has(.wb-cell) {
+          padding-inline: 12px;
+        }
+
+        .wb-section:has(.wb-cell) > .wb-section-head {
+          padding-inline: 12px;
+        }
+
+        .wb-cell {
+          padding: 16px 16px 20px;
+        }
+
+        .wb-row > .wb-cell {
+          flex: 1 1 100%;
+        }
+
+        /* The bar of the docs covers the end of the page */
+        html[data-wb-embed='docs'] .wb-shell {
+          padding-block-end: 96px;
+        }
+      }
+
+      /* ---------- the piece on its own (?isolate=1): nothing of the Workbench around ---------- */
+
+      html[data-wb-isolate='true'] .wb-sidebar,
+      html[data-wb-isolate='true'] .wb-sidebar-backdrop,
+      html[data-wb-isolate='true'] .wb-topbar,
+      html[data-wb-isolate='true'] .wb-knobs-bar,
+      html[data-wb-isolate='true'] .wb-intro,
+      html[data-wb-isolate='true'] .wb-art,
+      html[data-wb-isolate='true'] .wb-log-bar {
+        display: none !important;
+      }
+      html[data-wb-isolate='true'] .wb-shell {
+        display: block;
+        padding: 0;
+      }
+      html[data-wb-isolate='true'] .wb-canvas-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        max-inline-size: 1240px;
+        min-block-size: 100dvh;
+        margin-inline: auto;
+        padding: 20px;
+      }
+      html[data-wb-isolate='true'] :is(.wb-live, .wb-rest) {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 0;
+      }
+      html[data-wb-isolate='true'] .wb-paper {
+        display: block;
+        inline-size: 100%;
+        min-block-size: 0;
+        padding: 32px;
+        border-radius: 32px;
+        background: var(--wb-panel);
+      }
+      @media (max-width: 820px) {
+        html[data-wb-isolate='true'] .wb-canvas-wrap {
+          padding: 12px;
+        }
+        html[data-wb-isolate='true'] .wb-paper {
+          padding: 20px;
+        }
+      }
+
+      #wb-exit {
+        position: fixed;
+        inset-block-start: 16px;
+        inset-inline-end: 16px;
+        z-index: 60;
+        box-shadow: var(--mn-elevation-3);
+      }
+      #wb-exit[hidden] {
+        display: none;
       }
     </style>
   </head>
@@ -703,194 +990,103 @@
     <div class="wb-shell">
       <div class="wb-sidebar-backdrop" aria-hidden="true"></div>
 
-      <aside id="wb-sidebar-panel" class="wb-sidebar" aria-label="Catálogo QA">
+      <aside id="wb-sidebar-panel" class="wb-sidebar" aria-label="Piezas" data-en-label="Pieces">
         <div class="wb-sidebar-head">
           <div class="wb-brand-row">
-            <a href="./workbench.html" class="wb-brand">
-              <span class="wb-brand-badge" aria-hidden="true">M3</span>
-              <span class="wb-brand-title">Moni UI Workbench</span>
+            <a href="./index.html" class="wb-brand" target="_top">
+              <span class="mn-shape" data-mn-shape="cookie-9" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 17v2h6v-2H3ZM3 5v2h10V5H3Zm10 16v-2h8v-2h-8v-2h-2v6h2ZM7 9v2H3v2h4v2h2V9H7Zm14 4v-2H11v2h10Zm-6-4h2V7h4V5h-4V3h-2v6Z" /></svg></span>
+              <span>Workbench</span>
             </a>
-            <button
-              id="wb-sidebar-close"
-              type="button"
-              class="mn-button mn-icon-button"
-              data-mn-variant="standard"
-              data-mn-size="xs"
-              aria-label="Cerrar catálogo"
-            >
+            <button id="wb-sidebar-close" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" data-mn-size="s" aria-label="Cerrar la lista" data-en-label="Close the list">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" /></svg>
             </button>
           </div>
-          <nav class="wb-sidebar-links" aria-label="Navegación entre herramientas">
-            <a href="./index.html" class="mn-button" data-mn-variant="tonal" data-mn-size="xs">Docs</a>
-            <a href="./lab.html" class="mn-button" data-mn-variant="text" data-mn-size="xs">Lab</a>
-            <a href="./capture.html?preview=1" class="mn-button" data-mn-variant="text" data-mn-size="xs">Capturas</a>
-          </nav>
           <label class="mn-search-bar wb-search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z" /></svg>
-            <input id="wb-filter" type="search" placeholder="Filtrar componentes…" autocomplete="off" aria-label="Filtrar componentes" />
+            <input id="wb-filter" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar una pieza" data-en-placeholder="Search" data-en-label="Search for a piece" />
           </label>
         </div>
-        <hr class="mn-divider" aria-hidden="true" />
-        <nav id="wb-nav" class="mn-nav-drawer-section wb-sidebar-list" data-mn-density="-3" aria-label="Componentes"></nav>
+        <nav id="wb-nav" class="wb-sidebar-list" aria-label="Piezas" data-en-label="Pieces"></nav>
       </aside>
 
-      <div class="wb-main">
-        <header class="wb-topbar">
-          <div class="wb-title-group">
-            <button
-              id="wb-sidebar-toggle"
-              type="button"
-              class="mn-button"
-              data-mn-variant="tonal"
-              data-mn-size="xs"
-              aria-controls="wb-sidebar-panel"
-              aria-expanded="false"
-            >
+      <div class="wb-main" role="main" aria-label="Workbench">
+        <div id="wb-canvas" class="wb-canvas-wrap">
+          <div class="mn-toolbar wb-topbar" role="toolbar" aria-label="Cómo se ve la pieza" data-en-label="How the piece is seen">
+            <button id="wb-sidebar-toggle" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" aria-controls="wb-sidebar-panel" aria-expanded="false" aria-label="Todas las piezas" data-en-label="Every piece">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z" /></svg>
-              Catálogo
             </button>
-            <strong id="wb-title" class="wb-title">Button</strong>
-            <span class="wb-story-links">
-              <a id="wb-docs-link" href="./index.html#/componentes" class="mn-button" data-mn-variant="tonal" data-mn-size="xs">Ficha Docs</a>
-              <a id="wb-capture-link" href="./capture.html?preview=1" class="mn-button" data-mn-variant="tonal" data-mn-size="xs">Captura</a>
-            </span>
+            <button id="wb-scheme" type="button" class="mn-button mn-icon-button" data-mn-variant="standard"></button>
+            <button id="wb-color-btn" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" popovertarget="wb-color" aria-label="Color" data-en-label="Color"><span class="wb-seed-dot"></span></button>
+            <button id="wb-dir" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" aria-pressed="false" aria-label="De derecha a izquierda" data-en-label="Right to left">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10v5h2V4h2v11h2V4h2V2h-8C7.79 2 6 3.79 6 6s1.79 4 4 4Zm-2 7v-3l-4 4 4 4v-3h12v-2H8Z" /></svg>
+            </button>
+            <button id="wb-more-btn" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" popovertarget="wb-more" aria-label="Vista" data-en-label="View">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2H3ZM3 5v2h10V5H3Zm10 16v-2h8v-2h-8v-2h-2v6h2ZM7 9v2H3v2h4v2h2V9H7Zm14 4v-2H11v2h10Zm-6-4h2V7h4V5h-4V3h-2v6Z" /></svg>
+            </button>
+            <button id="wb-copy" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" aria-label="Copiar el enlace" data-en-label="Copy the link">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1ZM8 13h8v-2H8v2Zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5Z" /></svg>
+            </button>
+            <button id="wb-isolate" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" aria-label="Solo la pieza" data-en-label="Only the piece">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z" /></svg>
+            </button>
+            <a id="wb-open" href="./workbench.html" class="mn-button mn-icon-button" data-mn-variant="standard" target="_blank" rel="noopener" aria-label="Abrir aparte" data-en-label="Open on its own">
+              <svg viewBox="0 0 24 24" aria-hidden="true" data-mn-flip-rtl><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7ZM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Z" /></svg>
+            </a>
           </div>
 
-          <div class="mn-field wb-field" data-mn-density="-3">
-            <div class="mn-field-box">
-              <select id="wb-scheme" class="mn-field-input" aria-label="Esquema">
-                <option value="light" selected>Light</option>
-                <option value="dark">Dark</option>
-              </select>
-              <label class="mn-field-label" for="wb-scheme">Esquema</label>
+          <div id="wb-color" class="wb-view" popover role="group" aria-labelledby="wb-color-title">
+            <div class="wb-seed-row">
+              <h2 id="wb-color-title">Color</h2>
+              <output id="wb-seed-hex">#6750A4</output>
             </div>
+            <div id="wb-seeds" class="wb-seeds"></div>
+          </div>
+          <div id="wb-more" class="wb-view" popover role="group" aria-labelledby="wb-more-title">
+            <h2 id="wb-more-title" data-en="View">Vista</h2>
           </div>
 
-          <div class="mn-field wb-field" data-mn-density="-3">
-            <div class="mn-field-box">
-              <select id="wb-dir" class="mn-field-input" aria-label="Dirección">
-                <option value="ltr" selected>LTR</option>
-                <option value="rtl">RTL</option>
-              </select>
-              <label class="mn-field-label" for="wb-dir">Dirección</label>
+          <div class="wb-intro">
+            <div class="wb-intro-top">
+              <span id="wb-group"></span>
+              <button id="wb-prev" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" data-mn-size="s" aria-label="La anterior" data-en-label="Previous one">
+                <svg viewBox="0 0 24 24" aria-hidden="true" data-mn-flip-rtl><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12l4.58-4.59Z" /></svg>
+              </button>
+              <button id="wb-next" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" data-mn-size="s" aria-label="La siguiente" data-en-label="Next one">
+                <svg viewBox="0 0 24 24" aria-hidden="true" data-mn-flip-rtl><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6-6-6Z" /></svg>
+              </button>
             </div>
-          </div>
-
-          <div class="mn-field wb-field" data-mn-density="-3">
-            <div class="mn-field-box">
-              <select id="wb-density" class="mn-field-input" aria-label="Densidad">
-                <option value="0" selected>D:0</option>
-                <option value="-1">D:-1</option>
-                <option value="-2">D:-2</option>
-                <option value="-3">D:-3</option>
-              </select>
-              <label class="mn-field-label" for="wb-density">Densidad</label>
-            </div>
-          </div>
-
-          <label class="wb-seed-pill" title="Color semilla">
-            <input id="wb-seed" type="color" value="#6750A4" aria-label="Color semilla" />
-            <span id="wb-seed-hex" class="wb-seed-hex" aria-hidden="true">#6750A4</span>
-          </label>
-
-          <button
-            id="wb-more-btn"
-            type="button"
-            class="mn-button"
-            data-mn-variant="tonal"
-            data-mn-size="xs"
-            popovertarget="wb-more-popover"
-            aria-haspopup="menu"
-            aria-expanded="false"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2H3ZM3 5v2h10V5H3Zm10 16v-2h8v-2h-8v-2h-2v6h2ZM7 9v2H3v2h4v2h2V9H7Zm14 4v-2H11v2h10Zm-6-4h2V7h4V5h-4V3h-2v6Z" /></svg>
-            Opciones
-          </button>
-          <div
-            id="wb-more-popover"
-            class="mn-menu mn-card"
-            data-mn-variant="elevated"
-            data-mn-manual
-            popover="auto"
-            role="group"
-            aria-label="Opciones"
-          >
-            <div class="mn-field wb-field" data-mn-density="-3">
-              <div class="mn-field-box">
-                <select id="wb-mode" class="mn-field-input" aria-label="Modo">
-                  <option value="all" selected>Todo</option>
-                  <option value="interactive">Interactive</option>
-                  <option value="matrix">Matrix</option>
-                </select>
-                <label class="mn-field-label" for="wb-mode">Modo</label>
-              </div>
-            </div>
-
-            <div class="mn-field wb-field" data-mn-density="-3">
-              <div class="mn-field-box">
-                <select id="wb-contrast" class="mn-field-input" aria-label="Contraste">
-                  <option value="standard" selected>Standard</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                </select>
-                <label class="mn-field-label" for="wb-contrast">Contraste</label>
-              </div>
-            </div>
-
-            <div class="mn-field wb-field" data-mn-density="-3">
-              <div class="mn-field-box">
-                <select id="wb-motion" class="mn-field-input" aria-label="Motion">
-                  <option value="expressive" selected>Expressive</option>
-                  <option value="standard">Standard</option>
-                  <option value="reduced">Reducido</option>
-                </select>
-                <label class="mn-field-label" for="wb-motion">Motion</label>
-              </div>
-            </div>
-
-            <div class="mn-field wb-field" data-mn-density="-3">
-              <div class="mn-field-box">
-                <select id="wb-zoom" class="mn-field-input" aria-label="Zoom">
-                  <option value="1" selected>1x</option>
-                  <option value="1.5">1.5x</option>
-                  <option value="2">2x</option>
-                  <option value="3">3x</option>
-                </select>
-                <label class="mn-field-label" for="wb-zoom">Zoom</label>
-              </div>
-            </div>
-
-            <div class="mn-field wb-field wb-field-wide" data-mn-density="-3">
-              <div class="mn-field-box">
-                <select id="wb-overlay" class="mn-field-input" aria-label="Overlay">
-                  <option value="none" selected>Ninguno</option>
-                  <option value="boxes">Boxes</option>
-                  <option value="touch">Touch 48dp</option>
-                </select>
-                <label class="mn-field-label" for="wb-overlay">Overlay</label>
-              </div>
+            <h1 id="wb-title" class="wb-title"></h1>
+            <p id="wb-line" class="wb-line"></p>
+            <div class="wb-story-links">
+              <a id="wb-docs-link" href="./index.html#/componentes" class="mn-button" data-mn-variant="tonal" data-mn-size="s" data-en="See its page">Ver su página</a>
+              <a id="wb-capture-link" href="./capture.html?preview=1" class="mn-button" data-mn-variant="text" data-mn-size="s" data-en="Enlarged">Ampliada</a>
             </div>
           </div>
 
-          <button id="wb-copy-url-btn" type="button" class="mn-button" data-mn-variant="outlined" data-mn-size="xs" aria-live="polite">Copiar URL</button>
-          <button id="wb-isolate-btn" type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="xs">Aislar</button>
-        </header>
+          <section class="wb-knobs-bar" aria-labelledby="wb-knobs-title">
+            <div class="wb-knobs-head">
+              <h2 id="wb-knobs-title" data-en="Options">Opciones</h2>
+              <button id="wb-reset" type="button" class="mn-button mn-icon-button" data-mn-variant="standard" data-mn-size="s" aria-label="Como al principio" data-en-label="As at the start" data-idle>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18Z" /></svg>
+              </button>
+            </div>
+            <div id="wb-knobs"></div>
+          </section>
 
-        <div id="wb-knobs" class="wb-knobs-bar" hidden></div>
-        <hr id="wb-knobs-divider" class="mn-divider wb-chrome-divider" aria-hidden="true" hidden />
-
-        <main class="wb-canvas-wrap">
+          <div class="wb-art" aria-hidden="true"><svg viewBox="0 0 100 100"><path /></svg><svg viewBox="0 0 100 100"><path /></svg></div>
+          <div class="wb-log-bar">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 2v11h3v9l7-12h-4l4-8H7Z" /></svg>
+            <div id="wb-event-log"></div>
+          </div>
           <div id="wb-stage" class="wb-stage"></div>
-        </main>
-
-        <hr class="mn-divider wb-chrome-divider" aria-hidden="true" />
-        <footer class="wb-log-bar">
-          <span class="wb-log-label">Eventos</span>
-          <span id="wb-event-log">Listo.</span>
-        </footer>
+        </div>
       </div>
     </div>
+
+    <button id="wb-exit" type="button" class="mn-button" data-mn-variant="filled" data-mn-size="s" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16h3v3h2v-5H5v2Zm3-8H5v2h5V5H8v3Zm6 11h2v-3h3v-2h-5v5Zm2-11V5h-2v5h5V8h-3Z" /></svg>
+      <span data-en="Exit">Salir</span>
+    </button>
 
     <script type="module" src="./assets/workbench.js"></script>
   </body>

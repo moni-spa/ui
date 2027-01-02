@@ -1,3 +1,5 @@
+import { tableTitle } from './words.ts';
+
 export type KnobDef =
   | {
       type: 'select';
@@ -41,7 +43,6 @@ export interface ComponentStory {
   readonly id: string;
   readonly title: string;
   readonly category:
-    | 'Escenas Responsive'
     | 'Acciones'
     | 'Contención'
     | 'Overlays'
@@ -51,8 +52,6 @@ export interface ComponentStory {
     | 'Pickers & Gestos'
     | 'Layout, Formas & Tema';
   readonly description: string;
-  /** When true, renders edge-to-edge without outer stage padding in isolated/lab mode */
-  readonly fullBleed?: boolean;
   readonly knobs?: readonly KnobDef[];
   /** Renders the customizable Interactive section */
   renderInteractive?: (host: HTMLElement, ctx: WorkbenchContext) => void;
@@ -68,7 +67,7 @@ export function section(title: string, note = '', zoomId?: string): HTMLElement 
   const el = document.createElement('section');
   el.className = 'wb-section';
   if (zoomId) el.setAttribute('data-qa-zoom', zoomId);
-  el.innerHTML = `<div class="wb-section-head"><h2 class="wb-section-title">${escapeHtml(title)}</h2>${note ? `<span class="wb-section-note">${escapeHtml(note)}</span>` : ''}</div>`;
+  el.innerHTML = `<div class="wb-section-head"><h2 class="wb-section-title">${escapeHtml(tableTitle(title))}</h2>${note ? `<span class="wb-section-note">${escapeHtml(tableTitle(note))}</span>` : ''}</div>`;
   return el;
 }
 

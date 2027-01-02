@@ -38,12 +38,9 @@ import { getEffectiveZoom } from '../packages/core/src/gestures/index.ts';
 import { fitVertically } from '../packages/core/src/observers/index.ts';
 import { DEFAULT_PREFIX, getLabels, nextId, resetIdCounter } from '../packages/core/src/prefix.ts';
 import { defineElements, ELEMENT_KEYS, type MoniSliderElement, type MoniSwitchElement } from '../packages/elements/src/index.ts';
-import { parseCssColor, runViewportAudit } from '../docs/src/lab/audit.ts';
-import { buildSafeAreaOverlaySvg, buildSpringCurveSvg } from '../docs/src/lab/grid-renderer.ts';
-import { applyForcedState, transformPseudoClasses } from '../docs/src/lab/pseudo-states.ts';
-import { SCENE_STORIES } from '../docs/src/workbench/stories-scenes.ts';
+import { parseCssColor, runViewportAudit } from '../docs/src/workbench/audit.ts';
+import { applyForcedState, transformPseudoClasses } from '../docs/src/workbench/pseudo-states.ts';
 import { readElementSpecs } from '../scripts/element-specs.ts';
-import { skipAnimations } from './helpers/skip-animations.ts';
 
 let win: Window;
 
@@ -703,7 +700,7 @@ describe('Features of every package', () => {
     handle.dismiss();
   });
 
-  // ---- QA Lab v2 Audit Rules, Pseudo-States, Safe-Area & New Scenes ----
+  // ---- Workbench Audit Rules & Pseudo-States ----
   test('parseCssColor parses oklch(), oklab(), hsl(), color(srgb) and hex accurately', () => {
     const hex = parseCssColor('#ffffff');
     expect(hex).toEqual({ r: 255, g: 255, b: 255, a: 1 });
@@ -728,11 +725,7 @@ describe('Features of every package', () => {
     expect(wrap.querySelector('button')?.disabled).toBe(true);
   });
 
-  test('Lab v2 overlays (Safe-Area & Spring SVG), new audit rules (aria-live-modal, corner-squash) & 7 scenes', () => {
-    expect(buildSafeAreaOverlaySvg(390, 844, 'iphone-portrait')).toContain('<svg');
-    expect(buildSafeAreaOverlaySvg(390, 844, 'none')).toBe('');
-    expect(buildSpringCurveSvg(0.6, 800)).toContain('ζ=0.6 k=800');
-
+  test('Workbench audit rules (aria-live-modal, corner-squash)', () => {
     // Verify new audit rules: aria-live outside open modal + corner-squash
     document.body.innerHTML = `
       <div id="wb-stage">
@@ -747,21 +740,6 @@ describe('Features of every package', () => {
     expect(report.issues.some((i) => i.title.includes('corner-squash'))).toBe(true);
     expect(report.issues.some((i) => i.title.includes('aria-live'))).toBe(true);
 
-    // Verify new scenes (scene-settings, scene-shell-matrix) mount cleanly
-    expect(SCENE_STORIES.length).toBeGreaterThanOrEqual(7);
-    const cleanupSkip = skipAnimations(document);
-    for (const id of ['scene-settings', 'scene-shell-matrix']) {
-      const st = SCENE_STORIES.find((s) => s.id === id);
-      expect(st).toBeDefined();
-      const host = document.createElement('div');
-      document.body.appendChild(host);
-      const disps: Array<() => void> = [];
-      st!.renderMatrix(host, { knobs: {}, mode: 'all', log: () => {}, onCleanup: (fn) => disps.push(fn) });
-      expect(host.innerHTML.length).toBeGreaterThan(200);
-      for (const fn of disps) fn();
-      host.remove();
-    }
-    cleanupSkip();
   });
 
   // ---- Build Outputs, Scoped CSS, Metadata Manifests, Docs & Examples Contracts ----

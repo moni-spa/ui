@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { Window } from 'happy-dom';
-import { computeContrastRatio, parseCssColor } from '../docs/src/lab/audit.ts';
+import { computeContrastRatio, parseCssColor } from '../docs/src/workbench/audit.ts';
 import {
   applyTheme,
   defineThemeElement,

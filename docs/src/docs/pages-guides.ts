@@ -12,8 +12,6 @@ import {
 import type { SizeRow } from '../../../scripts/sizes.ts';
 import { icon, ICONS } from '../icons.ts';
 import { decimal, kb, SIZES } from './facts.ts';
-import { isEnglish, translator } from './i18n.ts';
-import { appCard, iconBtn, marked, markedRow, mediaRow } from './scene.ts';
 import {
   codeBlock,
   codeTabsCard,
@@ -27,8 +25,11 @@ import {
   formatCodeForPrefix,
   propList,
   showcaseCard,
+  weightBars,
   withCode,
-} from './templates.ts';
+} from './guide/kit.ts';
+import { isEnglish, translator } from './i18n.ts';
+import { appCard, iconBtn, marked, markedRow, mediaRow } from './scene.ts';
 import type { DocPage } from './types.ts';
 
 const GROUP = { group: 'Guías', groupEn: 'Guides' } as const;
@@ -88,7 +89,7 @@ export const GUIDE_PAGES: readonly DocPage[] = [
       const p = ctx.getCodePrefix();
       return `
         ${docHero(
-          tr('Desarrollar · Guías', 'Develop · Guides'),
+          'desarrollar/formularios',
           tr('Formularios', 'Forms'),
           tr('Un formulario normal. El navegador revisa cada campo y Moni UI enseña el error en su sitio.', 'A normal form. The browser checks each field, and Moni UI shows the error in its place.'),
         )}
@@ -395,7 +396,7 @@ nextButton.addEventListener('click', () => {
       ] as const;
       return `
         ${docHero(
-          tr('Desarrollar · Guías', 'Develop · Guides'),
+          'desarrollar/eventos-overlays',
           tr('Lo que se abre encima', 'What opens on top'),
           tr('Diálogos, menús y avisos, cada uno encima de quien toca.', 'Dialogs, menus and notices, each one on top of the right one.'),
         )}
@@ -630,7 +631,7 @@ rail.addEventListener('openchange', (event) => {
       const star = '<path d="m12 17.27 5.18 3.13-1.38-5.89 4.58-3.96-6.03-.51L12 4.5l-2.35 5.54-6.03.51 4.58 3.96-1.38 5.89L12 17.27Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />';
       return `
         ${docHero(
-          tr('Desarrollar · Guías', 'Develop · Guides'),
+          'desarrollar/layout-observadores',
           tr('Para montar lo tuyo', 'To build your own'),
           tr('Las piezas que usa la librería por dentro, sueltas y listas para tus componentes.', 'The pieces that the library uses inside, loose and ready for your own components.'),
         )}
@@ -863,7 +864,7 @@ observeReducedMotion((reduced) => (video.autoplay = !reduced));`,
       const zone = (specimen: string) => `<span class="doc-touch-target">${specimen}</span>`;
       return `
         ${docHero(
-          tr('Desarrollar · Guías', 'Develop · Guides'),
+          'desarrollar/accesibilidad',
           tr('Accesibilidad', 'Accessibility'),
           tr('Qué viene hecho y qué te toca a ti.', 'What comes done, and what is up to you.'),
         )}
@@ -1043,7 +1044,7 @@ observeReducedMotion((reduced) => (video.autoplay = !reduced));`,
       const tr = translator(ctx);
       return `
         ${docHero(
-          tr('Desarrollar', 'Develop'),
+          'desarrollar/ssr-seguridad',
           tr('Servidor y seguridad', 'Server and security'),
           tr('La página llega dibujada, y funciona con una política de seguridad estricta.', 'The page arrives drawn, and it works under a strict security policy.'),
         )}
@@ -1282,14 +1283,13 @@ showSnackbar(\`\${name} ${tr('se ha unido', 'has joined')}\`); // <b>Ana</b> ${t
       const en = isEnglish(ctx);
       const tr = translator(ctx);
       const weights = (rows: readonly SizeRow[]) =>
-        dataTable(
+        weightBars(
+          rows.map((row) => [escapeHtml(tr(row.es, row.en)), `${decimal(row.gzip, en)} KB`, row.brotli, `${decimal(row.brotli, en)} KB`]),
           [tr('Parte', 'Part'), 'Gzip', 'Brotli'],
-          rows.map((row) => [escapeHtml(tr(row.es, row.en)), `${decimal(row.gzip, en)} KB`, `${decimal(row.brotli, en)} KB`]),
-          true,
         );
       return `
         ${docHero(
-          tr('Desarrollar', 'Develop'),
+          'desarrollar/rendimiento',
           tr('Peso y rendimiento', 'Weight and performance'),
           tr('La página se pinta solo con CSS, y cada archivo tiene un límite de peso.', 'The page is painted with CSS alone, and every file has a weight limit.'),
         )}
@@ -1304,7 +1304,6 @@ showSnackbar(\`\${name} ${tr('se ha unido', 'has joined')}\`); // <b>Ana</b> ${t
               [ICONS.speed, kb('autoload', en), tr('El JavaScript que baja primero. Después, solo el de lo que hay en la página.', 'The JavaScript that is downloaded first. Then, only that of what is on the page.')],
               [ICONS.widgets, kb('element', en), tr('Una etiqueta sola, como `<mn-switch>`.', 'One tag alone, such as `<mn-switch>`.')],
             ],
-            220,
           ),
         )}
 
@@ -1404,7 +1403,7 @@ bun run check:heap`,
       const own = ownPrefix(p);
       return `
         ${docHero(
-          tr('Desarrollar', 'Develop'),
+          'desarrollar/prefijo',
           tr('Tu prefijo', 'Your prefix'),
           tr('Las clases, las etiquetas y las variables pueden empezar por el nombre de tu marca.', 'The classes, the tags and the variables can start with the name of your brand.'),
         )}
@@ -1413,7 +1412,9 @@ bun run check:heap`,
           'pruebalo',
           tr('Pruébalo', 'Try it'),
           tr('Escribe uno. Cambian los ejemplos de aquí y los de toda la web.', 'Type one. The samples here change, and so do all the ones on this site.'),
-          `<div class="mn-row mn-gap-4" style="align-items: flex-start">
+          `<div class="guide-try">
+            <b class="guide-big" data-guide-prefix aria-hidden="true" data-doc-visual><span>${escapeHtml(p)}</span><i>-button</i></b>
+            <div class="mn-row mn-gap-4" style="align-items: flex-start">
             <div class="mn-field" id="px-field" style="inline-size: min(280px, 100%)">
               <div class="mn-field-box">
                 <input id="px-input" class="mn-field-input" value="${escapeHtml(p)}" placeholder=" " autocomplete="off" autocapitalize="none" spellcheck="false" />
@@ -1423,6 +1424,7 @@ bun run check:heap`,
             <mn-chip-set id="px-presets" aria-label="${tr('Ejemplos', 'Examples')}" selectable style="min-block-size: 56px">
               ${PREFIXES.map((name) => `<button type="button" class="mn-chip" value="${name}" aria-pressed="${name === p}">${name}</button>`).join('')}
             </mn-chip-set>
+            </div>
           </div>`,
           codeTabsCard(
             [
@@ -1540,6 +1542,7 @@ import '@moni-labs/ui/autoload';`,
         }
         shown = next;
         container.querySelector('#px-names')!.innerHTML = prefixNames(next, tr);
+        container.querySelector('[data-guide-prefix] > span')!.textContent = prefix;
         ctx.setCodePrefix(prefix);
       };
       input.addEventListener('input', () => choose(input.value.trim()), { signal });

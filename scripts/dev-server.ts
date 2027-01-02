@@ -32,5 +32,4 @@ const server = Bun.serve({
 
 console.log(`M3 Expressive Playground running at http://localhost:${server.port}`);
 console.log(`  Docs:             http://localhost:${server.port}/`);
-console.log(`  Visual/Grid Lab:  http://localhost:${server.port}/lab.html`);
 console.log(`  QA Workbench:     http://localhost:${server.port}/workbench.html`);

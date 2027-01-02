@@ -1,7 +1,7 @@
 /**
  * Shared documentation templates aligned to the official m3.material.io visual design system:
  * - Compact 2-panel 28px rounded Split Hero on every page
- * - Sleek pill-segmented 4-tab bar with icons + direct Workbench / Capture / Visual Lab actions
+ * - Sleek pill-segmented 4-tab bar with icons + direct Workbench / Capture actions
  * - Syntax-highlighted code blocks, inline "Copiado" state, per-example Framework Code Drawer
  * - Known Issues callouts, searchable/filterable Catalog (grid + compact list), and ES/EN i18n
  */
@@ -105,8 +105,7 @@ export function slugifyHeading(text: string): string {
 type HeroBackdropTone = HeroTone;
 
 /**
- * Curated per-category sculptural hero backdrops for component Overview (`framed`)
- * and sub-tab (`compact`) headers.
+ * Curated per-category sculptural hero backdrops for component headers.
  */
 const HERO_BACKDROP_BY_CATEGORY: Readonly<Record<ComponentCategory, HeroArtKey>> = {
   Acciones: 'backdropActions',
@@ -139,11 +138,10 @@ function componentHeroArtTone(category: ComponentDocDef['category']): HeroBackdr
 function componentHeroBackdropPhoto(
   category: ComponentCategory,
   tone: HeroBackdropTone,
-  compact = false,
 ): string {
   const art: HeroArtKey = HERO_BACKDROP_BY_CATEGORY[category];
   return heroBackdrop(art, {
-    variant: compact ? 'compact' : 'framed',
+    variant: 'framed',
     tone,
   });
 }
@@ -702,7 +700,6 @@ const FOOTER: readonly (readonly [title: I18nKey, links: readonly (readonly [rou
       ['desarrollar/demos', 'footer.demos'],
       ['desarrollar/galeria-estados', 'footer.playground'],
       ['desarrollar/workbench', 'footer.workbench'],
-      ['desarrollar/lab', 'footer.lab'],
       ['desarrollar/mcp', 'footer.assistants'],
     ],
   ],
@@ -882,7 +879,6 @@ const FALLBACK_TOOLS_MAP: Readonly<Record<string, { story?: string; specimen?: s
   'accordion-divider': { story: 'accordion', specimen: 'accordion' },
   'data-table': { story: 'table', specimen: 'table' },
   'avatar-callout': { story: 'extras', specimen: 'callout-info' },
-  'layout-containers': { story: 'scene-shell-matrix', specimen: 'card-outlined' },
   'app-bars': { story: 'app-bar', specimen: 'app-bar-small' },
   'navigation-bar': { story: 'nav-bar', specimen: 'nav-bar' },
   'navigation-drawer': { story: 'nav-drawer', specimen: 'nav-drawer' },
@@ -914,48 +910,12 @@ function renderKnownIssuesBlock(issues?: readonly string[], headingTag: 'h2' | '
   `;
 }
 
-/**
- * Renders any individual component page matching official m3.material.io/components/<slug>:
- * - Compact 2-panel 28px split hero with direct Workbench / Capture / Visual Lab action links
- * - Full-width pill-segmented 4-tab bar with icons
- * - Clean editorial body (star-bullet highlights, syntax-highlighted playgrounds, API/events/specs, Known Issues)
- */
-export function renderComponentPage(rawDef: ComponentDocDef, tab: ComponentTabId, ctx: DocsContext): string {
-  const lang = ctx.getLang?.() ?? getLang();
-  const def = localizeComponentDef(rawDef, lang);
-  const prefix = ctx.getCodePrefix();
-  const globalScheme = ctx.getEffectiveScheme();
-  const isCompact = tab !== 'resumen';
-  const baseRoute = `componentes/${def.slug}`;
-  const tabLink = (tabId: ComponentTabId) => (tabId === 'resumen' ? routeHref(baseRoute) : routeHref(`${baseRoute}/${tabId}`));
-  const isLongTitle = def.title.length > 16;
-  const tabs = COMPONENT_TABS.filter((tabDef) => tabDef.id !== 'guia' || hasGuide(def.slug));
-
-  const fallback = FALLBACK_TOOLS_MAP[def.slug];
-  const wbStory = def.workbenchStory ?? fallback?.story;
-  const capSpec = def.captureSpecimen ?? fallback?.specimen;
-  const techLabel = getComponentTechLabel(getComponentTechKind(def));
-
-  const metaParts = escapeHtml(translateCategory(def.category));
-
-  const quickToolsHtml = `
-    <div class="doc-hero-tools">
-      ${
-        wbStory
-          ? `<a href="#/desarrollar/workbench?comp=${encodeURIComponent(wbStory)}" class="mn-button doc-hero-tool-link" data-mn-variant="filled" data-mn-size="xs" aria-label="${escapeHtml(t('comp.openWorkbench'))}" title="${escapeHtml(t('comp.openWorkbench'))}">${icon(ICONS.tune, 18)}<span>${escapeHtml(t('comp.openWorkbenchShort'))}</span></a>`
-          : ''
-      }
-      ${
-        capSpec
-          ? `<a href="./capture.html?comp=${encodeURIComponent(capSpec)}&amp;preview=1" class="mn-button doc-hero-tool-link" data-mn-variant="tonal" data-mn-size="xs" aria-label="${escapeHtml(t('comp.openCapture'))}" title="${escapeHtml(t('comp.openCapture'))}">${icon(ICONS.openInNew, 18)}<span>${escapeHtml(t('comp.openCaptureShort'))}</span></a>`
-          : ''
-      }
-      <a href="#/desarrollar/lab" class="mn-button doc-hero-tool-link" data-mn-variant="tonal" data-mn-size="xs" aria-label="${escapeHtml(t('comp.openLab'))}" title="${escapeHtml(t('comp.openLab'))}">${icon(ICONS.grid, 18)}<span>${escapeHtml(t('comp.openLabShort'))}</span></a>
-    </div>
-  `;
-
-  let tabContent = '';
-
+function renderComponentTabContent(
+  def: ComponentDocDef,
+  tab: ComponentTabId,
+  prefix: string,
+  globalScheme: 'light' | 'dark',
+): string {
   if (tab === 'resumen') {
     const introLeadHtml = def.overview.introLead
       ? `<p class="doc-overview-lead">${withCode(def.overview.introLead)}</p>`
@@ -986,7 +946,7 @@ export function renderComponentPage(rawDef: ComponentDocDef, tab: ComponentTabId
       `
       : highlightsListHtml;
 
-    tabContent = `
+    return `
       <section class="doc-section-block doc-overview-section" id="claves">
         ${introLeadHtml}
         ${introBodyHtml}
@@ -996,9 +956,9 @@ export function renderComponentPage(rawDef: ComponentDocDef, tab: ComponentTabId
       ${renderGuidelinesBlock(def.overview.guidelines)}
     `;
   } else if (tab === 'guia') {
-    tabContent = renderGuide(def.slug);
+    return renderGuide(def.slug);
   } else if (tab === 'desarrollo') {
-    tabContent = `
+    return `
       <section class="doc-section-block mn-stack mn-gap-3" id="uso-basico">
         <div class="doc-showcase-head">
           <h2 class="doc-showcase-title mn-m-0">${escapeHtml(t('comp.usage'))}</h2>
@@ -1096,7 +1056,7 @@ export function renderComponentPage(rawDef: ComponentDocDef, tab: ComponentTabId
         `
         : '';
 
-    tabContent = `
+    return `
       <section class="doc-section-block" id="especificaciones-resumen">
         <div class="doc-showcase-head">
           <h2 class="doc-showcase-title mn-m-0">${escapeHtml(t('tab.especificaciones'))}</h2>
@@ -1128,7 +1088,7 @@ export function renderComponentPage(rawDef: ComponentDocDef, tab: ComponentTabId
       </section>
     `;
   } else {
-    tabContent = `
+    return `
       <div class="doc-showcase-head">
         <h2 class="doc-showcase-title mn-m-0">${escapeHtml(t('tab.accesibilidad'))}</h2>
         <p class="doc-showcase-desc mn-m-0">${richText(t('comp.a11yIntro'))}</p>
@@ -1204,48 +1164,91 @@ export function renderComponentPage(rawDef: ComponentDocDef, tab: ComponentTabId
       ${renderKnownIssuesBlock(def.knownIssues, 'h3')}
     `;
   }
+}
+
+/** Renders just the `.doc-tab-body` wrapper for a component tab (used for in-place tab swaps). */
+export function renderComponentTabBody(rawDef: ComponentDocDef, tab: ComponentTabId, ctx: DocsContext): string {
+  const lang = ctx.getLang?.() ?? getLang();
+  const def = localizeComponentDef(rawDef, lang);
+  const prefix = ctx.getCodePrefix();
+  const globalScheme = ctx.getEffectiveScheme();
+  return `
+    <div class="doc-tab-body" data-tab="${tab}">
+      ${renderComponentTabContent(def, tab, prefix, globalScheme)}
+    </div>
+  `;
+}
+
+/**
+ * Renders any individual component page matching official m3.material.io/components/<slug>:
+ * - Compact 2-panel 28px split hero with direct Workbench / Capture action links
+ * - Full-width pill-segmented 4-tab bar with icons
+ * - Clean editorial body (star-bullet highlights, syntax-highlighted playgrounds, API/events/specs, Known Issues)
+ */
+export function renderComponentPage(rawDef: ComponentDocDef, tab: ComponentTabId, ctx: DocsContext): string {
+  const lang = ctx.getLang?.() ?? getLang();
+  const def = localizeComponentDef(rawDef, lang);
+  const prefix = ctx.getCodePrefix();
+  const globalScheme = ctx.getEffectiveScheme();
+  const baseRoute = `componentes/${def.slug}`;
+  const tabLink = (tabId: ComponentTabId) => (tabId === 'resumen' ? routeHref(baseRoute) : routeHref(`${baseRoute}/${tabId}`));
+  const isLongTitle = def.title.length > 16;
+  const tabs = COMPONENT_TABS.filter((tabDef) => tabDef.id !== 'guia' || hasGuide(def.slug));
+
+  const fallback = FALLBACK_TOOLS_MAP[def.slug];
+  const wbStory = def.workbenchStory ?? fallback?.story;
+  const capSpec = def.captureSpecimen ?? fallback?.specimen;
+
+  const metaParts = escapeHtml(translateCategory(def.category));
+
+  const quickToolsHtml = `
+    <div class="doc-hero-tools">
+      ${
+        wbStory
+          ? `<a href="#/desarrollar/workbench?comp=${encodeURIComponent(wbStory)}" class="mn-button doc-hero-tool-link" data-mn-variant="filled" data-mn-size="xs" aria-label="${escapeHtml(t('comp.openWorkbench'))}" title="${escapeHtml(t('comp.openWorkbench'))}">${icon(ICONS.tune, 18)}<span>${escapeHtml(t('comp.openWorkbenchShort'))}</span></a>`
+          : ''
+      }
+      ${
+        capSpec
+          ? `<a href="./capture.html?comp=${encodeURIComponent(capSpec)}&amp;preview=1" class="mn-button doc-hero-tool-link" data-mn-variant="tonal" data-mn-size="xs" aria-label="${escapeHtml(t('comp.openCapture'))}" title="${escapeHtml(t('comp.openCapture'))}">${icon(ICONS.openInNew, 18)}<span>${escapeHtml(t('comp.openCaptureShort'))}</span></a>`
+          : ''
+      }
+    </div>
+  `;
+
+  const tabContent = renderComponentTabContent(def, tab, prefix, globalScheme);
 
   const artTone = componentHeroArtTone(def.category);
-  const cover = isCompact ? undefined : officialCover(def.slug);
+  const cover = officialCover(def.slug);
 
-  const heroArtHtml = isCompact
-    ? `
-      <div class="doc-m3-hero-art doc-m3-hero-art--compact" data-art-tone="${artTone}">
-        ${componentHeroBackdropPhoto(def.category, artTone, true)}
-        <div class="doc-hero-compact-pill">
-          <code class="doc-hero-compact-module">${escapeHtml(def.cssModule)}</code>
-          <span class="doc-pill-tag mn-label-small">${escapeHtml(techLabel)}</span>
-        </div>
-      </div>
-    `
-    : `
-      <div class="doc-m3-hero-art">
-        <div class="doc-m3-comp-art" data-art-tone="${artTone}" data-mn-scheme="${globalScheme}">
-          ${cover ? '' : componentHeroBackdropPhoto(def.category, artTone, false)}
-          <div class="doc-m3-comp-inner doc-stage-shell" data-doc-stage data-mn-scheme="${globalScheme}">
-            ${cover ?? def.heroPreview}
-            <div class="doc-stage-tools">
-              ${cover && coverPlays(def.slug) ? motionButton() : ''}
-              <button
-                type="button"
-                class="mn-button mn-icon-button"
-                data-mn-variant="standard"
-                data-mn-size="xs"
-                data-doc-stage-scheme
-                aria-pressed="${globalScheme === 'dark' ? 'true' : 'false'}"
-                aria-label="${escapeHtml(t('code.invertHeroAria'))}"
-                title="${escapeHtml(t('code.invertHeroTitle'))}"
-              >
-                ${icon(globalScheme === 'dark' ? ICONS.light : ICONS.dark, 18)}
-              </button>
-            </div>
+  const heroArtHtml = `
+    <div class="doc-m3-hero-art">
+      <div class="doc-m3-comp-art" data-art-tone="${artTone}" data-mn-scheme="${globalScheme}">
+        ${cover ? '' : componentHeroBackdropPhoto(def.category, artTone)}
+        <div class="doc-m3-comp-inner doc-stage-shell" data-doc-stage data-mn-scheme="${globalScheme}">
+          ${cover ?? def.heroPreview}
+          <div class="doc-stage-tools">
+            ${cover && coverPlays(def.slug) ? motionButton() : ''}
+            <button
+              type="button"
+              class="mn-button mn-icon-button"
+              data-mn-variant="standard"
+              data-mn-size="xs"
+              data-doc-stage-scheme
+              aria-pressed="${globalScheme === 'dark' ? 'true' : 'false'}"
+              aria-label="${escapeHtml(t('code.invertHeroAria'))}"
+              title="${escapeHtml(t('code.invertHeroTitle'))}"
+            >
+              ${icon(globalScheme === 'dark' ? ICONS.light : ICONS.dark, 18)}
+            </button>
           </div>
         </div>
       </div>
-    `;
+    </div>
+  `;
 
   return `
-    <header class="doc-m3-hero doc-m3-hero--comp${isCompact ? ' doc-m3-hero--compact' : ''}" data-doc-hero>
+    <header class="doc-m3-hero doc-m3-hero--comp" data-doc-hero>
       <div class="doc-m3-hero-copy">
         <span class="doc-m3-hero-eyebrow">${metaParts}</span>
         <h1 class="doc-m3-hero-title ${isLongTitle ? 'doc-m3-hero-title--compact' : ''}">${escapeHtml(def.title)}</h1>
@@ -1262,6 +1265,7 @@ export function renderComponentPage(rawDef: ComponentDocDef, tab: ComponentTabId
             <a
               href="${tabLink(tabDef.id)}"
               class="doc-pill-tab"
+              data-tab="${tabDef.id}"
               aria-current="${tabDef.id === tab ? 'page' : 'false'}"
               aria-label="${escapeHtml(translateTab(tabDef.id))}"
             >

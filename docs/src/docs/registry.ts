@@ -112,7 +112,6 @@ const LEGACY_ROUTE_ALIASES: Readonly<Record<string, string>> = {
   herramientas: 'desarrollar/herramientas',
   tools: 'desarrollar/herramientas',
   workbench: 'desarrollar/workbench',
-  lab: 'desarrollar/lab',
   demos: 'desarrollar/demos',
   ejemplos: 'desarrollar/demos',
   estados: 'desarrollar/galeria-estados',

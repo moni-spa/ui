@@ -1,7 +1,6 @@
 /**
  * Compatibility adapter exporting legacy Advanced Component page IDs backed by the new
  * `docs/src/docs/` 4-tab component catalog.
- * Keeps `docs/lab.html` and `tests/lab.test.ts` 100% compatible.
  */
 
 import { resolveRoute } from './docs/registry.ts';

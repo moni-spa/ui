@@ -310,7 +310,6 @@ if (!outDir && prefix === DEFAULT_PREFIX) {
   const pages = {
     docs: 'app.ts',
     workbench: 'workbench/app.ts',
-    lab: 'lab/app.ts',
     capture: 'capture/capture.ts',
     'demo-standalone': 'demo-standalone.ts',
   };

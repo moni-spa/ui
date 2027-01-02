@@ -3,8 +3,6 @@
 import { icon, ICONS } from '../icons.ts';
 import { apiModule } from './api-names.ts';
 import { ELEMENT_COUNT } from './facts.ts';
-import { isEnglish, translator } from './i18n.ts';
-import { mountNameIndex, nameIndex, nameList } from './name-index.ts';
 import {
   codeBlock,
   codeTabsCard,
@@ -17,7 +15,9 @@ import {
   hubCardGrid,
   propList,
   routeHref,
-} from './templates.ts';
+} from './guide/kit.ts';
+import { isEnglish, translator } from './i18n.ts';
+import { mountNameIndex, nameIndex, nameList } from './name-index.ts';
 import type { DocPage } from './types.ts';
 
 const GROUP = { group: 'Referencia y pruebas', groupEn: 'Reference and trials' } as const;
@@ -37,10 +37,9 @@ function toolAddress(file: string, ctx: Parameters<DocPage['render']>[0], extra:
   return `./${file}?${new URLSearchParams({ ...extra, ...theme, scheme: ctx.getEffectiveScheme() })}`;
 }
 
-const toolFrame = (src: string, alone: string, title: string, open: string) => `
+const toolFrame = (src: string, title: string) => `
   <div class="doc-tool-frame-wrap">
     <iframe id="doc-tool-iframe" class="doc-tool-iframe" src="${escapeHtml(src)}" title="${title}"></iframe>
-    <a class="mn-button doc-tool-popout" data-mn-variant="tonal" data-mn-size="xs" href="${escapeHtml(alone)}" target="_blank" rel="noopener">${open} ${icon(ICONS.openInNew, 16)}</a>
   </div>`;
 
 const keys = (...names: readonly string[]) => names.map((name) => `<kbd class="doc-kbd">${name}</kbd>`).join(' ');
@@ -72,7 +71,7 @@ export const TOOL_PAGES: readonly DocPage[] = [
       };
       return `
         ${docHero(
-          tr('Desarrollar · Referencia y pruebas', 'Develop · Reference and trials'),
+          'desarrollar/api',
           'API',
           tr('Todo lo que se puede importar de cada paquete. Cada nombre lleva a la página que lo explica.', 'Everything that can be imported from each package. Each name leads to the page that explains it.'),
         )}
@@ -202,7 +201,7 @@ import type { SliderDetail } from '@moni-labs/ui';`,
       const p = ctx.getCodePrefix();
       return `
         ${docHero(
-          tr('Desarrollar · Referencia y pruebas', 'Develop · Reference and trials'),
+          'desarrollar/mcp',
           tr('Editores y asistentes', 'Editors and assistants'),
           tr('Que tu editor complete los nombres, y que tu asistente de IA sepa cómo se usan.', 'Let your editor complete the names, and your AI assistant know how to use them.'),
         )}
@@ -274,7 +273,6 @@ import type { SliderDetail } from '@moni-labs/ui';`,
                 ),
               ],
             ],
-            280,
           ),
         )}
 
@@ -332,22 +330,22 @@ Before you write or change an interface:
     title: 'Mirar de cerca',
     titleEn: 'Look up close',
     icon: ICONS.search,
-    summary: 'Las páginas para probar un componente en todos sus estados, medirlo y verlo en varios anchos.',
-    summaryEn: 'The pages to try a component in every state, measure it, and see it in several widths.',
-    keywords: ['workbench', 'lab', 'capture', 'medidas', 'reglas', 'retícula', 'estados', 'atajos', 'herramientas'],
-    keywordsEn: ['workbench', 'lab', 'capture', 'measures', 'rulers', 'grid', 'states', 'shortcuts', 'tools'],
+    summary: 'Las páginas para probar un componente en todos sus estados y medirlo.',
+    summaryEn: 'The pages to try a component in every state and measure it.',
+    keywords: ['workbench', 'capture', 'medidas', 'estados', 'atajos', 'herramientas'],
+    keywordsEn: ['workbench', 'capture', 'measures', 'states', 'shortcuts', 'tools'],
     render: (ctx) => {
       const tr = translator(ctx);
       return `
         ${docHero(
-          tr('Desarrollar · Referencia y pruebas', 'Develop · Reference and trials'),
+          'desarrollar/herramientas',
           tr('Mirar de cerca', 'Look up close'),
           tr('Las páginas con las que se revisa cada componente de Moni UI.', 'The pages used to check every component of Moni UI.'),
         )}
 
         ${docSection(
           'paginas',
-          tr('Tres páginas', 'Three pages'),
+          tr('Dos páginas', 'Two pages'),
           '',
           hubCardGrid(
             [
@@ -358,19 +356,13 @@ Before you write or change an interface:
                 icon: ICONS.widgets,
               },
               {
-                route: 'desarrollar/lab',
-                title: 'Lab',
-                description: tr('Una pantalla en varios anchos a la vez, con reglas, retícula y el orden del foco.', 'One screen in several widths at once, with rulers, a grid and the order of the focus.'),
-                icon: ICONS.grid,
-              },
-              {
                 href: toolAddress('capture.html', ctx, { comp: 'button-filled', preview: '1' }),
                 title: tr('Una pieza ampliada', 'One piece, enlarged'),
                 description: tr('Un solo componente, hasta cuatro veces más grande, con sus cajas y sus medidas encima.', 'One single component, up to four times larger, with its boxes and its measures on top.'),
                 icon: ICONS.zoomIn,
+                scene: 'desarrollar/herramientas',
               },
             ],
-            240,
           ),
         )}
 
@@ -383,17 +375,6 @@ Before you write or change an interface:
             [
               [`${keys('Ctrl K')} ${tr('o', 'or')} ${keys('/')}`, tr('Busca en toda la documentación', 'Searches all the docs')],
               [keys('Escape'), tr('Cierra lo que está abierto', 'Closes what is open')],
-            ],
-            true,
-          ),
-          dataTable(
-            [tr('En el Lab', 'In the Lab'), tr('Qué hace', 'What it does')],
-            [
-              [keys('V', 'H', 'I'), tr('Usar, mover el lienzo o medir', 'Use, move the canvas or measure')],
-              [keys('Shift G', 'Shift R'), tr('Enseña o esconde la retícula y las reglas', 'Shows or hides the grid and the rulers')],
-              [keys('Shift F'), tr('Numera los controles según el orden del foco', 'Numbers the controls in the order of the focus')],
-              [keys('+', '-'), tr('Acerca y aleja', 'Zooms in and out')],
-              [keys('Shift 1', 'Shift 0'), tr('Todo a la vista, o a tamaño real', 'Everything in view, or real size')],
             ],
             true,
           ),
@@ -417,28 +398,7 @@ Before you write or change an interface:
     render: (ctx) => {
       const comp = typeof location === 'object' ? new URLSearchParams(location.hash.split('?')[1]).get('comp') : null;
       const story: Record<string, string> = comp ? { comp } : {};
-      return toolFrame(
-        toolAddress('workbench.html', ctx, { embed: 'docs', ...story }),
-        toolAddress('workbench.html', ctx, story),
-        'Workbench',
-        isEnglish(ctx) ? 'Open on its own' : 'Abrir aparte',
-      );
+      return toolFrame(toolAddress('workbench.html', ctx, { embed: 'docs', lang: isEnglish(ctx) ? 'en' : 'es', ...story }), 'Workbench');
     },
-  },
-
-  {
-    route: 'desarrollar/lab',
-    section: 'desarrollar',
-    ...GROUP,
-    title: 'Lab',
-    titleEn: 'Lab',
-    icon: ICONS.grid,
-    summary: 'Una pantalla en varios anchos a la vez, con reglas y retícula.',
-    summaryEn: 'One screen in several widths at once, with rulers and a grid.',
-    keywords: ['lab', 'anchos', 'reglas', 'retícula', 'foco', 'contraste', 'responsive'],
-    keywordsEn: ['lab', 'widths', 'rulers', 'grid', 'focus', 'contrast', 'responsive'],
-    hideToc: true,
-    render: (ctx) =>
-      toolFrame(toolAddress('lab.html', ctx, { embed: 'docs' }), toolAddress('lab.html', ctx), 'Lab', isEnglish(ctx) ? 'Open on its own' : 'Abrir aparte'),
   },
 ];

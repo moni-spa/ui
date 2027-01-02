@@ -2,7 +2,7 @@
 
 > Material Design 3 Expressive for any web project: CSS classes, custom elements, and components for React and Vue, all with the same stylesheet. It has no dependencies.
 
-Version 1.0.1. To write an interface with Moni UI:
+Version 1.0.2. To write an interface with Moni UI:
 
 - Import the styles once: `import '@moni-labs/ui/styles'`.
 - React and Vue have their own components, with the same names and props in both: `import { Button } from '@moni-labs/ui-react'` or `'@moni-labs/ui-vue'`. Use them instead of writing the classes by hand.
@@ -130,7 +130,7 @@ npx @moni-labs/ui-cli init --seed=#006874
 ## Before you ship
 
 - All the styles together are 45 KB. With a few components, you can import only theirs.
-- From a CDN, write the whole version (`@1.0.1`): that way nothing changes until you decide it.
+- From a CDN, write the whole version (`@1.0.2`): that way nothing changes until you decide it.
 - It works from Chrome 125, Firefox 128 and Safari 17.5. What changes in each one.
 
 ---
@@ -713,7 +713,7 @@ The first stable version. What you see on these pages is what there is.
 
 The numbers say what to expect, and the three of them mean the same in every package.
 
-- `1.0.2`: Fixes faults. Update without looking.
+- `1.0.3`: Fixes faults. Update without looking.
 - `1.1.0`: Adds things. What you already have stays the same.
 - `2.0.0`: May ask you for some change, and will say which one.
 
@@ -13628,7 +13628,7 @@ import '@moni-labs/ui/styles/components/overlays.min.css';
 | `containment.min.css` | Cards, lists, tables, avatars, and badges | 4.8 KB |
 | `overlays.min.css` | Dialogs, sheets, menus, tooltips, and snackbars | 4.2 KB |
 | `navigation.min.css` | App bar, tabs, and navigation | 4.5 KB |
-| `controls.min.css` | Checkboxes, switches, sliders, and chips | 4.1 KB |
+| `controls.min.css` | Checkboxes, switches, sliders, and chips | 4.2 KB |
 | `field.min.css` | Text fields and verification code | 3.1 KB |
 | `select.min.css` | Select and combobox | 1.0 KB |
 | `search.min.css` | Search bar and search view | 1.5 KB |
@@ -14721,6 +14721,8 @@ From straight to pill. Click one to copy it.
 - `--mn-shape-lg-top` (`length`): Rounds one side only. There are also `--mn-shape-xs-top`, `--mn-shape-xl-top`, `--mn-shape-lg-start` and `--mn-shape-lg-end`.
 - `--mn-corner-family` (`round | squircle`): The curve of the corners of buttons and cards. Default: `round`
 
+**Concentric corners**
+
 When you put one corner inside another, take away the gap between them: in a 28px card with 12px of padding, the photo gets 16px.
 
 ## 35 shapes
@@ -15012,21 +15014,31 @@ How much room to leave between things and how to lay them out on screen.
 
 Thirteen sizes, almost all of them multiples of four. The classes have the same number as the variables.
 
-| Variable | Size | Preview |
-| --- | --- | --- |
-| `--mn-space-0` | `0px` | - |
-| `--mn-space-0-5` | `2px` | - |
-| `--mn-space-1` | `4px` | - |
-| `--mn-space-1-5` | `6px` | - |
-| `--mn-space-2` | `8px` | - |
-| `--mn-space-3` | `12px` | - |
-| `--mn-space-4` | `16px` | - |
-| `--mn-space-5` | `20px` | - |
-| `--mn-space-6` | `24px` | - |
-| `--mn-space-8` | `32px` | - |
-| `--mn-space-10` | `40px` | - |
-| `--mn-space-12` | `48px` | - |
-| `--mn-space-16` | `64px` | - |
+`--mn-space-0`, `0px`
+
+`--mn-space-0-5`, `2px`
+
+`--mn-space-1`, `4px`
+
+`--mn-space-1-5`, `6px`
+
+`--mn-space-2`, `8px`
+
+`--mn-space-3`, `12px`
+
+`--mn-space-4`, `16px`
+
+`--mn-space-5`, `20px`
+
+`--mn-space-6`, `24px`
+
+`--mn-space-8`, `32px`
+
+`--mn-space-10`, `40px`
+
+`--mn-space-12`, `48px`
+
+`--mn-space-16`, `64px`
 
 In the main stylesheet
 
@@ -15085,13 +15097,15 @@ The width is split in twelve and each block says how many parts it takes.
 
 The wider the window, the more panes fit: one on a phone, up to three on large screens.
 
-| Size | Width | Panes |
-| --- | --- | --- |
-| compact | less than 600px | 1 |
-| medium | from 600 to 839px | 1 or 2 |
-| expanded | from 840 to 1199px | 1 or 2 |
-| large | from 1200 to 1599px | 1 or 2 |
-| extra-large | from 1600px | 1 to 3 |
+`compact` < 600 px 1 pane
+
+`medium` 600 – 839 px 1 or 2 panes
+
+`expanded` 840 – 1199 px 1 or 2 panes
+
+`large` 1200 – 1599 px 1 or 2 panes
+
+`extra-large` ≥ 1600 px 1 to 3 panes
 
 - `.mn-only-compact` (class): Shows only in that size. There is one for each.
 - `.mn-hide-compact` (class): Shows in all of them but that one. There is one for each too.
@@ -15241,7 +15255,7 @@ From `@moni-labs/ui-react` and `@moni-labs/ui-vue`, with the same names. In Vue,
 
 # Classes and variables
 
-Every name of the CSS, and what each one does.
+Every CSS class, attribute, and variable in one searchable index.
 
 ## Where they are
 

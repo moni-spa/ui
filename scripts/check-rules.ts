@@ -40,7 +40,7 @@ async function walk(dir: string, ext: string): Promise<string[]> {
 }
 
 // 1. Docs viewport-fit=cover
-for (const page of ['docs/index.html', 'docs/lab.html', 'docs/workbench.html']) {
+for (const page of ['docs/index.html', 'docs/workbench.html']) {
   const html = await readFile(resolve(root, page), 'utf8');
   if (!html.includes('viewport-fit=cover')) {
     failures.push(`[viewport-fit] Missing viewport-fit=cover in ${page}`);

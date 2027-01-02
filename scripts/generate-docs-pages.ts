@@ -186,7 +186,7 @@ export async function generateDocsPages(
   }
 
   // Home, all guides, all components, tools, and demos
-  const staticExtras = ['lab.html', 'workbench.html', 'demo-inbox.html', 'demo-player.html', 'demo-settings.html'];
+  const staticExtras = ['workbench.html', 'demo-inbox.html', 'demo-player.html', 'demo-settings.html'];
   const urls = [
     '',
     ...generated.map((g) => `${g.route}/`),

@@ -799,82 +799,30 @@
         min-block-size: clamp(290px, 38vh, 420px);
       }
 
-      .doc-m3-hero--home {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        min-block-size: clamp(460px, 56vh, 536px);
-      }
-
       .doc-m3-hero--comp {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         min-block-size: clamp(440px, 54vh, 520px);
       }
 
-      .doc-m3-hero--comp:not(.doc-m3-hero--compact) .doc-m3-hero-copy {
+      .doc-m3-hero--comp .doc-m3-hero-copy {
         padding: 48px 44px;
         gap: 20px;
       }
 
-      .doc-m3-hero--comp:not(.doc-m3-hero--compact) .doc-m3-hero-title {
+      .doc-m3-hero--comp .doc-m3-hero-title {
         font-size: clamp(2.6rem, 4.6vw, 4.75rem);
         font-weight: 400;
         line-height: 1.06;
         letter-spacing: -0.025em;
       }
 
-      .doc-m3-hero--comp:not(.doc-m3-hero--compact) .doc-m3-hero-title--compact {
+      .doc-m3-hero--comp .doc-m3-hero-title--compact {
         font-size: clamp(2.1rem, 3.5vw, 3.35rem);
         font-weight: 400;
         line-height: 1.1;
         letter-spacing: -0.02em;
       }
 
-      .doc-m3-hero--comp.doc-m3-hero--compact {
-        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-        min-block-size: 164px;
-      }
-      .doc-m3-hero--compact .doc-m3-hero-copy {
-        padding: 28px 32px;
-        gap: 12px;
-      }
-      .doc-m3-hero--compact .doc-m3-hero-title {
-        font-size: clamp(1.65rem, 2.8vw, 2.5rem);
-      }
-      .doc-m3-hero--compact .doc-m3-hero-desc {
-        font-size: 0.96rem;
-      }
-      .doc-m3-hero-art--compact {
-        position: relative;
-        min-block-size: 0 !important;
-        padding: 18px 22px;
-        align-items: center;
-        justify-content: center;
-        background: var(--doc-panel-strong);
-      }
-      .doc-hero-compact-pill {
-        position: relative;
-        z-index: 1;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: 8px 10px;
-        inline-size: auto;
-        max-inline-size: 100%;
-        padding: 12px 18px;
-        border-radius: 20px;
-        background: light-dark(rgba(255, 255, 255, 0.88), rgba(24, 21, 31, 0.86));
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border: 1px solid light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.14));
-        box-shadow: 0 8px 28px light-dark(rgba(24, 18, 34, 0.14), rgba(0, 0, 0, 0.42));
-      }
-      .doc-hero-compact-module {
-        font-family: var(--mn-font-mono);
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: var(--mn-color-on-surface);
-        overflow-wrap: anywhere;
-      }
       .doc-hero-tools {
         display: flex;
         flex-wrap: wrap;
@@ -913,12 +861,6 @@
         color: var(--mn-color-on-surface);
         overflow-wrap: break-word;
         max-inline-size: 100%;
-      }
-
-      .doc-m3-hero--home .doc-m3-hero-title {
-        font-size: clamp(2.6rem, 5.2vw, 4.9rem);
-        line-height: 1.01;
-        letter-spacing: -0.032em;
       }
 
       .doc-m3-hero-title--compact {
@@ -1055,26 +997,6 @@
       }
       [data-mn-scheme='dark'] > .doc-hero-photo-bg--framed::after {
         background: linear-gradient(155deg, rgba(16, 13, 22, 0.24) 0%, rgba(16, 13, 22, 0.34) 58%, rgba(12, 10, 18, 0.46) 100%);
-      }
-
-      /* Soft frosted wash for compact sub-tab heroes (Develop, Specs, Accessibility) */
-      .doc-hero-photo-bg--compact > .doc-hero-photo-img {
-        transform: scale(1.04);
-        filter: blur(2px) saturate(1.04);
-      }
-      .doc-hero-photo-bg--compact::after {
-        background: light-dark(
-          linear-gradient(135deg, rgba(255, 252, 255, 0.26) 0%, rgba(24, 18, 34, 0.1) 100%),
-          linear-gradient(135deg, rgba(16, 13, 22, 0.38) 0%, rgba(12, 10, 18, 0.52) 100%)
-        );
-      }
-      html[data-mn-scheme='dark'] .doc-hero-photo-bg--compact > .doc-hero-photo-img {
-        filter: blur(2px) brightness(0.74) saturate(1.05);
-      }
-      @media (prefers-color-scheme: dark) {
-        html:not([data-mn-scheme='light']) .doc-hero-photo-bg--compact > .doc-hero-photo-img {
-          filter: blur(2px) brightness(0.74) saturate(1.05);
-        }
       }
 
       .doc-m3-comp-art {
@@ -1851,51 +1773,6 @@
         padding: 46px 22px 22px;
         margin: 16px;
         block-size: auto;
-      }
-
-      .doc-home-collage {
-        inline-size: 100%;
-        min-inline-size: 0;
-        max-inline-size: 100%;
-        box-sizing: border-box;
-        padding: 52px 16px 16px;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: auto auto;
-        gap: 10px;
-        align-content: center;
-        background: var(--doc-panel-strong);
-      }
-
-      .doc-bento-tile {
-        min-inline-size: 0;
-        max-inline-size: 100%;
-        box-sizing: border-box;
-        border-radius: 20px;
-        padding: 14px;
-        background: var(--doc-page-bg);
-        color: var(--mn-color-on-surface);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        min-block-size: 132px;
-        box-shadow: var(--mn-elevation-1);
-      }
-
-      .doc-bento-tile--dark {
-        background: #1c1a24;
-        color: #f4eff7;
-      }
-
-      .doc-bento-tile--wide {
-        grid-column: 1 / -1;
-        min-block-size: 92px;
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        padding-inline: 20px;
       }
 
       /* ======================================================================
@@ -4507,88 +4384,6 @@
         inline-size: 100%;
       }
 
-      /* ======================================================================
-       * Layout helpers of the home page
-       * ====================================================================== */
-      .doc-home-cta-row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-      }
-
-      .doc-home-pillars {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 32px 40px;
-        align-items: start;
-      }
-
-      .doc-home-showcase-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 16px;
-      }
-
-      @media (min-width: 640px) {
-        .doc-home-showcase-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-
-      @media (min-width: 1000px) {
-        .doc-home-showcase-grid {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-      }
-
-      .doc-home-split {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 36px 48px;
-        align-items: center;
-      }
-
-      .doc-home-fw-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      .doc-home-closing {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 28px 40px;
-        padding-block: 24px 8px;
-      }
-
-      .doc-home-install-card {
-        inline-size: min(440px, calc(100% - 32px));
-        border-radius: 20px;
-        overflow: hidden;
-        background: light-dark(rgba(255, 255, 255, 0.94), rgba(28, 25, 38, 0.94));
-        color: var(--mn-color-on-surface);
-        box-shadow: var(--mn-elevation-3);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-      }
-
-      @media (max-width: 960px) {
-        .doc-home-pillars,
-        .doc-home-split,
-        .doc-home-closing {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 24px;
-        }
-      }
-
-      @media (max-width: 599.98px) {
-        .doc-home-fw-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-
       .doc-m3-footer-col {
         display: flex;
         flex-direction: column;
@@ -4613,7 +4408,7 @@
       }
 
       /* ======================================================================
-       * Full-Bleed Integrated Tool Mode (QA Workbench / Visual & Grid Lab)
+       * Full-Bleed Integrated Tool Mode (QA Workbench)
        * ====================================================================== */
       .doc-tool-frame-wrap {
         position: relative;
@@ -4629,15 +4424,6 @@
         border: 0;
         display: block;
         background: var(--mn-color-surface);
-      }
-
-      .doc-tool-popout {
-        position: fixed;
-        inset-block-end: 14px;
-        inset-inline-end: 14px;
-        z-index: 30;
-        text-decoration: none;
-        box-shadow: var(--mn-elevation-2);
       }
 
       /* Cross-document modal scrim: extends the embedded tool dialog's ::backdrop
@@ -4771,13 +4557,11 @@
           --doc-gap-topic: 56px;
         }
         .doc-m3-hero,
-        .doc-m3-hero--home,
-        .doc-m3-hero--comp,
-        .doc-m3-hero--comp.doc-m3-hero--compact {
+        .doc-m3-hero--comp {
           grid-template-columns: minmax(0, 1fr);
           min-block-size: auto;
         }
-        .doc-m3-hero--comp:not(.doc-m3-hero--compact) .doc-m3-hero-copy { padding: 32px 28px; }
+        .doc-m3-hero--comp .doc-m3-hero-copy { padding: 32px 28px; }
         .doc-m3-hero-art { min-block-size: 200px; }
         .doc-pill-tab { padding-inline: 8px; }
         .doc-pill-tab { min-block-size: 48px; }
@@ -4844,13 +4628,8 @@
         .doc-column { padding: 4px 10px 28px; }
         .doc-breadcrumbs { display: none; }
         .doc-m3-hero-copy { padding: 22px 18px; border-radius: 22px; gap: 12px; }
-        .doc-m3-hero--home .doc-m3-hero-copy { padding: 14px 14px 12px; gap: 6px; }
-        .doc-m3-hero--home .doc-m3-hero-title { font-size: clamp(1.85rem, 8.2vw, 2.25rem); }
-        .doc-m3-hero--home .doc-m3-hero-desc { font-size: 0.9rem; line-height: 1.38; }
-        .doc-m3-hero--home .doc-m3-hero-cta { min-block-size: 40px; padding-inline: 18px; }
-        .doc-m3-hero--home #home-hero-search { min-block-size: 40px !important; }
         .doc-m3-hero-art { border-radius: 22px; min-block-size: 150px; }
-        .doc-m3-hero:not(.doc-m3-hero--comp):not(.doc-m3-hero--home) .doc-m3-hero-art {
+        .doc-m3-hero:not(.doc-m3-hero--comp) .doc-m3-hero-art {
           min-block-size: 160px;
           max-block-size: none;
           block-size: auto;
@@ -4876,9 +4655,7 @@
         .doc-hero-live-role {
           padding: 10px 8px 8px;
         }
-        .doc-m3-hero--home .doc-m3-hero-art { min-block-size: 0; }
         .doc-m3-hero--comp .doc-m3-hero-art { min-block-size: 180px; }
-        .doc-m3-hero--compact .doc-m3-hero-art--compact { padding: 12px 14px; min-block-size: 0 !important; }
         .doc-m3-comp-inner { min-block-size: 140px; padding: 56px 12px 16px; }
         .doc-m3-comp-art .mn-date-picker .mn-dp-day,
         .doc-m3-comp-art .mn-date-picker .mn-dp-weekday {
@@ -4912,7 +4689,7 @@
         .doc-size-ladder .doc-cap { flex-basis: 100%; }
         .doc-guideline-stage[data-backdrop='sheet'],
         .doc-intro-figure-stage[data-backdrop='sheet'] { border-width: 8px; }
-        .doc-m3-hero--comp:not(.doc-m3-hero--compact) .doc-m3-hero-copy { padding: 26px 18px; gap: 14px; }
+        .doc-m3-hero--comp .doc-m3-hero-copy { padding: 26px 18px; gap: 14px; }
         .doc-editorial-main .doc-table :is(th, td) { padding: 16px; }
         /* Each value in a block of its own: its name and its figure, then its code, then the note */
         .doc-specs-table, .doc-specs-table tbody { display: block; }
@@ -4942,25 +4719,6 @@
           inline-size: 100%;
         }
         .doc-m3-hero-cta { --_h: 48px; --_px: 22px; font-size: 0.95rem; }
-        .doc-home-collage {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          padding: 46px 10px 10px;
-          gap: 6px;
-        }
-        .doc-bento-tile {
-          min-block-size: 80px;
-          padding: 8px;
-          gap: 4px;
-          border-radius: 16px;
-        }
-        #home-hero-morph { --mn-shape-size: 46px !important; }
-        .doc-bento-tile--wide {
-          min-block-size: 46px;
-          padding: 6px 8px;
-          justify-content: center;
-          gap: 6px;
-        }
-        .doc-bento-tile--wide .mn-button-group { flex-wrap: wrap; max-inline-size: 100%; justify-content: center; }
         .doc-catalog-toolbar { padding: 12px; }
         .doc-catalog-tech-scroll {
           inline-size: 100%;
@@ -5045,9 +4803,6 @@
         .doc-prefix-float { inset-block-end: 84px; }
         .doc-shell[data-tool-fullbleed='true'] .doc-tool-frame-wrap {
           block-size: calc(100dvh - 56px);
-        }
-        .doc-shell[data-tool-fullbleed='true'] .doc-tool-popout {
-          inset-block-end: 84px;
         }
       }
 
@@ -5589,10 +5344,6 @@
           <span class="mn-nav-item-pill"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:currentColor;flex-shrink:0"><path d="M3 17v2h6v-2H3ZM3 5v2h10V5H3Zm10 16v-2h8v-2h-8v-2h-2v6h2ZM7 9v2H3v2h4v2h2V9H7Zm14 4v-2H11v2h10Zm-6-4h2V7h4V5h-4V3h-2v6Z" /></svg></span>
           <span>Workbench</span>
         </a>
-        <a id="rail-lab" href="#/desarrollar/lab" class="mn-nav-item" aria-current="false" title="Visual &amp; Grid Lab">
-          <span class="mn-nav-item-pill"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:currentColor;flex-shrink:0"><path d="M3 3h8v8H3V3Zm2 2v4h4V5H5Zm8-2h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm8-2h8v8h-8v-8Zm2 2v4h4v-4h-4Z" /></svg></span>
-          <span>Lab</span>
-        </a>
 
         <div class="doc-rail-themes">
           <button id="doc-rail-lang" type="button" class="doc-rail-circle-btn" aria-label="Cambiar idioma, ES" title="Cambiar idioma (English)">ES</button>
@@ -5628,7 +5379,6 @@
         <div class="doc-subnav-footer">
           <a href="#/desarrollar/demos" class="mn-button" data-mn-variant="tonal" data-mn-size="xs" data-shell-i18n="shell.demos">Demos</a>
           <a href="#/desarrollar/herramientas" class="mn-button" data-mn-variant="text" data-mn-size="xs" data-shell-i18n="shell.qaHub">Hub QA</a>
-          <a href="#/desarrollar/lab" class="mn-button" data-mn-variant="text" data-mn-size="xs" data-shell-i18n="shell.lab">Lab</a>
           <a href="#/desarrollar/workbench" class="mn-button" data-mn-variant="text" data-mn-size="xs" data-shell-i18n="shell.workbench">Workbench</a>
         </div>
       </aside>
@@ -5669,7 +5419,7 @@
       <nav id="doc-bottom-nav" class="mn-nav-bar doc-bottom-nav" data-mn-force aria-label="Navegación principal móvil"></nav>
     </div>
 
-    <!-- Cross-document modal scrim for embedded Workbench/Lab iframes -->
+    <!-- Cross-document modal scrim for embedded Workbench iframe -->
     <div id="doc-tool-modal-scrim" class="doc-tool-modal-scrim" data-open="false" aria-hidden="true">
       <div class="doc-tool-modal-scrim-pane" data-pane="top"></div>
       <div class="doc-tool-modal-scrim-pane" data-pane="bottom"></div>
@@ -5693,7 +5443,6 @@
       <div class="mn-row mn-gap-2" style="padding-inline: 8px; flex-wrap: wrap">
         <a href="#/desarrollar/demos" class="mn-button" data-mn-variant="tonal" data-mn-size="s" data-shell-i18n="shell.demos">Demos</a>
         <a href="#/desarrollar/herramientas" class="mn-button" data-mn-variant="outlined" data-mn-size="s" data-shell-i18n="shell.qaHub">Hub QA</a>
-        <a href="#/desarrollar/lab" class="mn-button" data-mn-variant="outlined" data-mn-size="s" data-shell-i18n="comp.openLabShort">Visual Lab</a>
         <a href="#/desarrollar/workbench" class="mn-button" data-mn-variant="outlined" data-mn-size="s" data-shell-i18n="shell.workbench">Workbench</a>
       </div>
     </dialog>
@@ -5881,8 +5630,7 @@
             Configurar prefijo de código
           </a>
           <div class="mn-row mn-gap-2">
-            <a href="#/desarrollar/lab" class="mn-button mn-grow" data-mn-variant="tonal" data-mn-size="s" data-shell-i18n="comp.openLabShort">Visual Lab</a>
-            <a href="#/desarrollar/workbench" class="mn-button mn-grow" data-mn-variant="text" data-mn-size="s" data-shell-i18n="shell.workbench">Workbench</a>
+            <a href="#/desarrollar/workbench" class="mn-button mn-grow" data-mn-variant="tonal" data-mn-size="s" data-shell-i18n="shell.workbench">Workbench</a>
           </div>
         </div>
       </div>

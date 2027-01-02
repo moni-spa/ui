@@ -2,7 +2,7 @@
 
 > Material Design 3 Expressive for any web project: CSS classes, custom elements, and components for React and Vue, all with the same stylesheet. It has no dependencies.
 
-Version 1.0.1. To write an interface with Moni UI:
+Version 1.0.2. To write an interface with Moni UI:
 
 - Import the styles once: `import '@moni-labs/ui/styles'`.
 - React and Vue have their own components, with the same names and props in both: `import { Button } from '@moni-labs/ui-react'` or `'@moni-labs/ui-vue'`. Use them instead of writing the classes by hand.

@@ -76,7 +76,7 @@ afterEach(async () => {
   await win.happyDOM.close();
 });
 
-describe('Embedded tool modal bridge (Workbench / Lab → Docs)', () => {
+describe('Embedded tool modal bridge (Workbench → Docs)', () => {
   test('defaultIsModalDialog uses :modal and ignores closed or non-dialog elements', () => {
     const dialog = createDialog('d', { modal: false });
     expect(defaultIsModalDialog(dialog)).toBe(false);
@@ -206,7 +206,7 @@ describe('Embedded tool modal bridge (Workbench / Lab → Docs)', () => {
     upper.addEventListener('close', () => closed.push('upper'));
 
     const bridge = initEmbeddedModalBridge({
-      source: 'mn-lab',
+      source: 'mn-wb',
       doc,
       win: win as unknown as Window,
       parentWin,
@@ -227,7 +227,7 @@ describe('Embedded tool modal bridge (Workbench / Lab → Docs)', () => {
     expect(upper.open).toBe(false);
     expect(lower.open).toBe(true);
     expect(closed).toEqual(['upper']);
-    expect(parentMessages.at(-1)).toEqual({ source: 'mn-lab', type: 'modal-state', open: true, count: 1 });
+    expect(parentMessages.at(-1)).toEqual({ source: 'mn-wb', type: 'modal-state', open: true, count: 1 });
 
     // closedby="closerequest" ignores backdrop click but honors Escape reason.
     lower.setAttribute('closedby', 'closerequest');
@@ -237,7 +237,7 @@ describe('Embedded tool modal bridge (Workbench / Lab → Docs)', () => {
     postParentMessage({ source: 'mn-docs', type: 'modal-dismiss', reason: 'escape' });
     await tick();
     expect(lower.open).toBe(false);
-    expect(parentMessages.at(-1)).toEqual({ source: 'mn-lab', type: 'modal-state', open: false, count: 0 });
+    expect(parentMessages.at(-1)).toEqual({ source: 'mn-wb', type: 'modal-state', open: false, count: 0 });
 
     // closedby="none" never closes, not even on Escape.
     const locked = createDialog('locked', { closedby: 'none' });
@@ -333,7 +333,7 @@ describe('Docs host modal scrim contract', () => {
     const app = readRepoFile('docs/src/app.ts');
     expect(app).toContain("document.getElementById('doc-tool-modal-scrim')");
     expect(app).toContain("data.type !== 'modal-state'");
-    expect(app).toContain("data.source !== 'mn-wb' && data.source !== 'mn-lab'");
+    expect(app).toContain("data.source !== 'mn-wb'");
     expect(app).toContain('e.source !== iframe.contentWindow');
     expect(app).toContain('getBoundingClientRect()');
     expect(app).toContain("toolModalScrim.style.setProperty('--_scrim-top'");
@@ -352,23 +352,10 @@ describe('Docs host modal scrim contract', () => {
     expect(app).toMatch(/toolModalScrim\.addEventListener\('click'[\s\S]*?dismissToolIframeModal\('backdrop'\)/);
   });
 
-  test('Workbench and Lab embedded apps install the shared bridge with their own source and guard standalone usage', () => {
+  test('Workbench embedded app installs the shared bridge with its own source and guards standalone usage', () => {
     const wb = readRepoFile('docs/src/workbench/app.ts');
     expect(wb).toContain("import { initEmbeddedModalBridge } from '../embedded-modal-bridge.ts'");
     expect(wb).toContain('if (window.parent !== window)');
     expect(wb).toContain("initEmbeddedModalBridge({ source: 'mn-wb' })");
-
-    const lab = readRepoFile('docs/src/lab/app.ts');
-    expect(lab).toContain("import { initEmbeddedModalBridge, type ModalDismissReason } from '../embedded-modal-bridge.ts'");
-    expect(lab).toContain('if (window.parent !== window)');
-    expect(lab).toContain('source: \'mn-lab\'');
-    expect(lab).toContain('getNestedCount: getNestedModalCount');
-    expect(lab).toContain('dismissNested: dismissNestedArtboardModal');
-    // Lab aggregates modal-state notifications from nested workbench artboard iframes.
-    expect(lab).toMatch(/data\.source === 'mn-wb' && data\.type === 'modal-state'/);
-    expect(lab).toContain('artboardModalStates.set(sourceWindow, count)');
-    expect(lab).toContain('artboardModalStates.delete(sourceWindow)');
-    expect(lab).toContain('clearArtboardModalState(rt)');
-    expect(lab).toContain('artboardModalStates.clear()');
   });
 });

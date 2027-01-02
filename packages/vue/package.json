@@ -1,6 +1,6 @@
 {
   "name": "@moni-labs/ui-vue",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Material Design 3 Expressive for Vue 3: every component with its types, v-model, slots, and server rendering.",
   "keywords": [
     "material-design",

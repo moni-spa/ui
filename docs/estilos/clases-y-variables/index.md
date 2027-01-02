@@ -1,6 +1,6 @@
 # Classes and variables
 
-Every name of the CSS, and what each one does.
+Every CSS class, attribute, and variable in one searchable index.
 
 ## Where they are
 

@@ -801,11 +801,11 @@ export const ADVANCED_STORIES: readonly ComponentStory[] = [
       const col = document.createElement('div');
       col.className = 'wb-col';
       col.innerHTML = `
-        <div class="mn-progress" ${thick ? 'data-mn-thick' : ''} ${indet ? 'data-mn-indeterminate' : ''} ${showVal ? 'data-mn-show-value' : ''} style="--mn-progress-value:${frac}" role="progressbar" ${indet ? '' : `aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"`} data-qa="prog-interactive">
+        <div class="mn-progress" ${thick ? 'data-mn-thick' : ''} ${indet ? 'data-mn-indeterminate' : ''} ${showVal ? 'data-mn-show-value' : ''} style="--mn-progress-value:${frac}" role="progressbar" aria-label="Progreso" ${indet ? '' : `aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"`} data-qa="prog-interactive">
           <div class="mn-progress-active"></div><div class="mn-progress-track"></div>
         </div>
-        <div class="mn-progress-wavy" ${thick ? 'data-mn-thick' : ''} ${indet ? 'data-mn-indeterminate' : `data-mn-value="${pct}"`} ${showVal && !indet ? 'data-mn-show-value' : ''} role="progressbar" ${indet ? '' : `aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"`} data-qa="prog-wavy-interactive"></div>
-        <div class="wb-row"><mn-progress variant="circular" wavy ${indet ? 'indeterminate' : `value="${pct}"`} ${thick ? 'thick' : ''} ${showVal ? 'show-value' : ''} size="56px" data-qa="cw-interactive"></mn-progress></div>
+        <div class="mn-progress-wavy" ${thick ? 'data-mn-thick' : ''} ${indet ? 'data-mn-indeterminate' : `data-mn-value="${pct}"`} ${showVal && !indet ? 'data-mn-show-value' : ''} role="progressbar" aria-label="Progreso" ${indet ? '' : `aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"`} data-qa="prog-wavy-interactive"></div>
+        <div class="wb-row"><mn-progress variant="circular" wavy aria-label="Progreso" ${indet ? 'indeterminate' : `value="${pct}"`} ${thick ? 'thick' : ''} ${showVal ? 'show-value' : ''} size="56px" data-qa="cw-interactive"></mn-progress></div>
       `;
       ctx.onCleanup(enhanceProgress(col.querySelector<HTMLElement>('[data-qa="prog-wavy-interactive"]')!));
       s.appendChild(col);
@@ -820,37 +820,37 @@ export const ADVANCED_STORIES: readonly ComponentStory[] = [
       col.innerHTML = `
         <div class="wb-cell">
           <span class="wb-cell-label">Flat Determinate (4dp)</span>
-          <div class="mn-progress" style="--mn-progress-value:${frac}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" data-qa="prog-flat">
+          <div class="mn-progress" style="--mn-progress-value:${frac}" role="progressbar" aria-label="Progreso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" data-qa="prog-flat">
             <div class="mn-progress-active"></div><div class="mn-progress-track"></div>
           </div>
         </div>
         <div class="wb-cell">
           <span class="wb-cell-label">Thick Determinate (8dp)</span>
-          <div class="mn-progress" data-mn-thick style="--mn-progress-value:${frac}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" data-qa="prog-thick">
+          <div class="mn-progress" data-mn-thick style="--mn-progress-value:${frac}" role="progressbar" aria-label="Progreso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" data-qa="prog-thick">
             <div class="mn-progress-active"></div><div class="mn-progress-track"></div>
           </div>
         </div>
         <div class="wb-cell">
           <span class="wb-cell-label">Indeterminate</span>
-          <div class="mn-progress" data-mn-indeterminate role="progressbar" data-qa="prog-indet">
+          <div class="mn-progress" data-mn-indeterminate role="progressbar" aria-label="Progreso" data-qa="prog-indet">
             <div class="mn-progress-active"></div><div class="mn-progress-track"></div>
           </div>
         </div>
         <div class="wb-cell">
           <span class="wb-cell-label">Linear Wavy thin (SVG Determinate)</span>
-          <div class="mn-progress-wavy" data-mn-value="${pct}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" data-qa="prog-wavy"></div>
+          <div class="mn-progress-wavy" data-mn-value="${pct}" role="progressbar" aria-label="Progreso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" data-qa="prog-wavy"></div>
         </div>
         <div class="wb-cell">
           <span class="wb-cell-label">Linear Wavy thick (8px) + ${pct}%</span>
-          <div class="mn-progress-wavy" data-mn-thick data-mn-show-value data-mn-value="${pct}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" data-qa="prog-wavy-thick"></div>
+          <div class="mn-progress-wavy" data-mn-thick data-mn-show-value data-mn-value="${pct}" role="progressbar" aria-label="Progreso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" data-qa="prog-wavy-thick"></div>
         </div>
         <div class="wb-cell">
           <span class="wb-cell-label">Linear Wavy Indeterminate (thin 4px)</span>
-          <div class="mn-progress-wavy" data-mn-indeterminate role="progressbar" data-qa="prog-wavy-indet"></div>
+          <div class="mn-progress-wavy" data-mn-indeterminate role="progressbar" aria-label="Progreso" data-qa="prog-wavy-indet"></div>
         </div>
         <div class="wb-cell" dir="rtl" lang="he">
           <span class="wb-cell-label">Hebrew RTL document (debe mantenerse LTR)</span>
-          <div class="mn-progress" data-mn-thick style="--mn-progress-value:${frac}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" data-qa="prog-hebrew">
+          <div class="mn-progress" data-mn-thick style="--mn-progress-value:${frac}" role="progressbar" aria-label="Progreso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" data-qa="prog-hebrew">
             <div class="mn-progress-active"></div><div class="mn-progress-track"></div>
           </div>
         </div>
@@ -865,27 +865,27 @@ export const ADVANCED_STORIES: readonly ComponentStory[] = [
       s2.innerHTML += `<div class="wb-row" style="gap:32px;flex-wrap:wrap">
         <div class="wb-cell" style="align-items:center">
           <span class="wb-cell-label">Circular flat thin (4px)</span>
-          <div class="mn-progress-circular" data-mn-value="${pct}" data-qa="cf-thin"></div>
+          <div class="mn-progress-circular" aria-label="Progreso" data-mn-value="${pct}" data-qa="cf-thin"></div>
         </div>
         <div class="wb-cell" style="align-items:center">
           <span class="wb-cell-label">Circular flat thick (8px) + ${pct}%</span>
-          <div class="mn-progress-circular" data-mn-thick data-mn-show-value data-mn-value="${pct}" data-qa="cf-thick"></div>
+          <div class="mn-progress-circular" aria-label="Progreso" data-mn-thick data-mn-show-value data-mn-value="${pct}" data-qa="cf-thick"></div>
         </div>
         <div class="wb-cell" style="align-items:center">
           <span class="wb-cell-label">Circular wavy thin (${pct}%)</span>
-          <mn-progress variant="circular" wavy value="${pct}" max="100" size="68px" data-qa="cw-det"></mn-progress>
+          <mn-progress aria-label="Progreso" variant="circular" wavy value="${pct}" max="100" size="68px" data-qa="cw-det"></mn-progress>
         </div>
         <div class="wb-cell" style="align-items:center">
           <span class="wb-cell-label">Circular wavy thick (8px) + ${pct}%</span>
-          <mn-progress variant="circular" wavy value="${pct}" max="100" thick show-value size="68px" data-qa="cw-thick"></mn-progress>
+          <mn-progress aria-label="Progreso" variant="circular" wavy value="${pct}" max="100" thick show-value size="68px" data-qa="cw-thick"></mn-progress>
         </div>
         <div class="wb-cell" style="align-items:center">
           <span class="wb-cell-label">Circular wavy indeterminate (6s)</span>
-          <mn-progress variant="circular" wavy indeterminate size="68px" data-qa="cw-indet"></mn-progress>
+          <mn-progress aria-label="Progreso" variant="circular" wavy indeterminate size="68px" data-qa="cw-indet"></mn-progress>
         </div>
         <div class="wb-cell" style="align-items:center">
           <span class="wb-cell-label">Small (44px)</span>
-          <mn-progress variant="circular" wavy value="${pct}" size="44px"></mn-progress>
+          <mn-progress aria-label="Progreso" variant="circular" wavy value="${pct}" size="44px"></mn-progress>
         </div>
       </div>`;
       for (const el of s2.querySelectorAll<HTMLElement>('div.mn-progress-circular')) ctx.onCleanup(enhanceProgress(el));
@@ -1462,7 +1462,7 @@ export const ADVANCED_STORIES: readonly ComponentStory[] = [
     category: 'Layout, Formas & Tema',
     description: 'Todas las 35 formas oficiales morphables, pista de resortes linear(), sub-tema OKLCH 0-JS y <mn-theme> HCT.',
     knobs: [
-      { type: 'select', key: 'shape', label: 'Forma', options: M3E_SHAPE_NAMES.slice(0, 12), defaultValue: 'soft-burst' },
+      { type: 'select', key: 'shape', label: 'Forma', options: ['soft-burst', ...M3E_SHAPE_NAMES.slice(0, 11)], defaultValue: 'soft-burst' },
       { type: 'range', key: 'size', label: 'Tamaño (px)', min: 36, max: 112, step: 4, defaultValue: 68 },
       { type: 'select', key: 'motion', label: 'Resorte', options: ['expressive', 'standard'], defaultValue: 'expressive' },
     ],
@@ -1609,10 +1609,10 @@ export const ADVANCED_STORIES: readonly ComponentStory[] = [
       form.innerHTML = `
         <div class="wb-row" style="gap:16px">
           <mn-switch name="int-accept" ${checked ? 'checked' : ''} aria-label="Activar opción" data-qa="el-int-switch"><span>&lt;mn-switch&gt;</span></mn-switch>
-          <mn-progress variant="circular" wavy value="${sliderValue}" size="48px" data-qa="el-int-cw"></mn-progress>
+          <mn-progress aria-label="Progreso" variant="circular" wavy value="${sliderValue}" size="48px" data-qa="el-int-cw"></mn-progress>
         </div>
         <mn-slider name="int-level" min="0" max="100" value="${sliderValue}" size="m" aria-label="Nivel interactivo" data-qa="el-int-slider"></mn-slider>
-        <mn-progress value="${sliderValue}" ${wavy ? 'wavy' : ''} data-qa="el-int-progress"></mn-progress>
+        <mn-progress aria-label="Progreso" value="${sliderValue}" ${wavy ? 'wavy' : ''} data-qa="el-int-progress"></mn-progress>
         <mn-button-group variant="connected" data-qa="el-int-bg">
           <button type="button" class="mn-button" aria-pressed="true">Día</button>
           <button type="button" class="mn-button" aria-pressed="false">Mes</button>
@@ -1651,11 +1651,11 @@ export const ADVANCED_STORIES: readonly ComponentStory[] = [
           <span class="mn-body-medium">&lt;mn-switch required&gt;</span>
           <mn-shape shape="sunny" size="40px" spin></mn-shape>
           <mn-loading-indicator contained label="Cargando"></mn-loading-indicator>
-          <mn-progress variant="circular" wavy value="65" size="48px"></mn-progress>
+          <mn-progress aria-label="Progreso" variant="circular" wavy value="65" size="48px"></mn-progress>
         </div>
         <mn-slider name="level" min="0" max="100" value="45" size="m" aria-label="Nivel" data-qa="el-slider"></mn-slider>
         <mn-slider name="range" mode="range" min="0" max="100" step="20" value-start="20" value-end="80" ticks aria-label="Rango"></mn-slider>
-        <mn-progress value="68" wavy></mn-progress>
+        <mn-progress aria-label="Progreso" value="68" wavy></mn-progress>
         <mn-button-group variant="connected">
           <button type="button" class="mn-button" aria-pressed="true">Día</button>
           <button type="button" class="mn-button" aria-pressed="false">Semana</button>

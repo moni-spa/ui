@@ -11,14 +11,14 @@ import {
   showSnackbar,
 } from '../../../packages/core/src/index.ts';
 import { icon, ICONS } from '../icons.ts';
-import { isEnglish } from './i18n.ts';
-import { mediaImg, type MediaKey } from './media.ts';
 import {
   dataTable,
   docHero,
   escapeHtml,
   formatCodeForPrefix,
-} from './templates.ts';
+} from './guide/kit.ts';
+import { isEnglish } from './i18n.ts';
+import { mediaImg, type MediaKey } from './media.ts';
 import type { DocLang, DocPage } from './types.ts';
 
 export type StandaloneDemoId = 'inbox' | 'settings' | 'player';
@@ -1034,7 +1034,7 @@ export const DEMO_PAGES: readonly DocPage[] = [
       const schemeIcon = icon(isDark ? ICONS.light : ICONS.dark, 18);
       return `
         ${docHero(
-          tr('Desarrollar · Demos', 'Develop · Demos'),
+          'desarrollar/demos',
           tr('Demos', 'Demos'),
           tr(
             'Tres apps pequeñas y completas: un correo, unos ajustes y un reproductor de música.',
@@ -1043,9 +1043,9 @@ export const DEMO_PAGES: readonly DocPage[] = [
         )}
 
         <section class="doc-section-block" id="explorar-demos">
-          <div class="mn-grid" style="--mn-grid-min: min(240px, 100%); gap: 12px; align-items: stretch">
-            <div class="doc-mini-app doc-mini-app--flat" style="max-inline-size: none; background: var(--mn-color-surface-container-low)">
-              <div class="doc-mini-canvas" style="gap: 6px; background: transparent; min-block-size: 112px; justify-content: center">
+          <div class="guide-demos">
+            <div class="doc-mini-app doc-mini-app--flat">
+              <div class="doc-mini-canvas">
                 <div class="doc-mini-row" style="padding: 6px 8px; background: var(--doc-page-bg)">
                   <span class="doc-mini-avatar doc-mini-avatar--sm" style="overflow: hidden; padding: 0">${mediaImg('portraitStudio1', '', { style: PORTRAIT_IMG_STYLE })}</span>
                   <div class="mn-stack mn-grow" style="gap: 0; min-inline-size: 0">
@@ -1063,11 +1063,11 @@ export const DEMO_PAGES: readonly DocPage[] = [
               </div>
               <div class="doc-mini-footer">
                 <strong class="mn-title-small mn-emphasized">${tr('Correo', 'Mail')}</strong>
-                <button type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="xs" data-doc-jump="demo-inbox">${tr('Probar', 'Try it')}</button>
+                <button type="button" class="mn-button" data-mn-size="s" data-doc-jump="demo-inbox">${tr('Probar', 'Try it')}</button>
               </div>
             </div>
-            <div class="doc-mini-app doc-mini-app--flat" style="max-inline-size: none; background: var(--mn-color-surface-container-low)">
-              <div class="doc-mini-canvas" style="gap: 6px; background: transparent; min-block-size: 112px; justify-content: center">
+            <div class="doc-mini-app doc-mini-app--flat">
+              <div class="doc-mini-canvas">
                 <div class="doc-mini-row doc-mini-row--between doc-mini-row--divided" style="padding: 6px 2px">
                   <span class="mn-label-medium">${tr('Avisos en el móvil', 'Alerts on the phone')}</span>
                   <mn-switch checked aria-hidden="true" inert></mn-switch>
@@ -1079,11 +1079,11 @@ export const DEMO_PAGES: readonly DocPage[] = [
               </div>
               <div class="doc-mini-footer">
                 <strong class="mn-title-small mn-emphasized">${tr('Ajustes', 'Settings')}</strong>
-                <button type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="xs" data-doc-jump="demo-settings">${tr('Probar', 'Try it')}</button>
+                <button type="button" class="mn-button" data-mn-size="s" data-doc-jump="demo-settings">${tr('Probar', 'Try it')}</button>
               </div>
             </div>
-            <div class="doc-mini-app doc-mini-app--flat" style="max-inline-size: none; background: var(--mn-color-surface-container-low)">
-              <div class="doc-mini-canvas" style="gap: 6px; background: transparent; min-block-size: 112px; justify-content: center">
+            <div class="doc-mini-app doc-mini-app--flat">
+              <div class="doc-mini-canvas">
                 <div class="doc-mini-row" style="padding: 0; gap: 10px">
                   <div class="doc-mini-media doc-mini-media--thumb" style="inline-size: 48px; block-size: 48px; overflow: hidden" aria-hidden="true">${mediaImg('vinylTurntable', '')}</div>
                   <div class="mn-stack mn-grow" style="gap: 0; min-inline-size: 0">
@@ -1095,7 +1095,7 @@ export const DEMO_PAGES: readonly DocPage[] = [
               </div>
               <div class="doc-mini-footer">
                 <strong class="mn-title-small mn-emphasized">${tr('Música', 'Music')}</strong>
-                <button type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="xs" data-doc-jump="demo-player">${tr('Probar', 'Try it')}</button>
+                <button type="button" class="mn-button" data-mn-size="s" data-doc-jump="demo-player">${tr('Probar', 'Try it')}</button>
               </div>
             </div>
           </div>
@@ -1213,7 +1213,7 @@ export const DEMO_PAGES: readonly DocPage[] = [
       const isDark = ctx.getEffectiveScheme() === 'dark';
       return `
         ${docHero(
-          tr('Desarrollar · Demos', 'Develop · Demos'),
+          'desarrollar/galeria-estados',
           tr('Playground y estados', 'Playground & states'),
           tr(
             'Prueba un componente con todas sus opciones y mira sus estados juntos.',
@@ -1228,41 +1228,18 @@ export const DEMO_PAGES: readonly DocPage[] = [
             <p class="doc-showcase-desc mn-m-0">${tr('Elige un componente y cambia sus opciones: el código se escribe solo.', 'Choose a component and change its options: the code writes itself.')}</p>
           </div>
 
-          <style>
-            .doc-pg-grid {
-              display: grid;
-              grid-template-columns: repeat(2, minmax(0, 1fr));
-              gap: 0;
-              align-items: stretch;
-            }
-            .doc-pg-knobs {
-              padding: 20px 24px;
-              border-inline-start: 1px solid var(--mn-color-outline-variant);
-              min-inline-size: 0;
-            }
-            @media (max-width: 760px) {
-              .doc-pg-grid {
-                grid-template-columns: minmax(0, 1fr);
-              }
-              .doc-pg-knobs {
-                padding: 16px;
-                border-inline-start: 0;
-                border-block-start: 1px solid var(--mn-color-outline-variant);
-              }
-            }
-          </style>
-          <article class="mn-card doc-demo-card">
-            <div class="mn-row mn-gap-2" style="flex-wrap:wrap;padding:16px 20px;border-block-end:1px solid var(--mn-color-outline-variant)" id="pg-comp-bar" role="group" aria-label="${tr('Seleccionar componente', 'Select component')}">
+          <article class="mn-card doc-demo-card guide-play">
+            <div class="guide-play-pick" id="pg-comp-bar" role="group" aria-label="${tr('Seleccionar componente', 'Select component')}">
               ${PLAYGROUND_SPECS.map(
                 (spec, i) =>
                   `<button type="button" class="mn-chip" data-pg-comp="${spec.id}" aria-pressed="${i === 0}">${escapeHtml(spec.label)}</button>`,
               ).join('')}
             </div>
 
-            <div class="doc-pg-grid">
-              <div id="pg-stage" style="display:flex;align-items:center;justify-content:center;min-block-size:220px;padding:28px 20px;background:var(--doc-panel-bg);color:var(--mn-color-on-surface);min-inline-size:0"></div>
+            <div class="guide-play-body">
+              <div id="pg-stage" class="guide-play-stage"></div>
 
-              <div class="mn-stack mn-gap-3 doc-pg-knobs">
+              <div class="mn-stack mn-gap-3 guide-play-knobs">
                 <div class="mn-grid" style="--mn-grid-min:130px;gap:10px">
                   <div class="mn-field" data-mn-variant="outlined">
                     <div class="mn-field-box">
@@ -1308,7 +1285,7 @@ export const DEMO_PAGES: readonly DocPage[] = [
               </div>
             </div>
 
-            <div class="doc-code-panel" style="border-radius:0;border-block-start:1px solid var(--mn-color-outline-variant)">
+            <div class="doc-code-panel">
               <div class="doc-code-panel-head">
                 <span class="mn-label-small mn-text-muted">HTML</span>
                 <button type="button" id="pg-copy-btn" class="mn-button" data-mn-variant="text" data-mn-size="xs" aria-label="${tr('Copiar código generado', 'Copy generated code')}">
@@ -1409,7 +1386,7 @@ export const DEMO_PAGES: readonly DocPage[] = [
                     <td><div class="mn-field" data-mn-variant="outlined" style="inline-size:104px;min-inline-size:0"><div class="mn-field-box"><input class="mn-field-input" value="${tr('Lisboa', 'Lisbon')}" disabled aria-label="${tr('Input disabled', 'Disabled input')}" /></div></div></td>
                     <td><label class="mn-switch"><input type="checkbox" role="switch" disabled aria-label="${tr('Switch disabled', 'Disabled switch')}" /></label></td>
                     <td><label class="mn-checkbox"><input type="checkbox" disabled aria-label="${tr('Checkbox disabled', 'Disabled checkbox')}" /></label></td>
-                    <td><div class="mn-card" data-mn-variant="outlined" style="padding:10px 14px;inline-size:76px;box-sizing:border-box;opacity:0.38"><span class="mn-label-medium">${tr('Playa', 'Beach')}</span></div></td>
+                    <td><div class="mn-card" data-mn-variant="outlined" aria-disabled="true" style="padding:10px 14px;inline-size:76px;box-sizing:border-box;opacity:0.38"><span class="mn-label-medium">${tr('Playa', 'Beach')}</span></div></td>
                   </tr>
                   <tr>
                     <td><strong>Soft-disabled</strong></td>
@@ -1427,7 +1404,7 @@ export const DEMO_PAGES: readonly DocPage[] = [
 
           <h3 class="mn-title-medium mn-emphasized mn-m-0">${tr('Dos formas de desactivar', 'Two ways to disable')}</h3>
           ${dataTable(
-            ['', 'disabled', 'aria-disabled="true"'],
+            [tr('Pregunta', 'Question'), 'disabled', 'aria-disabled="true"'],
             [
               [tr('¿Se llega con Tab?', 'Can you reach it with Tab?'), tr('No, se salta', 'No, it is skipped'), tr('Sí, y se anuncia como desactivado', 'Yes, and it is announced as disabled')],
               [tr('¿Cuándo usarlo?', 'When to use it?'), tr('Cuando no hay nada que explicar', 'When there is nothing to explain'), tr('Cuando un tooltip cuenta el motivo', 'When a tooltip gives the reason')],
@@ -1503,7 +1480,6 @@ export const DEMO_PAGES: readonly DocPage[] = [
         else stageEl.setAttribute('data-mn-density', density);
 
         stageEl.setAttribute('data-mn-scheme', isDark ? 'dark' : 'light');
-        stageEl.style.background = 'var(--mn-color-surface-container-low)';
 
         const attrList = [
           disabled ? 'disabled' : '',

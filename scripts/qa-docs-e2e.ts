@@ -694,11 +694,11 @@ try {
   });
 
   /* ------------------------------------------------------------------------
-   * Check 8 — Integrated Workbench & Visual Lab routes + Workbench Knobs
+   * Check 8 — Integrated Workbench route + Workbench Knobs
    * ------------------------------------------------------------------------ */
-  await runCheck('Check 8: Workbench & Visual Lab iframes + knobs bar', async () => {
+  await runCheck('Check 8: Workbench iframe + knobs bar', async () => {
     await withPage(1280, 800, async (page) => {
-      for (const route of ['#/desarrollar/workbench', '#/desarrollar/lab'] as const) {
+      for (const route of ['#/desarrollar/workbench'] as const) {
         await gotoRoute(page, baseUrl, route);
         await page.waitForFunction(() => {
           const iframe = document.getElementById('doc-tool-iframe') as HTMLIFrameElement | null;
@@ -712,7 +712,7 @@ try {
         }, undefined, { timeout: 12000 });
       }
 
-      for (const story of ['fab-menu', 'scene-forms'] as const) {
+      for (const story of ['fab-menu', 'text-field'] as const) {
         await page.goto(`${baseUrl}/workbench.html?comp=${encodeURIComponent(story)}`, { waitUntil: 'networkidle' });
         await page.waitForFunction(() => Boolean((window as unknown as { __WB__?: unknown }).__WB__), undefined, { timeout: 10000 });
         await page.waitForTimeout(150);
@@ -734,6 +734,18 @@ try {
         assert(!knobsInfo.hidden && knobsInfo.display !== 'none' && knobsInfo.height > 0, `Workbench ${story}: .wb-knobs-bar is not visible`);
         assert(knobsInfo.controls >= 1, `Workbench ${story}: .wb-knobs-bar has no interactive controls`);
       }
+
+      // The handle of a slider of the options stays in the middle of its track
+      await page.goto(`${baseUrl}/workbench.html?comp=seekbar`, { waitUntil: 'networkidle' });
+      await page.waitForSelector('#wb-knobs .mn-slider-handle');
+      const offCenter = await page.evaluate(() => {
+        const middle = (el: Element): number => {
+          const box = el.getBoundingClientRect();
+          return box.y + box.height / 2;
+        };
+        return [...document.querySelectorAll('#wb-knobs mn-slider')].map((slider) => Math.abs(middle(slider.querySelector('.mn-slider-handle')!) - middle(slider.querySelector('.mn-slider-track')!)));
+      });
+      assert(offCenter.length > 0 && offCenter.every((gap) => gap <= 1), `Workbench seekbar: slider handles off their track by ${offCenter.join(', ')}px`);
     });
   });
 

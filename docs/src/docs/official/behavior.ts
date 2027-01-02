@@ -3,6 +3,7 @@
  * scroll… The components themselves are enhanced by `enhanceAll()`; this only plays the app around them.
  */
 import { enhanceAppBar, enhanceDatePicker, enhanceScrollField, enhanceTimePicker } from '@moni-labs/ui';
+import { computeFabMenuStagger } from '../../../../packages/core/src/advanced/stagger.ts';
 import { getLang } from '../i18n.ts';
 import { mountAutoplay } from './autoplay.ts';
 import { fade } from './fade.ts';
@@ -108,8 +109,17 @@ function calmDown(root: HTMLElement) {
 
 function setFabMenu(host: HTMLElement, open: boolean) {
   host.toggleAttribute('data-of-on', open);
-  host.querySelector('.mn-fab-menu')?.toggleAttribute('data-mn-open', open);
-  host.querySelector('.mn-fab')?.setAttribute('aria-expanded', String(open));
+  const menu = host.querySelector<HTMLElement>('.mn-fab-menu');
+  const fab = host.querySelector<HTMLElement>('.mn-fab');
+  if (menu) {
+    const items = menu.querySelectorAll<HTMLElement>('.mn-fab-menu-item');
+    const delays = computeFabMenuStagger(items.length, open);
+    items.forEach((item, i) => item.style.setProperty('--_stagger', String(delays[i] ?? 0)));
+    if (!open && menu.contains(document.activeElement)) fab?.focus();
+    menu.toggleAttribute('data-mn-open', open);
+    menu.toggleAttribute('inert', !open);
+  }
+  fab?.setAttribute('aria-expanded', String(open));
 }
 
 function onClick(e: MouseEvent) {

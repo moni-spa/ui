@@ -282,11 +282,6 @@ function mountPreviewHud() {
   wbLink.href = './workbench.html';
   wbLink.textContent = 'Workbench';
 
-  const labLink = document.createElement('a');
-  labLink.className = 'cap-hud-link cap-hud-link-surface';
-  labLink.href = './lab.html';
-  labLink.textContent = 'Lab';
-
   const sep1 = document.createElement('span');
   sep1.className = 'cap-hud-sep';
   sep1.setAttribute('aria-hidden', 'true');
@@ -371,7 +366,7 @@ function mountPreviewHud() {
     window.location.assign(buildUpdatedPreviewUrl({ scheme: nextScheme, zoom: currentZoom }));
   });
 
-  hud.append(back, wbLink, labLink, sep1, compSelect, sep2, zoomGroup, sep3, overlaySelect, schemeBtn);
+  hud.append(back, wbLink, sep1, compSelect, sep2, zoomGroup, sep3, overlaySelect, schemeBtn);
   document.body.appendChild(hud);
 }
 

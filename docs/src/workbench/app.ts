@@ -1,15 +1,16 @@
 /**
- * Isolated Component Workbench & QA Lab Controller.
- * Supports direct URL targeting AND seamless live embedding inside the M3E Visual & Responsive Lab (`lab.html`).
+ * Isolated Component Workbench Controller.
+ * Supports direct URL targeting and embedded rendering inside the Docs SPA (`?embed=docs`).
  *
  * Examples:
  *   /workbench.html?comp=button
  *   /workbench.html?comp=button&isolate=1&scheme=dark&dir=rtl&zoom=2
- *   /workbench.html?comp=scene-workspace&isolate=1&embed=lab
  */
 
 import {
   enhanceAll,
+  M3E_SHAPES,
+  type M3EShapeName,
   showSnackbar,
   positionAnchored,
   transformCssPrefix,
@@ -24,43 +25,39 @@ import {
   type ThemeContrast,
   type ThemeVariant,
 } from '@moni-labs/ui-theme';
+import { initLang } from '../docs/i18n.ts';
 import { initEmbeddedModalBridge } from '../embedded-modal-bridge.ts';
-import { buildShortSelector, inspectElementAtPoint, runViewportAudit } from '../lab/audit.ts';
-import { SAFE_AREA_INSETS } from '../lab/presets.ts';
-import { applyForcedState, installForcedPseudoStyles, SEVEN_STATES } from '../lab/pseudo-states.ts';
-import type {
-  FrameProbeResult,
-  LabMotionMode,
-  LiveAnimationInfo,
-  MotionSpeed,
-  PreviewMode,
-  QaOverlayMode,
-  RectBox,
-  SafeAreaPreset,
-  TextScale,
-  WorkbenchBridgeHandle,
-  WorkbenchSyncPayload,
-} from '../lab/types.ts';
+import { ICONS, icon } from '../icons.ts';
+import { buildShortSelector, inspectElementAtPoint, runViewportAudit } from './audit.ts';
+import { applyForcedState, installForcedPseudoStyles, SEVEN_STATES } from './pseudo-states.ts';
+import {
+  SAFE_AREA_INSETS,
+  type FrameProbeResult,
+  type LiveAnimationInfo,
+  type MotionSpeed,
+  type PreviewMode,
+  type QaOverlayMode,
+  type RectBox,
+  type SafeAreaPreset,
+  type TextScale,
+  type WorkbenchBridgeHandle,
+  type WorkbenchMotionMode,
+  type WorkbenchSyncPayload,
+} from './audit-types.ts';
+import { choice, escapeHtml, knobsHtml, listenKnobs } from './controls.ts';
 import { ADVANCED_STORIES } from './stories-advanced.ts';
 import { CORE_STORIES } from './stories-core.ts';
-import { SCENE_STORIES } from './stories-scenes.ts';
 import type { ComponentStory, KnobValues } from './types.ts';
+import { GROUPS, groupName, sayPair, storyLine, storyName, tr, VIEW, type ViewOption } from './words.ts';
 
 defineElements();
 defineThemeElement();
 
-const ALL_STORIES: readonly ComponentStory[] = [...SCENE_STORIES, ...CORE_STORIES, ...ADVANCED_STORIES];
-const CATEGORIES = [
-  'Escenas Responsive',
-  'Acciones',
-  'Contención',
-  'Overlays',
-  'Navegación',
-  'Selección & Entradas',
-  'Progreso & Media',
-  'Pickers & Gestos',
-  'Layout, Formas & Tema',
-] as const;
+const ALL_STORIES: readonly ComponentStory[] = [...CORE_STORIES, ...ADVANCED_STORIES];
+/** In the order of the list, which is also the one of “next” and “previous”. */
+const IN_ORDER = GROUPS.flatMap((group) => ALL_STORIES.filter((story) => story.category === group.id));
+/** Pieces that take all the width they are given: on a sheet of their own size they would be squeezed. */
+const WIDE = new Set(['divider', 'list', 'accordion', 'table', 'data-table', 'app-bar', 'nav-bar', 'tabs', 'slider', 'slider-range', 'progress', 'seekbar', 'carousel-swipe', 'extras', 'foundations', 'elements-parity', 'fab-menu', 'menu', 'search']);
 
 const STORY_TO_DOCS_SLUG: Readonly<Record<string, string>> = {
   button: 'buttons',
@@ -163,65 +160,63 @@ const DEFAULT_THEME = {
 };
 
 const docEl = document.documentElement;
-const navEl = document.getElementById('wb-nav')!;
-const filterEl = document.getElementById('wb-filter') as HTMLInputElement;
-const titleEl = document.getElementById('wb-title')!;
-const knobsEl = document.getElementById('wb-knobs')!;
-const knobsDividerEl = document.getElementById('wb-knobs-divider');
-const stageEl = document.getElementById('wb-stage')!;
-const logEl = document.getElementById('wb-event-log')!;
-const sidebarEl = document.getElementById('wb-sidebar-panel');
-const topbarEl = document.querySelector<HTMLElement>('.wb-topbar');
-const moreBtn = document.getElementById('wb-more-btn') as HTMLButtonElement;
-const morePopover = document.getElementById('wb-more-popover')!;
+const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const canvasEl = el('wb-canvas');
+const navEl = el('wb-nav');
+const filterEl = el<HTMLInputElement>('wb-filter');
+const titleEl = el('wb-title');
+const knobsEl = el('wb-knobs');
+const resetBtn = el<HTMLButtonElement>('wb-reset');
+const stageEl = el('wb-stage');
+const logEl = el('wb-event-log');
+const sidebarEl = el('wb-sidebar-panel');
+const sidebarToggleBtn = el<HTMLButtonElement>('wb-sidebar-toggle');
+const schemeBtn = el<HTMLButtonElement>('wb-scheme');
+const dirBtn = el<HTMLButtonElement>('wb-dir');
+const copyBtn = el<HTMLButtonElement>('wb-copy');
+const exitBtn = el<HTMLButtonElement>('wb-exit');
+const seedsEl = el('wb-seeds');
+const moreEl = el('wb-more');
+const docsLinkEl = el<HTMLAnchorElement>('wb-docs-link');
+const captureLinkEl = el<HTMLAnchorElement>('wb-capture-link');
+const openLinkEl = el<HTMLAnchorElement>('wb-open');
 
-const modeSel = document.getElementById('wb-mode') as HTMLSelectElement;
-const schemeSel = document.getElementById('wb-scheme') as HTMLSelectElement;
-const contrastSel = document.getElementById('wb-contrast') as HTMLSelectElement;
-const motionSel = document.getElementById('wb-motion') as HTMLSelectElement;
-const dirSel = document.getElementById('wb-dir') as HTMLSelectElement;
-const densitySel = document.getElementById('wb-density') as HTMLSelectElement;
-const zoomSel = document.getElementById('wb-zoom') as HTMLSelectElement;
-const overlaySel = document.getElementById('wb-overlay') as HTMLSelectElement;
-const seedIn = document.getElementById('wb-seed') as HTMLInputElement;
-const seedHexEl = document.getElementById('wb-seed-hex');
-const isolateBtn = document.getElementById('wb-isolate-btn') as HTMLButtonElement;
-const copyUrlBtn = document.getElementById('wb-copy-url-btn') as HTMLButtonElement;
-const docsLinkEl = document.getElementById('wb-docs-link') as HTMLAnchorElement;
-const captureLinkEl = document.getElementById('wb-capture-link') as HTMLAnchorElement;
-const sidebarToggleBtn = document.getElementById('wb-sidebar-toggle') as HTMLButtonElement;
-const sidebarCloseBtn = document.getElementById('wb-sidebar-close') as HTMLButtonElement;
-const sidebarBackdrop = document.querySelector<HTMLElement>('.wb-sidebar-backdrop');
+initLang();
+document.querySelectorAll<HTMLElement>('[data-en], [data-en-label], [data-en-placeholder]').forEach((node) => {
+  const { en, enLabel, enPlaceholder } = node.dataset;
+  if (en) node.textContent = tr(node.textContent!, en);
+  if (enLabel) node.ariaLabel = tr(node.ariaLabel!, enLabel);
+  if (enPlaceholder) (node as HTMLInputElement).placeholder = tr((node as HTMLInputElement).placeholder, enPlaceholder);
+});
 
 function setMobileSidebarOpen(open: boolean) {
+  const was = docEl.getAttribute('data-wb-sidebar-open') === 'true';
   docEl.setAttribute('data-wb-sidebar-open', String(open));
   sidebarToggleBtn.setAttribute('aria-expanded', String(open));
+  if (open) filterEl.focus();
+  else if (was) sidebarToggleBtn.focus();
 }
 setMobileSidebarOpen(false);
-sidebarToggleBtn.addEventListener('click', () => {
-  setMobileSidebarOpen(docEl.getAttribute('data-wb-sidebar-open') !== 'true');
-});
-sidebarCloseBtn.addEventListener('click', () => setMobileSidebarOpen(false));
-sidebarBackdrop?.addEventListener('click', () => setMobileSidebarOpen(false));
+sidebarToggleBtn.addEventListener('click', () => setMobileSidebarOpen(docEl.getAttribute('data-wb-sidebar-open') !== 'true'));
+el('wb-sidebar-close').addEventListener('click', () => setMobileSidebarOpen(false));
+document.querySelector('.wb-sidebar-backdrop')!.addEventListener('click', () => setMobileSidebarOpen(false));
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && docEl.getAttribute('data-wb-sidebar-open') === 'true') {
-    setMobileSidebarOpen(false);
-  }
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if (docEl.getAttribute('data-wb-sidebar-open') === 'true') setMobileSidebarOpen(false);
+  else if (!exitBtn.hidden && !document.querySelector(':modal, :popover-open')) setIsolated(false);
 });
 
 const params = new URLSearchParams(window.location.search);
-const isLabEmbed = params.get('embed') === 'lab';
 const isDocsEmbed = params.get('embed') === 'docs';
-const artboardId = params.get('artboard') ?? '';
 
 if (isDocsEmbed) {
   docEl.setAttribute('data-wb-embed', 'docs');
   docsLinkEl.target = '_top';
   captureLinkEl.target = '_blank';
-  captureLinkEl.rel = 'noopener noreferrer';
+  captureLinkEl.rel = 'noopener';
 }
 
-// When embedded (Docs or Lab iframe), report modal <dialog> state so the host can
+// When embedded in a Docs iframe, report modal <dialog> state so the host can
 // extend the scrim over chrome that lives outside this document's viewport.
 if (window.parent !== window) {
   initEmbeddedModalBridge({ source: 'mn-wb' });
@@ -245,7 +240,6 @@ function resolveSavedDocsTheme(): Partial<{
   scheme: 'light' | 'dark';
   contrast: ThemeContrast;
 }> {
-  if (isLabEmbed) return {};
   try {
     const raw = localStorage.getItem(THEME_STORAGE_KEY);
     if (!raw) return {};
@@ -277,7 +271,23 @@ let activeStory: ComponentStory = ALL_STORIES.find((s) => s.id === 'button') ?? 
 let activeVariant: ThemeVariant = isThemeVariant(urlVariant)
   ? urlVariant
   : (savedDocsTheme.variant ?? DEFAULT_THEME.variant);
-let activeMotion: LabMotionMode = (params.get('motion') as LabMotionMode) || 'expressive';
+
+/** How the piece is seen. The address carries it, and so a link opens the same thing. */
+const view = {
+  mode: 'all' as PreviewMode,
+  width: 'full',
+  scheme: 'light' as 'light' | 'dark',
+  contrast: DEFAULT_THEME.contrast,
+  motion: 'expressive' as WorkbenchMotionMode,
+  dir: 'ltr' as 'ltr' | 'rtl',
+  density: '0',
+  zoom: '1',
+  overlay: 'none' as QaOverlayMode,
+  seed: DEFAULT_THEME.seed,
+};
+const isOptionOf = (key: ViewOption['key'], value: unknown): value is string =>
+  VIEW.find((one) => one.key === key)!.options.some(([id]) => id === value);
+
 let activeMotionSpeed: MotionSpeed = (params.get('speed') as MotionSpeed) || '1';
 let activeTextScale: TextScale = (params.get('textScale') as TextScale) || '1';
 let activeSafeArea: SafeAreaPreset = 'none';
@@ -287,9 +297,7 @@ let activePrefixPreview: 'mn' | 'acme' = 'mn';
 let knobState: KnobValues = {};
 let disposers: Array<() => void> = [];
 let disposeKnobs: (() => void) | null = null;
-let disposeMoreAnchor: (() => void) | null = null;
 let eventLog: string[] = [];
-let suppressScrollSync = false;
 
 let origAnimate: typeof Element.prototype.animate | null = null;
 let animatePatched = false;
@@ -363,18 +371,26 @@ function applyMotionSpeed(speedStr: MotionSpeed) {
   applyPlaybackRateAll(rate);
 }
 
-function notifyParent(type: string, data?: Record<string, unknown>) {
-  if (!isLabEmbed || window.parent === window) return;
-  window.parent.postMessage({ source: 'mn-wb', artboardId, type, ...data }, '*');
-}
-
 function log(msg: string) {
   const stamp = new Date().toISOString().slice(11, 23);
-  const line = `[${stamp}] ${msg}`;
-  eventLog.unshift(line);
+  eventLog.unshift(`[${stamp}] ${msg}`);
   if (eventLog.length > 20) eventLog.pop();
-  logEl.textContent = eventLog.slice(0, 4).join('  ·  ');
-  notifyParent('log', { message: line });
+  showLog();
+}
+
+/** The last thing the piece has told, and the two before. */
+function showLog() {
+  const nothing = tr('Úsala y aquí verás lo que avisa', 'Use it, and see here what it tells');
+  const lines = (eventLog.length ? eventLog.slice(0, 3) : [nothing]).map((line) => {
+    const one = document.createElement('span');
+    one.textContent = line.replace(/^\[[\d:.]+\] /, '');
+    if (line !== nothing) one.title = line;
+    return one;
+  });
+  logEl.toggleAttribute('data-new', false);
+  logEl.replaceChildren(...lines);
+  void logEl.offsetWidth;
+  logEl.toggleAttribute('data-new', eventLog.length > 0);
 }
 
 function applySafeArea(preset: SafeAreaPreset) {
@@ -447,23 +463,25 @@ function applyPrefixPreviewSheet(prefix: 'mn' | 'acme') {
 }
 
 function syncUrlState() {
-  if (isLabEmbed) return;
   const u = new URL(window.location.href);
   u.searchParams.set('comp', activeStory.id);
-  u.searchParams.set('scheme', schemeSel.value);
-  u.searchParams.set('dir', dirSel.value);
-  u.searchParams.set('density', densitySel.value);
-  u.searchParams.set('contrast', contrastSel.value);
-  u.searchParams.set('motion', activeMotion);
-  u.searchParams.set('zoom', zoomSel.value);
-  u.searchParams.set('overlay', overlaySel.value);
-  if (docEl.getAttribute('data-wb-isolate') === 'true') {
-    u.searchParams.set('isolate', '1');
-  } else {
-    u.searchParams.delete('isolate');
+  for (const key of ['scheme', 'dir', 'density', 'contrast', 'motion', 'zoom', 'overlay', 'seed'] as const) u.searchParams.set(key, view[key]);
+  for (const [key, usual] of [['mode', 'all'], ['width', 'full']] as const) {
+    if (view[key] === usual) u.searchParams.delete(key);
+    else u.searchParams.set(key, view[key]);
   }
-  u.searchParams.set('seed', seedIn.value || '#6750A4');
+  if (docEl.getAttribute('data-wb-isolate') === 'true') u.searchParams.set('isolate', '1');
+  else u.searchParams.delete('isolate');
   window.history.replaceState(null, '', u.toString());
+  openLinkEl.href = ownAddress();
+}
+
+/** The address of what is on screen, outside the docs. */
+function ownAddress(): string {
+  const u = new URL(window.location.href);
+  u.searchParams.set('comp', activeStory.id);
+  u.searchParams.delete('embed');
+  return u.toString();
 }
 
 function updateStoryLinks(storyId: string) {
@@ -473,57 +491,97 @@ function updateStoryLinks(storyId: string) {
   captureLinkEl.href = specimen
     ? `./capture.html?comp=${encodeURIComponent(specimen)}&preview=1`
     : './capture.html?preview=1';
+  openLinkEl.href = ownAddress();
 }
 
-function normalizeMotionParam(raw: string | null): LabMotionMode {
+function normalizeMotionParam(raw: string | null): WorkbenchMotionMode {
   if (raw === 'standard' || raw === 'reduced' || raw === 'expressive') return raw;
   return 'expressive';
 }
 
 function applyGlobals(persistUrl = false) {
-  const scheme = schemeSel.value as ThemeScheme;
-  const contrast = contrastSel.value as ThemeContrast;
-  const seed = (seedIn.value || DEFAULT_THEME.seed).toUpperCase();
-  if (seedHexEl) seedHexEl.textContent = seed;
+  const { scheme, contrast, motion } = view;
+  const seed = view.seed.toUpperCase();
   docEl.setAttribute('data-mn-scheme', scheme);
   docEl.setAttribute('data-mn-contrast', contrast);
-  docEl.setAttribute('data-mn-motion', activeMotion === 'standard' ? 'standard' : 'expressive');
-  docEl.setAttribute('data-mn-reduced-motion', activeMotion === 'reduced' ? 'true' : 'false');
+  docEl.setAttribute('data-mn-motion', motion === 'standard' ? 'standard' : 'expressive');
+  docEl.setAttribute('data-mn-reduced-motion', motion === 'reduced' ? 'true' : 'false');
   docEl.setAttribute('data-mn-text-scale', activeTextScale);
-  docEl.setAttribute('dir', dirSel.value);
-  docEl.setAttribute('data-mn-density', densitySel.value);
-  docEl.setAttribute('data-wb-overlay', overlaySel.value);
-  docEl.setAttribute('data-wb-zoomed', zoomSel.value !== '1' ? 'true' : 'false');
-  stageEl.style.transform = zoomSel.value === '1' ? '' : `scale(${zoomSel.value})`;
+  docEl.setAttribute('dir', view.dir);
+  docEl.setAttribute('data-mn-density', view.density);
+  docEl.setAttribute('data-wb-overlay', view.overlay);
+  docEl.setAttribute('data-wb-zoomed', view.zoom !== '1' ? 'true' : 'false');
+  if (view.width === 'full') canvasEl.style.removeProperty('--wb-width');
+  else canvasEl.style.setProperty('--wb-width', `${view.width}px`);
   applySafeArea(activeSafeArea);
   applyForcedColorsSim(activeForcedColors);
   applyPrefixPreviewSheet(activePrefixPreview);
   applyMotionSpeed(activeMotionSpeed);
   applyTheme({ seed, variant: activeVariant, contrast, scheme });
+  applyZoom();
+  showView();
   if (persistUrl) syncUrlState();
 }
 
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]!));
+/** The controls say what there is, whoever has changed it: a click, the address or the docs. */
+function showView() {
+  const isDark = view.scheme === 'dark';
+  schemeBtn.innerHTML = icon(isDark ? ICONS.light : ICONS.dark, 24);
+  schemeBtn.ariaLabel = isDark ? tr('Tema claro', 'Light theme') : tr('Tema oscuro', 'Dark theme');
+  dirBtn.setAttribute('aria-pressed', String(view.dir === 'rtl'));
+  const seed = view.seed.toUpperCase();
+  canvasEl.style.setProperty('--wb-seed', seed);
+  el('wb-seed-hex').textContent = seed;
+  seedsEl.querySelectorAll<HTMLElement>('[data-seed]').forEach((one) => {
+    const isIt = one.dataset.seed === seed;
+    one.setAttribute('aria-pressed', String(isIt));
+    one.querySelector('.mn-shape')!.setAttribute('data-mn-shape', isIt ? 'cookie-9' : 'circle');
+  });
+  for (const { key } of VIEW) {
+    moreEl.querySelectorAll(`[data-choice="${key}"] > button`).forEach((one) => one.setAttribute('aria-checked', String((one as HTMLButtonElement).value === view[key])));
+  }
+}
+
+let zoomSizes: ResizeObserver | null = null;
+/** The piece gets larger without leaving its place: it is laid out in less width, and takes the height it needs. */
+function applyZoom() {
+  const zoom = Number(view.zoom) || 1;
+  zoomSizes?.disconnect();
+  const parts = stageEl.querySelectorAll<HTMLElement>('.wb-body, .wb-rest');
+  for (const part of parts) part.style.cssText = zoom === 1 ? '' : `inline-size:${100 / zoom}%;max-inline-size:none;margin-inline:0;justify-self:start;transform:scale(${zoom});transform-origin:top ${view.dir === 'rtl' ? 'right' : 'left'}`;
+  if (zoom === 1) return;
+  zoomSizes = new ResizeObserver((entries) => {
+    for (const { target } of entries) (target as HTMLElement).style.marginBlockEnd = `${(target as HTMLElement).offsetHeight * (zoom - 1)}px`;
+  });
+  for (const part of parts) zoomSizes.observe(part);
 }
 
 function renderNav(filterText = '') {
-  if (isLabEmbed) return;
-  const q = filterText.trim().toLowerCase();
-  let html = '';
-  for (const cat of CATEGORIES) {
-    const items = ALL_STORIES.filter(
-      (s) =>
-        s.category === cat &&
-        (!q || s.title.toLowerCase().includes(q) || s.id.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)),
+  const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const asked = plain(filterText.trim());
+  const html = GROUPS.map((group) => {
+    const items = IN_ORDER.filter(
+      (story) => story.category === group.id && (!asked || plain(`${storyName(story)} ${storyLine(story)} ${story.id} ${story.title}`).includes(asked)),
     );
-    if (!items.length) continue;
-    html += `<div class="wb-cat-title">${cat}</div>`;
-    for (const st of items) {
-      html += `<button type="button" class="mn-nav-drawer-item wb-nav-btn" data-story-id="${st.id}" aria-current="${st.id === activeStory.id ? 'page' : 'false'}"><span>${escapeHtml(st.title)}</span></button>`;
-    }
-  }
-  navEl.innerHTML = html;
+    if (!items.length) return '';
+    return `<h2 class="wb-group" data-tone="${group.tone}"><span class="mn-shape" data-mn-shape="${group.shape}">${icon(ICONS[group.icon as keyof typeof ICONS], 16)}</span>${sayPair(group.name)}</h2>${items
+      .map((story) => `<button type="button" class="mn-nav-drawer-item wb-nav-btn" data-story-id="${story.id}"><span>${escapeHtml(storyName(story))}</span></button>`)
+      .join('')}`;
+  }).join('');
+  navEl.innerHTML = html || `<p class="wb-none">${tr('No hay ninguna pieza con ese nombre.', 'There is no piece with that name.')}</p>`;
+  markCurrent();
+}
+
+/** Only the mark moves: whoever goes through the list with the keyboard stays where they were. */
+function markCurrent() {
+  navEl.querySelectorAll<HTMLElement>('[data-story-id]').forEach((one) => one.setAttribute('aria-current', one.dataset.storyId === activeStory.id ? 'page' : 'false'));
+}
+
+/** Brings the current one to the middle of the list. Only the list moves, and not the page. */
+function revealCurrent() {
+  const current = navEl.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+  const list = navEl.getBoundingClientRect();
+  if (current && (current.top < list.top || current.bottom > list.bottom)) navEl.scrollTop += current.top - list.top - list.height / 2;
 }
 
 function defaultKnobsFor(story: ComponentStory): KnobValues {
@@ -536,76 +594,25 @@ function defaultKnobsFor(story: ComponentStory): KnobValues {
 
 function renderKnobs(story: ComponentStory) {
   disposeKnobs?.();
-  disposeKnobs = null;
-  if (isLabEmbed) return;
-  const defs = story.knobs ?? [];
-  if (!defs.length) {
-    knobsEl.hidden = true;
-    if (knobsDividerEl) knobsDividerEl.hidden = true;
-    knobsEl.innerHTML = '';
-    return;
-  }
-  knobsEl.hidden = false;
-  if (knobsDividerEl) knobsDividerEl.hidden = false;
-  knobsEl.innerHTML = defs
-    .map((k) => {
-      const val = knobState[k.key] ?? k.defaultValue;
-      const keyAttr = escapeHtml(k.key);
-      const labelHtml = escapeHtml(k.label);
-      const fieldId = `wb-knob-${keyAttr}`;
-      if (k.type === 'select') {
-        return `<div class="mn-field wb-field wb-knob-field" data-mn-density="-3"><div class="mn-field-box"><select id="${fieldId}" class="mn-field-input" data-knob="${keyAttr}" aria-label="${labelHtml}">${k.options
-          .map((o) => `<option value="${escapeHtml(o)}" ${o === val ? 'selected' : ''}>${escapeHtml(o)}</option>`)
-          .join('')}</select><label class="mn-field-label" for="${fieldId}">${labelHtml}</label></div></div>`;
-      }
-      if (k.type === 'boolean') {
-        return `<mn-switch class="wb-knob-switch" data-knob="${keyAttr}" aria-label="${labelHtml}" ${val ? 'checked' : ''}><span>${labelHtml}</span></mn-switch>`;
-      }
-      if (k.type === 'range') {
-        return `<div class="wb-knob wb-knob-range"><span class="wb-knob-label">${labelHtml}</span><mn-slider class="wb-knob-slider" min="${k.min}" max="${k.max}" step="${k.step ?? 1}" value="${val}" aria-label="${labelHtml}" data-knob="${keyAttr}"></mn-slider><span class="wb-knob-val">${val}</span></div>`;
-      }
-      return `<div class="mn-field wb-field wb-knob-field wb-knob-text" data-mn-density="-3"><div class="mn-field-box"><input id="${fieldId}" type="text" class="mn-field-input" value="${escapeHtml(String(val))}" placeholder=" " data-knob="${keyAttr}" aria-label="${labelHtml}" /><label class="mn-field-label" for="${fieldId}">${labelHtml}</label></div></div>`;
-    })
-    .join('');
-
-  knobsEl.querySelectorAll<HTMLElement>('[data-knob]').forEach((control) => {
-    const key = control.dataset.knob!;
-    const tag = control.tagName.toLowerCase();
-    if (tag === 'mn-switch') {
-      control.addEventListener('change', () => {
-        const next = Boolean((control as HTMLElement & { checked: boolean }).checked);
-        if (knobState[key] === next) return;
-        knobState[key] = next;
-        renderStage();
-      });
-    } else if (tag === 'mn-slider') {
-      const syncSlider = () => {
-        const next = Number((control as HTMLElement & { value: string }).value);
-        const valSpan = control.closest('.wb-knob-range')?.querySelector('.wb-knob-val');
-        if (valSpan) valSpan.textContent = String(next);
-        if (knobState[key] === next) return;
-        knobState[key] = next;
-        renderStage();
-      };
-      control.addEventListener('input', syncSlider);
-      control.addEventListener('change', syncSlider);
-    } else if (control instanceof HTMLSelectElement) {
-      control.addEventListener('change', () => {
-        if (knobState[key] === control.value) return;
-        knobState[key] = control.value;
-        renderStage();
-      });
-    } else if (control instanceof HTMLInputElement) {
-      control.addEventListener('input', () => {
-        if (knobState[key] === control.value) return;
-        knobState[key] = control.value;
-        renderStage();
-      });
-    }
-  });
-
+  knobsEl.innerHTML = knobsHtml(story.knobs ?? [], knobState);
   disposeKnobs = enhanceAll(knobsEl);
+  showReset();
 }
+
+const showReset = () => resetBtn.toggleAttribute('data-idle', JSON.stringify(knobState) === JSON.stringify(defaultKnobsFor(activeStory)));
+
+listenKnobs(knobsEl, (key, value) => {
+  if (knobState[key] === value) return;
+  knobState[key] = value;
+  showReset();
+  renderStage();
+});
+resetBtn.addEventListener('click', () => {
+  knobState = defaultKnobsFor(activeStory);
+  renderKnobs(activeStory);
+  renderStage();
+  knobsEl.querySelector<HTMLElement>('button, input, mn-switch, mn-slider')?.focus();
+});
 
 function disposeAll() {
   for (const d of disposers) {
@@ -619,17 +626,17 @@ function disposeAll() {
 }
 
 function getContentHeight(): number {
-  const stageRect = stageEl.getBoundingClientRect();
-  const bodyH = Math.max(docEl.scrollHeight, document.body.scrollHeight, Math.ceil(stageRect.height + (activeStory.fullBleed ? 0 : 40)));
-  return Math.max(240, bodyH);
+  return Math.max(240, docEl.scrollHeight, document.body.scrollHeight);
 }
 
 function renderStage() {
   disposeAll();
-  stageEl.innerHTML = '';
-  docEl.setAttribute('data-wb-fullbleed', activeStory.fullBleed ? 'true' : 'false');
+  canvasEl.toggleAttribute('data-wide', WIDE.has(activeStory.id));
+  stageEl.innerHTML = '<div class="wb-live"><div class="wb-paper"><div class="wb-body"></div></div></div><div class="wb-rest"></div>';
+  const live = stageEl.querySelector<HTMLElement>('.wb-body')!;
+  const rest = stageEl.querySelector<HTMLElement>('.wb-rest')!;
 
-  const mode = modeSel.value as PreviewMode;
+  const { mode } = view;
   const ctx = {
     knobs: knobState,
     mode,
@@ -659,15 +666,20 @@ function renderStage() {
       card.append(head, divider, body);
       grid.appendChild(card);
     }
-    stageEl.appendChild(grid);
+    rest.appendChild(grid);
   } else {
     if (mode !== 'matrix' && activeStory.renderInteractive) {
-      activeStory.renderInteractive(stageEl, ctx);
+      activeStory.renderInteractive(live, ctx);
     }
     if (mode !== 'interactive' || !activeStory.renderInteractive) {
-      activeStory.renderMatrix(stageEl, ctx);
+      activeStory.renderMatrix(rest, ctx);
     }
   }
+
+  if (!live.hasChildNodes()) live.closest('.wb-live')!.remove();
+  if (!rest.hasChildNodes()) rest.remove();
+  canvasEl.parentElement!.setAttribute('role', stageEl.querySelector('main') ? 'region' : 'main');
+  canvasEl.dataset.parts = !live.isConnected ? 'rest' : rest.isConnected ? 'both' : 'live';
 
   if (activePrefixPreview === 'acme') {
     applyPrefixPreviewSheet('acme');
@@ -676,72 +688,70 @@ function renderStage() {
   } else {
     disposers.push(enhanceAll(stageEl));
   }
-  requestAnimationFrame(() => {
-    notifyParent('rendered', { comp: activeStory.id, contentHeight: getContentHeight() });
-  });
+  applyZoom();
+}
+
+/** How far the shapes behind the piece have turned: a little more with each one. */
+let turn = 0;
+function dressPage(story: ComponentStory) {
+  const group = GROUPS.find((one) => one.id === story.category)!;
+  const name = storyName(story);
+  canvasEl.dataset.tone = group.tone;
+  canvasEl.style.setProperty('--wb-turn', String(turn++));
+  canvasEl.querySelectorAll('.wb-art path').forEach((path) => path.setAttribute('d', M3E_SHAPES[group.shape as M3EShapeName].path));
+  el('wb-group').textContent = groupName(story.category);
+  titleEl.textContent = name;
+  titleEl.toggleAttribute('data-long', name.split(' ').some((word) => word.length > 11));
+  el('wb-line').textContent = storyLine(story);
+  document.title = `${name} · Workbench · Moni UI`;
 }
 
 function selectStory(id: string, syncUrl = true, customKnobs?: KnobValues) {
   const found = ALL_STORIES.find((s) => s.id === id) ?? ALL_STORIES[0]!;
   activeStory = found;
   knobState = customKnobs ? { ...defaultKnobsFor(found), ...customKnobs } : defaultKnobsFor(found);
-  titleEl.textContent = found.title;
-  document.title = `${found.title} · Moni UI QA Workbench`;
+  dressPage(found);
   updateStoryLinks(found.id);
   eventLog = [];
-  logEl.textContent = 'Listo.';
-  renderNav(filterEl.value);
+  showLog();
+  markCurrent();
   renderKnobs(found);
   renderStage();
-  if (syncUrl && !isLabEmbed) {
+  if (syncUrl) {
     syncUrlState();
   }
 }
 
-function syncLabState(payload: WorkbenchSyncPayload) {
+function syncState(payload: WorkbenchSyncPayload) {
   let needsGlobals = false;
   let needsRerender = false;
   let storyChanged = false;
 
-  if (payload.seed && payload.seed.toLowerCase() !== seedIn.value.toLowerCase()) {
-    seedIn.value = payload.seed;
+  if (payload.seed && payload.seed.toUpperCase() !== view.seed) {
+    view.seed = payload.seed.toUpperCase();
     needsGlobals = true;
   }
   if (payload.variant && payload.variant !== activeVariant) {
     activeVariant = payload.variant;
     needsGlobals = true;
   }
-  if (payload.scheme && payload.scheme !== schemeSel.value) {
-    schemeSel.value = payload.scheme;
+  const change = <K extends keyof typeof view>(key: K, value: (typeof view)[K] | undefined) => {
+    if (!value || value === view[key]) return;
+    view[key] = value;
     needsGlobals = true;
-  }
-  if (payload.contrast && payload.contrast !== contrastSel.value) {
-    contrastSel.value = payload.contrast;
-    needsGlobals = true;
-  }
-  if (payload.motion && payload.motion !== activeMotion) {
-    activeMotion = normalizeMotionParam(payload.motion);
-    motionSel.value = activeMotion;
-    needsGlobals = true;
-  }
+  };
+  change('scheme', payload.scheme);
+  change('contrast', payload.contrast);
+  change('motion', payload.motion && normalizeMotionParam(payload.motion));
+  change('dir', payload.dir);
+  change('density', payload.density);
+  change('overlay', payload.overlay);
   if (payload.motionSpeed && payload.motionSpeed !== activeMotionSpeed) {
     activeMotionSpeed = payload.motionSpeed;
     needsGlobals = true;
   }
   if (payload.textScale && payload.textScale !== activeTextScale) {
     activeTextScale = payload.textScale;
-    needsGlobals = true;
-  }
-  if (payload.dir && payload.dir !== dirSel.value) {
-    dirSel.value = payload.dir;
-    needsGlobals = true;
-  }
-  if (payload.density && payload.density !== densitySel.value) {
-    densitySel.value = payload.density;
-    needsGlobals = true;
-  }
-  if (payload.overlay && payload.overlay !== overlaySel.value) {
-    overlaySel.value = payload.overlay;
     needsGlobals = true;
   }
   if (payload.safeArea && payload.safeArea !== activeSafeArea) {
@@ -761,8 +771,9 @@ function syncLabState(payload: WorkbenchSyncPayload) {
     needsGlobals = true;
     needsRerender = true;
   }
-  if (payload.mode && payload.mode !== modeSel.value) {
-    modeSel.value = payload.mode;
+  if (payload.mode && payload.mode !== view.mode) {
+    view.mode = payload.mode;
+    needsGlobals = true;
     needsRerender = true;
   }
   if (payload.comp && payload.comp !== activeStory.id) {
@@ -778,6 +789,7 @@ function syncLabState(payload: WorkbenchSyncPayload) {
     const changed = JSON.stringify(merged) !== JSON.stringify(knobState);
     if (changed || needsRerender) {
       knobState = merged;
+      renderKnobs(activeStory);
       renderStage();
     }
   } else if (needsRerender) {
@@ -791,164 +803,127 @@ function scrollRectIntoView(rect: RectBox) {
   window.scrollTo({ top: targetY, left: targetX, behavior: 'auto' });
 }
 
-// Wire standalone controls
+/* ---------- what can be pressed ---------- */
+
+/** Goes to another piece. On a phone the list closes, and the page goes back to its start. */
+function goTo(id: string) {
+  selectStory(id);
+  window.scrollTo({ top: 0 });
+}
 navEl.addEventListener('click', (e) => {
-  const btn = (e.target as Element).closest<HTMLButtonElement>('[data-story-id]');
-  if (btn?.dataset.storyId) {
-    selectStory(btn.dataset.storyId);
-    if (window.innerWidth <= 640) setMobileSidebarOpen(false);
-  }
+  const id = (e.target as Element).closest<HTMLElement>('[data-story-id]')?.dataset.storyId;
+  if (!id) return;
+  goTo(id);
+  if (docEl.getAttribute('data-wb-sidebar-open') === 'true') setMobileSidebarOpen(false);
 });
 filterEl.addEventListener('input', () => renderNav(filterEl.value));
-
-[schemeSel, contrastSel, dirSel, densitySel, zoomSel, overlaySel, seedIn].forEach((el) => {
-  el.addEventListener('input', () => applyGlobals(true));
-  el.addEventListener('change', () => applyGlobals(true));
+filterEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') navEl.querySelector<HTMLElement>('[data-story-id]')?.click();
 });
-motionSel.addEventListener('change', () => {
-  activeMotion = normalizeMotionParam(motionSel.value);
+for (const [id, step] of [['wb-prev', -1], ['wb-next', 1]] as const) {
+  el(id).addEventListener('click', () => {
+    goTo(IN_ORDER.at((IN_ORDER.indexOf(activeStory) + step) % IN_ORDER.length)!.id);
+    revealCurrent();
+  });
+}
+
+schemeBtn.addEventListener('click', () => {
+  view.scheme = view.scheme === 'dark' ? 'light' : 'dark';
   applyGlobals(true);
 });
-modeSel.addEventListener('change', renderStage);
-
-morePopover.addEventListener('toggle', (e) => {
-  const isOpen = (e as ToggleEvent).newState === 'open';
-  moreBtn.setAttribute('aria-expanded', String(isOpen));
-  disposeMoreAnchor?.();
-  disposeMoreAnchor = null;
-  if (isOpen) {
-    disposeMoreAnchor = positionAnchored(moreBtn, morePopover, {
-      placement: 'bottom-end',
-      offset: 6,
-      repositionStrategy: 'resize',
-    });
-  }
+dirBtn.addEventListener('click', () => {
+  view.dir = view.dir === 'rtl' ? 'ltr' : 'rtl';
+  applyGlobals(true);
 });
 
-let copyFeedbackTimer: number | null = null;
-copyUrlBtn.addEventListener('click', async () => {
+const SEEDS: readonly (readonly [seed: string, es: string, en: string])[] = [
+  ['#6750A4', 'Morado', 'Purple'],
+  ['#006874', 'Petróleo', 'Teal'],
+  ['#3A5BD9', 'Azul', 'Blue'],
+  ['#3F8F3A', 'Verde', 'Green'],
+  ['#E0A100', 'Ámbar', 'Amber'],
+  ['#FF6B4A', 'Coral', 'Coral'],
+  ['#C13584', 'Magenta', 'Magenta'],
+];
+const other = tr('Otro color', 'Another color');
+seedsEl.innerHTML = `${SEEDS.map(([seed, es, en]) => `<button type="button" class="wb-seed" data-seed="${seed}" aria-label="${tr(es, en)}" title="${tr(es, en)}" style="--wb-swatch: ${seed}"><span class="mn-shape"></span></button>`).join('')}<label class="wb-seed" title="${other}"><input type="color" aria-label="${other}" /><span class="mn-shape" data-mn-shape="circle">${icon(ICONS.palette, 22)}</span></label>`;
+seedsEl.addEventListener('click', (e) => {
+  const seed = (e.target as Element).closest<HTMLElement>('[data-seed]')?.dataset.seed;
+  if (!seed) return;
+  view.seed = seed;
+  applyGlobals(true);
+});
+seedsEl.addEventListener('input', (e) => {
+  view.seed = (e.target as HTMLInputElement).value.toUpperCase();
+  applyGlobals(true);
+});
+
+moreEl.insertAdjacentHTML('beforeend', VIEW.map(({ key, name, options }) => choice(key, sayPair(name), options.map(([id, text]) => [id, sayPair(text)] as const), view[key])).join(''));
+listenKnobs(moreEl, (key, value) => {
+  Object.assign(view, { [key]: value });
+  applyGlobals(true);
+  if (key === 'mode') renderStage();
+});
+
+// Each panel opens beside its button, and goes on beside it while the page scrolls
+for (const [button, panel] of [['wb-color-btn', 'wb-color'], ['wb-more-btn', 'wb-more']] as const) {
+  let release: (() => void) | null = null;
+  el(panel).addEventListener('toggle', (e) => {
+    const isOpen = (e as ToggleEvent).newState === 'open';
+    el(button).setAttribute('aria-expanded', String(isOpen));
+    release?.();
+    release = isOpen ? positionAnchored(el(button), el(panel), { placement: 'bottom-end', offset: 12 }) : null;
+  });
+}
+
+let copyTimer = 0;
+copyBtn.addEventListener('click', async () => {
   syncUrlState();
-  const url = window.location.href;
-  let copied = false;
+  let copied = true;
   try {
-    await navigator.clipboard.writeText(url);
-    copied = true;
+    await navigator.clipboard.writeText(ownAddress());
   } catch {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = url;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      copied = document.execCommand('copy');
-      ta.remove();
-    } catch {
-      copied = false;
-    }
+    copied = false;
   }
-  if (copyFeedbackTimer !== null) window.clearTimeout(copyFeedbackTimer);
-  const message = copied ? 'URL copiada al portapapeles' : 'No se pudo copiar la URL';
-  copyUrlBtn.textContent = copied ? 'Copiado' : 'Error al copiar';
-  log(message);
-  showSnackbar(message, { durationMs: 2200 });
-  copyFeedbackTimer = window.setTimeout(() => {
-    copyUrlBtn.textContent = 'Copiar URL';
-    copyFeedbackTimer = null;
+  showSnackbar(copied ? tr('Enlace copiado', 'Link copied') : tr('No se pudo copiar el enlace', 'The link could not be copied'), { durationMs: 2200 });
+  if (!copied) return;
+  copyBtn.innerHTML = icon(ICONS.check, 24);
+  window.clearTimeout(copyTimer);
+  copyTimer = window.setTimeout(() => {
+    copyBtn.innerHTML = icon(ICONS.link, 24);
   }, 1800);
 });
 
-isolateBtn.addEventListener('click', () => {
-  const next = docEl.getAttribute('data-wb-isolate') !== 'true';
-  docEl.setAttribute('data-wb-isolate', String(next));
-  isolateBtn.textContent = next ? 'Controles' : 'Aislar';
+/** Only the piece, with a button to come back. An address with `isolate=1` does not have it: it is for captures. */
+function setIsolated(on: boolean) {
+  docEl.setAttribute('data-wb-isolate', String(on));
+  exitBtn.hidden = !on;
   syncUrlState();
-});
-
-// Forward Figma canvas gestures & shortcuts when embedded inside lab.html
-if (isLabEmbed) {
-  window.addEventListener(
-    'wheel',
-    (e) => {
-      if (e.ctrlKey || e.metaKey) {
-        e.preventDefault();
-        notifyParent('wheel-zoom', { deltaY: e.deltaY, clientX: e.clientX, clientY: e.clientY });
-      }
-    },
-    { passive: false },
-  );
-
-  window.addEventListener('keydown', (e) => {
-    const tag = (e.target as Element | null)?.tagName;
-    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target as HTMLElement | null)?.isContentEditable;
-    if (e.code === 'Space' && !isTyping) {
-      e.preventDefault();
-      notifyParent('space', { down: true });
-      return;
-    }
-    if (!isTyping && (e.shiftKey || e.ctrlKey || e.metaKey || ['KeyV', 'KeyH', 'KeyI', 'Escape'].includes(e.code))) {
-      notifyParent('shortcut', {
-        code: e.code,
-        key: e.key,
-        shiftKey: e.shiftKey,
-        ctrlKey: e.ctrlKey,
-        metaKey: e.metaKey,
-      });
-    }
-  });
-
-  window.addEventListener('keyup', (e) => {
-    if (e.code === 'Space') {
-      notifyParent('space', { down: false });
-    }
-  });
-
-  window.addEventListener('scroll', () => {
-    if (suppressScrollSync) return;
-    notifyParent('scroll', { scrollX: window.scrollX, scrollY: window.scrollY });
-  }, { passive: true });
+  (on ? exitBtn : el('wb-isolate')).focus();
 }
+el('wb-isolate').addEventListener('click', () => setIsolated(true));
+exitBtn.addEventListener('click', () => setIsolated(false));
 
-// Initialize from URL parameters (hydrating missing theme defaults from docs localStorage outside Lab embed)
-const startIsolated = params.get('isolate') === '1' || isLabEmbed;
-if (startIsolated) {
-  docEl.setAttribute('data-wb-isolate', 'true');
-  isolateBtn.textContent = 'Controles';
+/* ---------- how it starts: the address first, then what was chosen in the docs ---------- */
+
+if (params.get('isolate') === '1') docEl.setAttribute('data-wb-isolate', 'true');
+for (const { key } of VIEW) {
+  const asked = params.get(key);
+  if (isOptionOf(key, asked)) Object.assign(view, { [key]: asked });
 }
-if (params.get('mode')) modeSel.value = params.get('mode')!;
 const urlScheme = params.get('scheme');
-if (urlScheme === 'light' || urlScheme === 'dark') {
-  schemeSel.value = urlScheme;
-} else {
-  schemeSel.value = savedDocsTheme.scheme ?? DEFAULT_THEME.scheme;
-}
-const urlContrast = params.get('contrast');
-if (isContrast(urlContrast)) {
-  contrastSel.value = urlContrast;
-} else {
-  contrastSel.value = savedDocsTheme.contrast ?? DEFAULT_THEME.contrast;
-}
-if (params.get('motion')) {
-  activeMotion = normalizeMotionParam(params.get('motion'));
-  motionSel.value = activeMotion;
-}
-if (params.get('dir')) dirSel.value = params.get('dir')!;
-if (params.get('density')) densitySel.value = params.get('density')!;
-if (params.get('zoom')) zoomSel.value = params.get('zoom')!;
-if (params.get('overlay')) overlaySel.value = params.get('overlay')!;
+view.scheme = urlScheme === 'light' || urlScheme === 'dark' ? urlScheme : (savedDocsTheme.scheme ?? 'light');
+if (!isContrast(params.get('contrast'))) view.contrast = savedDocsTheme.contrast ?? DEFAULT_THEME.contrast;
+if (params.get('dir') === 'rtl') view.dir = 'rtl';
 const urlSeed = params.get('seed');
-if (isValidHexSeed(urlSeed)) {
-  seedIn.value = urlSeed.toUpperCase();
-} else {
-  seedIn.value = savedDocsTheme.seed ?? DEFAULT_THEME.seed;
-}
+view.seed = (isValidHexSeed(urlSeed) ? urlSeed : (savedDocsTheme.seed ?? DEFAULT_THEME.seed)).toUpperCase();
 
 // Sync theme live from Docs host when embedded via ?embed=docs
 if (isDocsEmbed) {
   window.addEventListener('message', (e: MessageEvent) => {
     const data = e.data as Partial<WorkbenchSyncPayload & { source?: string; type?: string }> | null;
     if (!data || data.source !== 'mn-docs' || data.type !== 'theme-sync') return;
-    syncLabState({
+    syncState({
       seed: isValidHexSeed(data.seed) ? data.seed.toUpperCase() : undefined,
       variant: isThemeVariant(data.variant) ? data.variant : undefined,
       scheme: data.scheme === 'light' || data.scheme === 'dark' ? data.scheme : undefined,
@@ -962,12 +937,14 @@ if (isDocsEmbed) {
   });
 }
 
-// Enhance Workbench chrome (sidebar & topbar) without double-enhancing #wb-stage
-if (sidebarEl) enhanceAll(sidebarEl);
-if (topbarEl) enhanceAll(topbarEl);
+// Everything around the piece. What is inside of it is enhanced each time it is drawn
+enhanceAll(sidebarEl);
+for (const part of canvasEl.querySelectorAll<HTMLElement>('.wb-topbar, .wb-view, .wb-intro, .wb-knobs-head')) enhanceAll(part);
 
 applyGlobals(false);
+renderNav();
 selectStory(params.get('comp') ?? 'button', false);
+revealCurrent();
 
 const bridge: WorkbenchBridgeHandle = {
   stories: ALL_STORIES.map((s) => ({
@@ -975,15 +952,14 @@ const bridge: WorkbenchBridgeHandle = {
     title: s.title,
     category: s.category,
     description: s.description,
-    fullBleed: s.fullBleed,
     knobs: s.knobs,
   })),
   select: (id: string, syncUrl = true) => selectStory(id, syncUrl),
   setGlobals: (opts) => {
-    syncLabState({
+    syncState({
       scheme: opts.scheme as 'light' | 'dark' | undefined,
       contrast: opts.contrast as ThemeContrast | undefined,
-      motion: opts.motion as LabMotionMode | undefined,
+      motion: opts.motion as WorkbenchMotionMode | undefined,
       dir: opts.dir as 'ltr' | 'rtl' | undefined,
       density: opts.density as '0' | '-1' | '-2' | '-3' | undefined,
       overlay: opts.overlay as QaOverlayMode | undefined,
@@ -991,26 +967,22 @@ const bridge: WorkbenchBridgeHandle = {
       variant: opts.variant as ThemeVariant | undefined,
       mode: opts.mode as PreviewMode | undefined,
     });
-    if (opts.zoom) {
-      zoomSel.value = opts.zoom;
+    if (isOptionOf('zoom', opts.zoom)) {
+      view.zoom = opts.zoom;
       applyGlobals();
     }
     if (opts.isolate) {
       docEl.setAttribute('data-wb-isolate', opts.isolate === '1' ? 'true' : 'false');
     }
   },
-  syncLabState,
+  syncState,
   getEventLog: () => [...eventLog],
   getContentHeight,
   runAudit: () => runViewportAudit(document, window),
   inspectAt: (x: number, y: number) => inspectElementAtPoint(document, window, x, y),
   scrollRectIntoView,
   setScroll: (y: number) => {
-    suppressScrollSync = true;
     window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
-    requestAnimationFrame(() => {
-      suppressScrollSync = false;
-    });
   },
   getStageHtml: () => stageEl.innerHTML,
   getLiveAnimations: (): LiveAnimationInfo[] => {
@@ -1074,4 +1046,3 @@ const bridge: WorkbenchBridgeHandle = {
 };
 
 (window as unknown as Record<string, unknown>).__WB__ = bridge;
-notifyParent('ready', { comp: activeStory.id, contentHeight: getContentHeight() });

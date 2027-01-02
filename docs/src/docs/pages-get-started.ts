@@ -3,13 +3,14 @@
 import { DEFAULT_LABELS, LABELS_ES, showSnackbar, type MoniLabels } from '../../../packages/core/src/index.ts';
 import { icon, ICONS } from '../icons.ts';
 import { cdn, ELEMENT_COUNT, kb, MAJOR, VERSION } from './facts.ts';
-import { isEnglish, translator } from './i18n.ts';
-import { appCard, mediaRow, optionGroup, photoBlock } from './scene.ts';
 import {
+  besideCode,
   codeBlock,
   codeTabsCard,
   dataTable,
   docCards,
+  docChoices,
+  docFacts,
   docHero,
   docList,
   docNote,
@@ -22,7 +23,10 @@ import {
   routeHref,
   showcaseCard,
   showCode,
-} from './templates.ts';
+} from './guide/kit.ts';
+import { colorBoard, mountBoards, photoBoard } from './guide/live.ts';
+import { isEnglish, translator } from './i18n.ts';
+import { appCard, mediaRow, optionGroup, photoBlock } from './scene.ts';
 import type { DocPage, DocsContext } from './types.ts';
 
 /** Every key that this site writes in the browser starts like this. */
@@ -53,7 +57,7 @@ export const GET_STARTED_PAGES: readonly DocPage[] = [
       const p = ctx.getCodePrefix();
       return `
         ${docHero(
-          tr('Empezar', 'Get started'),
+          'empezar',
           tr('Empezar', 'Get started'),
           tr('De una página HTML a una app terminada, paso a paso.', 'From a plain HTML page to a finished app, one step at a time.'),
           `<a href="${routeHref('empezar/instalacion')}" class="mn-button">${tr('Instalar', 'Install')}</a>
@@ -87,7 +91,10 @@ enhanceAll();`,
             ],
             p,
           ),
-          codeBlock(tr('<button class="mn-button">Guardar</button>', '<button class="mn-button">Save</button>'), p),
+          besideCode(
+            codeBlock(tr('<button class="mn-button">Guardar</button>', '<button class="mn-button">Save</button>'), p),
+            `<button type="button" class="mn-button" data-mn-size="l">${tr('Guardar', 'Save')}</button>`,
+          ),
         )}
 
         ${docSection(
@@ -215,7 +222,7 @@ enhanceAll();`,
       const p = ctx.getCodePrefix();
       return `
         ${docHero(
-          tr('Empezar · Inicio', 'Get started · Start'),
+          'empezar/instalacion',
           tr('Instalación', 'Installation'),
           tr('Elige cómo quieres usarla. Todo lo demás es igual.', 'Choose how you want to use it. Everything else is the same.'),
         )}
@@ -325,6 +332,7 @@ import { Button, Switch } from '@moni-labs/ui-vue';
               { name: '@moni-labs/ui-cli', description: tr('Prepara el proyecto desde la terminal.', 'Prepares the project from the terminal.') },
             ],
             p,
+            'tiles',
           ),
         )}
 
@@ -385,19 +393,28 @@ import { Button, Switch } from '@moni-labs/ui-vue';
           'antes-de-publicar',
           tr('Antes de publicar', 'Before you ship'),
           '',
-          docList([
-            tr(
-              `Todos los estilos juntos son ${kb('css', en)}. Si usas pocos componentes, puedes importar [solo los suyos](#/desarrollar/estilos-css).`,
-              `All the styles together are ${kb('css', en)}. With a few components, you can import [only theirs](#/desarrollar/estilos-css).`,
-            ),
-            tr(
-              `Desde un CDN, escribe la versión entera (\`@${VERSION}\`): así nada cambia sin que tú lo decidas.`,
-              `From a CDN, write the whole version (\`@${VERSION}\`): that way nothing changes until you decide it.`,
-            ),
-            tr(
-              'Funciona desde Chrome 125, Firefox 128 y Safari 17.5. [Qué cambia en cada uno](#/empezar/soporte-faq).',
-              'It works from Chrome 125, Firefox 128 and Safari 17.5. [What changes in each one](#/empezar/soporte-faq).',
-            ),
+          docFacts([
+            [
+              kb('css', en),
+              tr(
+                `Todos los estilos juntos son ${kb('css', en)}. Si usas pocos componentes, puedes importar [solo los suyos](#/desarrollar/estilos-css).`,
+                `All the styles together are ${kb('css', en)}. With a few components, you can import [only theirs](#/desarrollar/estilos-css).`,
+              ),
+            ],
+            [
+              `@${VERSION}`,
+              tr(
+                `Desde un CDN, escribe la versión entera (\`@${VERSION}\`): así nada cambia sin que tú lo decidas.`,
+                `From a CDN, write the whole version (\`@${VERSION}\`): that way nothing changes until you decide it.`,
+              ),
+            ],
+            [
+              '2024',
+              tr(
+                'Funciona desde Chrome 125, Firefox 128 y Safari 17.5. [Qué cambia en cada uno](#/empezar/soporte-faq).',
+                'It works from Chrome 125, Firefox 128 and Safari 17.5. [What changes in each one](#/empezar/soporte-faq).',
+              ),
+            ],
           ]),
         )}
       `;
@@ -423,7 +440,7 @@ import { Button, Switch } from '@moni-labs/ui-vue';
       const p = ctx.getCodePrefix();
       return `
         ${docHero(
-          tr('Empezar · Inicio', 'Get started · Start'),
+          'empezar/primeros-pasos',
           tr('Primeros pasos', 'Quickstart'),
           tr('Cuatro pasos, y cada uno sirve por sí solo. Para donde te baste.', 'Four steps, each one useful on its own. Stop where you have enough.'),
         )}
@@ -605,7 +622,7 @@ import { Button, Switch } from '@moni-labs/ui-vue';
       const p = ctx.getCodePrefix();
       return `
         ${docHero(
-          tr('Empezar · Inicio', 'Get started · Start'),
+          'empezar/arquitectura',
           tr('Cómo funciona', 'How it works'),
           tr('El CSS hace casi todo. JavaScript entra solo cuando hace falta.', 'CSS does almost everything. JavaScript comes in only when it is needed.'),
         )}
@@ -637,13 +654,19 @@ import { Button, Switch } from '@moni-labs/ui-vue';
           'cual-usar',
           tr('Cuál usar', 'Which one to use'),
           '',
-          docList([
-            tr(
-              'Una web de páginas, con el servidor que sea: las clases y `@moni-labs/ui/autoload`, que solo descarga el código de lo que hay en cada página.',
-              'A site of pages, with any server: the classes and `@moni-labs/ui/autoload`, which only downloads the code of what each page has.',
-            ),
-            tr('Una app de React o de Vue: [sus componentes](#/desarrollar/frameworks).', 'A React or Vue app: [their components](#/desarrollar/frameworks).'),
-            tr('Otro framework: [las etiquetas](#/desarrollar/web-components), y las clases para lo demás.', 'Another framework: [the tags](#/desarrollar/web-components), and the classes for the rest.'),
+          docChoices([
+            [
+              ICONS.book,
+              tr(
+                'Una web de páginas, con el servidor que sea: las clases y `@moni-labs/ui/autoload`, que solo descarga el código de lo que hay en cada página.',
+                'A site of pages, with any server: the classes and `@moni-labs/ui/autoload`, which only downloads the code of what each page has.',
+              ),
+            ],
+            [ICONS.apps, tr('Una app de React o de Vue: [sus componentes](#/desarrollar/frameworks).', 'A React or Vue app: [their components](#/desarrollar/frameworks).')],
+            [
+              ICONS.code,
+              tr('Otro framework: [las etiquetas](#/desarrollar/web-components), y las clases para lo demás.', 'Another framework: [the tags](#/desarrollar/web-components), and the classes for the rest.'),
+            ],
           ]),
         )}
 
@@ -654,15 +677,18 @@ import { Button, Switch } from '@moni-labs/ui-vue';
             'Los estilos de Moni UI van en una capa (`@layer`), y en CSS lo que está fuera de las capas gana. No hacen falta `!important` ni selectores más largos.',
             'The styles of Moni UI are in a layer (`@layer`), and in CSS what is outside the layers wins. There is no need for `!important` or longer selectors.',
           ),
-          codeBlock(
-            `<button class="mn-button buy">${tr('Comprar', 'Buy')}</button>
+          besideCode(
+            codeBlock(
+              `<button class="mn-button buy">${tr('Comprar', 'Buy')}</button>
 
 <style>
   .buy {
     border-radius: 8px;
   }
 </style>`,
-            p,
+              p,
+            ),
+            `<button type="button" class="mn-button" data-mn-size="l" style="border-radius: 8px">${tr('Comprar', 'Buy')}</button>`,
           ),
           docNote(
             tr(
@@ -715,12 +741,18 @@ import { Button, Switch } from '@moni-labs/ui-vue';
             'Las etiquetas escriben HTML normal en tu página, sin shadow DOM. Por eso tu CSS llega a todo, `<label>` las reconoce y los formularios las envían.',
             'The tags write plain HTML in your page, without shadow DOM. That is why your CSS reaches everything, `<label>` knows them and forms send them.',
           ),
-          codeBlock(
-            `<form>
+          besideCode(
+            codeBlock(
+              `<form>
   <label>${tr('Avisar', 'Notify')} <mn-switch name="notify"></mn-switch></label>
   <button class="mn-button">${tr('Guardar', 'Save')}</button>
 </form>`,
-            p,
+              p,
+            ),
+            `<div class="mn-stack" style="gap: 24px; align-items: center">
+              <label class="mn-row mn-title-large" style="gap: 16px">${tr('Avisar', 'Notify')} <mn-switch name="notify" checked></mn-switch></label>
+              <button type="button" class="mn-button" data-mn-size="m">${tr('Guardar', 'Save')}</button>
+            </div>`,
           ),
         )}
       `;
@@ -746,7 +778,7 @@ import { Button, Switch } from '@moni-labs/ui-vue';
       const p = ctx.getCodePrefix();
       return `
         ${docHero(
-          tr('Empezar · Inicio', 'Get started · Start'),
+          'empezar/temas',
           tr('Temas y configuración', 'Themes and configuration'),
           tr('Parte de un color, o de una foto, y consigue toda la paleta.', 'Start from one color, or from a photo, and get the whole palette.'),
           `<button type="button" class="mn-button" data-open-studio>${icon(ICONS.palette, 20)} ${tr('Probar temas', 'Try themes')}</button>`,
@@ -759,6 +791,7 @@ import { Button, Switch } from '@moni-labs/ui-vue';
             'De un solo color salen los 61 que usa la librería, en claro y en oscuro. Desde la terminal es solo CSS; con JavaScript puede cambiar mientras se usa la página.',
             'One color gives the 61 that the library uses, in light and dark. From the terminal it is only CSS; with JavaScript it can change while the page is in use.',
           ),
+          colorBoard(tr),
           codeTabsCard(
             [
               {
@@ -845,6 +878,7 @@ export function useTheme(seed: Ref<string>) {
           'foto',
           tr('Desde una foto', 'From a photo'),
           tr('La portada de un disco, el producto o la foto de alguien también valen para empezar.', 'The cover of an album, a product or a portrait will do as a start too.'),
+          photoBoard(tr),
           codeBlock(
             `import { applyTheme, extractSeedFromImage } from '@moni-labs/ui-theme';
 
@@ -1074,7 +1108,11 @@ configureMoni({
         show();
       };
       container.addEventListener('click', onClick);
-      return () => container.removeEventListener('click', onClick);
+      const stopBoards = mountBoards(container, '#tu-color', () => ctx.getCodePrefix());
+      return () => {
+        container.removeEventListener('click', onClick);
+        stopBoards();
+      };
     },
   },
 
@@ -1097,7 +1135,7 @@ configureMoni({
       const en = isEnglish(ctx);
       return `
         ${docHero(
-          tr('Empezar · El proyecto', 'Get started · The project'),
+          'empezar/por-que-moni-ui',
           tr('Por qué Moni UI', 'Why Moni UI'),
           tr('Qué la hace distinta y cuándo te conviene otra.', 'What makes it different, and when another one suits you better.'),
         )}
@@ -1141,7 +1179,6 @@ configureMoni({
                 ),
               ],
             ],
-            280,
           ),
         )}
 
@@ -1184,7 +1221,6 @@ configureMoni({
                 ),
               ],
             ],
-            280,
           ),
         )}
 
@@ -1192,10 +1228,10 @@ configureMoni({
           'cuando-no',
           tr('Cuándo no', 'When not to'),
           '',
-          docList([
-            tr('Tu diseño no se parece a Material. Cambiar el color y las esquinas es fácil; quitarle su carácter, no.', 'Your design does not look like Material. Changing the color and the corners is easy; taking its character away is not.'),
-            tr('Tienes que llegar a navegadores anteriores a mediados de 2024.', 'You have to reach browsers from before mid-2024.'),
-            tr('Necesitas miles de filas a la vez en pantalla, o una hoja de cálculo. La tabla de aquí va por páginas.', 'You need thousands of rows on screen at once, or a spreadsheet. The table here goes page by page.'),
+          docChoices([
+            [ICONS.palette, tr('Tu diseño no se parece a Material. Cambiar el color y las esquinas es fácil; quitarle su carácter, no.', 'Your design does not look like Material. Changing the color and the corners is easy; taking its character away is not.')],
+            [ICONS.history, tr('Tienes que llegar a navegadores anteriores a mediados de 2024.', 'You have to reach browsers from before mid-2024.')],
+            [ICONS.grid, tr('Necesitas miles de filas a la vez en pantalla, o una hoja de cálculo. La tabla de aquí va por páginas.', 'You need thousands of rows on screen at once, or a spreadsheet. The table here goes page by page.')],
           ]),
         )}
       `;
@@ -1220,7 +1256,7 @@ configureMoni({
       const tr = translator(ctx);
       return `
         ${docHero(
-          tr('Empezar · El proyecto', 'Get started · The project'),
+          'empezar/soporte-faq',
           tr('Navegadores y dudas', 'Browsers and questions'),
           tr('Dónde funciona, y qué mirar cuando algo no va.', 'Where it works, and what to look at when something does not.'),
         )}
@@ -1229,19 +1265,13 @@ configureMoni({
           'navegadores-objetivo',
           tr('Navegadores', 'Browsers'),
           tr('Estas versiones o más nuevas, también en el móvil. Todas son de 2024.', 'These versions or newer, on the phone too. All of them are from 2024.'),
-          `<div class="mn-grid" style="--mn-grid-min: min(200px, 100%)">
+          `<div class="guide-browsers">
             ${[
               ['Chrome / Edge', '125'],
               ['Firefox', '128'],
               ['Safari', '17.5'],
             ]
-              .map(
-                ([name, version]) => `
-                  <article class="mn-card" data-mn-variant="filled" style="gap: 4px; padding: 24px">
-                    <h3 class="mn-body-large mn-m-0 mn-text-muted">${name}</h3>
-                    <strong class="mn-headline-large">${version}</strong>
-                  </article>`,
-              )
+              .map(([name, version]) => `<article><h3>${name}</h3><strong>${version}</strong></article>`)
               .join('')}
           </div>`,
         )}
@@ -1366,7 +1396,7 @@ configureMoni({
 </div>`;
       return `
         ${docHero(
-          tr('Empezar · El proyecto', 'Get started · The project'),
+          'empezar/migracion',
           tr('Venir de otra librería', 'Coming from another library'),
           tr('Pantalla a pantalla, sin parar el proyecto.', 'Screen by screen, without stopping the project.'),
         )}
@@ -1499,7 +1529,7 @@ ${field}
       const p = ctx.getCodePrefix();
       return `
         ${docHero(
-          tr('Empezar · El proyecto', 'Get started · The project'),
+          'empezar/changelog-roadmap',
           tr('Novedades', 'What is new'),
           tr('Qué trae esta versión y qué puedes esperar de las siguientes.', 'What this version brings, and what to expect from the next ones.'),
         )}
@@ -1508,12 +1538,12 @@ ${field}
           'version-actual',
           'Moni UI 1.0',
           tr('La primera versión estable. Lo que ves en estas páginas es lo que hay.', 'The first stable version. What you see on these pages is what there is.'),
-          docList([
-            tr('Todos los componentes de Material 3 Expressive para la web, y otros que faltan allí: tablas de datos, listas con búsqueda, paleta de comandos y campos de fecha.', 'Every component of Material 3 Expressive for the web, and some that are missing there: data tables, lists with search, a command palette and date fields.'),
-            tr(`Con clases sobre HTML, con ${ELEMENT_COUNT} etiquetas, o con componentes de React y de Vue.`, `With classes on HTML, with ${ELEMENT_COUNT} tags, or with components for React and Vue.`),
-            tr('Un tema entero a partir de un color o de una foto, con nueve maneras de sacarlo y tres niveles de contraste.', 'A whole theme from one color or one photo, with nine ways to get it and three levels of contrast.'),
-            tr('Las 35 formas y los muelles de Material, hechos con CSS.', 'The 35 shapes and the springs of Material, made with CSS.'),
-            tr(`Todos los estilos en ${kb('css', en)}, y sin dependencias.`, `Every style in ${kb('css', en)}, and no dependencies.`),
+          docFacts([
+            ['M3', tr('Todos los componentes de Material 3 Expressive para la web, y otros que faltan allí: tablas de datos, listas con búsqueda, paleta de comandos y campos de fecha.', 'Every component of Material 3 Expressive for the web, and some that are missing there: data tables, lists with search, a command palette and date fields.')],
+            [String(ELEMENT_COUNT), tr(`Con clases sobre HTML, con ${ELEMENT_COUNT} etiquetas, o con componentes de React y de Vue.`, `With classes on HTML, with ${ELEMENT_COUNT} tags, or with components for React and Vue.`)],
+            ['9', tr('Un tema entero a partir de un color o de una foto, con nueve maneras de sacarlo y tres niveles de contraste.', 'A whole theme from one color or one photo, with nine ways to get it and three levels of contrast.')],
+            ['35', tr('Las 35 formas y los muelles de Material, hechos con CSS.', 'The 35 shapes and the springs of Material, made with CSS.')],
+            [kb('css', en), tr(`Todos los estilos en ${kb('css', en)}, y sin dependencias.`, `Every style in ${kb('css', en)}, and no dependencies.`)],
           ]),
         )}
 
@@ -1523,11 +1553,12 @@ ${field}
           tr('Los números dicen qué esperar, y los tres se leen igual en todos los paquetes.', 'The numbers say what to expect, and the three of them mean the same in every package.'),
           propList(
             [
-              { name: '1.0.2', description: tr('Arregla fallos. Actualiza sin mirar.', 'Fixes faults. Update without looking.') },
+              { name: '1.0.3', description: tr('Arregla fallos. Actualiza sin mirar.', 'Fixes faults. Update without looking.') },
               { name: '1.1.0', description: tr('Añade cosas. Lo que ya tienes sigue igual.', 'Adds things. What you already have stays the same.') },
               { name: '2.0.0', description: tr('Puede pedirte algún cambio, y dirá cuál.', 'May ask you for some change, and will say which one.') },
             ],
             p,
+            'tiles',
           ),
         )}
 
@@ -1535,10 +1566,10 @@ ${field}
           'estable',
           tr('Con qué puedes contar', 'What you can count on'),
           tr('Esto no cambia sin pasar a la siguiente versión grande.', 'This does not change without going to the next big version.'),
-          docList([
-            tr('Las clases, los atributos `data-mn-*` y las variables `--mn-*` que salen en estas páginas.', 'The classes, the `data-mn-*` attributes and the `--mn-*` variables that appear on these pages.'),
-            tr('Las etiquetas y los componentes, con sus propiedades y sus eventos.', 'The tags and the components, with their properties and their events.'),
-            tr('Las funciones de cada paquete y sus opciones.', 'The functions of each package and their options.'),
+          docChoices([
+            [ICONS.color, tr('Las clases, los atributos `data-mn-*` y las variables `--mn-*` que salen en estas páginas.', 'The classes, the `data-mn-*` attributes and the `--mn-*` variables that appear on these pages.')],
+            [ICONS.widgets, tr('Las etiquetas y los componentes, con sus propiedades y sus eventos.', 'The tags and the components, with their properties and their events.')],
+            [ICONS.code, tr('Las funciones de cada paquete y sus opciones.', 'The functions of each package and their options.')],
           ]),
           docNote(
             tr(
@@ -1570,7 +1601,7 @@ ${field}
       const tr = translator(ctx);
       return `
         ${docHero(
-          tr('Empezar · El proyecto', 'Get started · The project'),
+          'empezar/creditos-privacidad',
           tr('Licencia y privacidad', 'License and privacy'),
           tr('Es libre, y no guarda ni envía nada.', 'It is free, and it stores and sends nothing.'),
         )}
@@ -1591,10 +1622,10 @@ ${field}
           'creditos',
           tr('Trabajo de otros', 'Work by others'),
           tr('Lleva dentro tres cosas con licencia Apache 2.0:', 'It has three things inside with the Apache 2.0 license:'),
-          docList([
-            tr('Las 35 formas salen de [AndroidX](https://github.com/androidx/androidx).', 'The 35 shapes come from [AndroidX](https://github.com/androidx/androidx).'),
-            tr('Los iconos incluidos salen de [Material Icons](https://github.com/google/material-design-icons).', 'The built-in icons come from [Material Icons](https://github.com/google/material-design-icons).'),
-            tr('Los colores se calculan con [Material Color Utilities](https://github.com/material-foundation/material-color-utilities).', 'The colors are worked out with [Material Color Utilities](https://github.com/material-foundation/material-color-utilities).'),
+          docChoices([
+            [ICONS.shapes, tr('Las 35 formas salen de [AndroidX](https://github.com/androidx/androidx).', 'The 35 shapes come from [AndroidX](https://github.com/androidx/androidx).')],
+            [ICONS.star, tr('Los iconos incluidos salen de [Material Icons](https://github.com/google/material-design-icons).', 'The built-in icons come from [Material Icons](https://github.com/google/material-design-icons).')],
+            [ICONS.palette, tr('Los colores se calculan con [Material Color Utilities](https://github.com/material-foundation/material-color-utilities).', 'The colors are worked out with [Material Color Utilities](https://github.com/material-foundation/material-color-utilities).')],
           ]),
           `<p class="mn-body-medium mn-m-0">${richText(
             tr(
@@ -1620,9 +1651,9 @@ ${field}
             'Sin cookies ni estadísticas. El tema, el idioma y lo que eliges en las demos se quedan en tu navegador. La letra viene de Google Fonts.',
             'No cookies and no statistics. The theme, the language and what you choose in the demos stay in your browser. The font comes from Google Fonts.',
           ),
-          `<article class="mn-card mn-row mn-justify-between" data-mn-variant="filled" style="gap: 12px 20px; padding: 20px 24px">
-            <span id="priv-status" class="mn-body-large" role="status"></span>
-            <button type="button" id="priv-clear-btn" class="mn-button" data-mn-variant="tonal">${icon(ICONS.delete, 20)} ${tr('Borrar', 'Clear')}</button>
+          `<article class="guide-status">
+            <span id="priv-status" role="status"></span>
+            <button type="button" id="priv-clear-btn" class="mn-button" data-mn-size="m">${icon(ICONS.delete, 20)} ${tr('Borrar', 'Clear')}</button>
           </article>`,
         )}
       `;

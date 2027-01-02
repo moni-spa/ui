@@ -2,9 +2,9 @@
  * Embedded tool ↔ Docs host modal-state bridge.
  *
  * A native `<dialog>` shown with `showModal()` paints its `::backdrop` only over the
- * viewport of the document that owns it. When Workbench (`workbench.html`) or Visual
- * Lab (`lab.html`) are embedded in the Docs SPA iframe, the Docs rail, subnav and
- * mobile chrome live in the parent document and would stay at full brightness.
+ * viewport of the document that owns it. When Workbench (`workbench.html`) is
+ * embedded in the Docs SPA iframe, the Docs rail, subnav and mobile chrome live
+ * in the parent document and would stay at full brightness.
  *
  * This module watches modal dialogs inside the tool document (via the native `toggle`
  * / `close` events plus a `MutationObserver` fallback and an initial scan), emits
@@ -13,7 +13,7 @@
  * while respecting each dialog's `closedby` attribute.
  */
 
-export type EmbeddedToolSource = 'mn-wb' | 'mn-lab';
+export type EmbeddedToolSource = 'mn-wb';
 export type ModalDismissReason = 'backdrop' | 'escape';
 
 export interface ModalState {
@@ -227,7 +227,7 @@ export interface EmbeddedModalBridgeOptions {
   win?: Window;
   parentWin?: Window | null;
   isModal?: ModalPredicate;
-  /** Extra open modal count contributed by nested iframes (e.g. Lab artboards). */
+  /** Extra open modal count contributed by nested iframes, if any. */
   getNestedCount?: () => number;
   /** Forward a host dismiss to nested iframes when no local modal is open. */
   dismissNested?: (reason: ModalDismissReason) => boolean;

@@ -2506,7 +2506,6 @@ const open = ref(false);
     },
     knownIssues: [],
     captureSpecimen: 'card-outlined',
-    workbenchStory: 'scene-shell-matrix',
     mount: (container, tab) => {
       if (tab !== 'resumen') return;
       const disposers: Array<() => void> = [];

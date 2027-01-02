@@ -938,8 +938,8 @@ export const CORE_STORIES: readonly ComponentStory[] = [
       const firstOpen = Boolean(ctx.knobs.firstOpen);
       const count = Math.max(2, Math.min(5, Number(ctx.knobs.itemCount ?? 3)));
       const defs = [
-        ['¿Cómo funciona la exclusividad?', 'Con el atributo nativo name en <details>, el navegador cierra los demás paneles sin JavaScript.'],
-        ['¿Soporta teclado?', 'Sí: Tab enfoca <summary>, Enter y Espacio alternan el estado abierto/cerrado.'],
+        ['¿Cómo funciona la exclusividad?', 'Con el atributo nativo name en &lt;details&gt;, el navegador cierra los demás paneles sin JavaScript.'],
+        ['¿Soporta teclado?', 'Sí: Tab enfoca &lt;summary&gt;, Enter y Espacio alternan el estado abierto/cerrado.'],
         ['¿Respeta movimiento reducido?', 'Las transiciones se desactivan con prefers-reduced-motion y data-mn-reduced-motion.'],
         ['¿Funciona en RTL?', 'Usa propiedades lógicas CSS para alinear flechas y márgenes en LTR y RTL.'],
         ['¿Qué pasa con prefijos?', 'Todos los selectores se reescriben automáticamente al compilar con --prefix.'],

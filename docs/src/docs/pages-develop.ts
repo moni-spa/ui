@@ -2,8 +2,6 @@
 
 import { ICONS } from '../icons.ts';
 import { cdn, ELEMENT_COUNT, kb, SIZES } from './facts.ts';
-import { isEnglish, translator } from './i18n.ts';
-import { COMPONENTS_OF, TAGS, tagAbout } from './reference.ts';
 import {
   codeBlock,
   codeTabsCard,
@@ -17,10 +15,15 @@ import {
   escapeHtml,
   formatCodeForPrefix,
   hubCardGrid,
+  inTiles,
+  live,
   propList,
   routeHref,
+  weightBars,
   withCode,
-} from './templates.ts';
+} from './guide/kit.ts';
+import { isEnglish, translator } from './i18n.ts';
+import { COMPONENTS_OF, TAGS, tagAbout } from './reference.ts';
 import type { DocPage } from './types.ts';
 
 const GROUP = { group: 'En tu proyecto', groupEn: 'In your project' } as const;
@@ -49,7 +52,7 @@ export const DEVELOP_PAGES: readonly DocPage[] = [
       const tr = translator(ctx);
       return `
         ${docHero(
-          tr('Desarrollar', 'Develop'),
+          'desarrollar',
           tr('Desarrollar', 'Develop'),
           tr('Cómo usar Moni UI en tu proyecto, y lo que hay detrás.', 'How to use Moni UI in your project, and what is behind it.'),
         )}
@@ -201,7 +204,7 @@ export const DEVELOP_PAGES: readonly DocPage[] = [
       const p = ctx.getCodePrefix();
       return `
         ${docHero(
-          tr('Desarrollar · En tu proyecto', 'Develop · In your project'),
+          'desarrollar/frameworks',
           tr('React, Vue y otros', 'React, Vue and others'),
           tr('React y Vue tienen sus componentes. En lo demás, HTML y una línea.', 'React and Vue have their own components. Everywhere else, HTML and one line.'),
         )}
@@ -655,7 +658,7 @@ import '@moni-labs/ui/styles';
         TAG_PAGES[key] ?? `componentes/${Object.keys(COMPONENTS_OF).find((slug) => COMPONENTS_OF[slug]!.some((name) => name.toLowerCase() === key.replaceAll('-', '')))}`;
       return `
         ${docHero(
-          tr('Desarrollar · En tu proyecto', 'Develop · In your project'),
+          'desarrollar/web-components',
           'Web components',
           tr('Componentes que se escriben como una etiqueta más, en cualquier página.', 'Components that are written as one more tag, in any page.'),
         )}
@@ -757,7 +760,7 @@ import '@moni-labs/ui-elements/register';`,
           'catalogo-wc',
           tr('Todas las etiquetas', 'Every tag'),
           tr('En la página de cada una están sus atributos, sus eventos y sus ejemplos.', 'The page of each one has its attributes, its events and its examples.'),
-          `<dl class="doc-props">
+          inTiles(`<dl class="doc-props">
             ${Object.keys(TAGS)
               .map(
                 (key) => `
@@ -767,7 +770,7 @@ import '@moni-labs/ui-elements/register';`,
                   </div>`,
               )
               .join('')}
-          </dl>`,
+          </dl>`),
         )}
 
         ${docSection(
@@ -835,7 +838,7 @@ defineElements({ prefix: 'acme' }); // ${tr('todas', 'all of them')}`,
       const p = ctx.getCodePrefix();
       return `
         ${docHero(
-          tr('Desarrollar · En tu proyecto', 'Develop · In your project'),
+          'desarrollar/enhancers',
           'JavaScript',
           tr('Da a tu HTML las teclas, el foco, los menús y el arrastre.', 'Gives your HTML its keys, its focus, its menus and its dragging.'),
         )}
@@ -1012,7 +1015,7 @@ enhanceCarousel(carousel, { loop: true, autoplayMs: 5000 });`,
       const file = (id: string) => SIZES.css.find((row) => row.id === id)!.file.split('/').at(-1)!;
       return `
         ${docHero(
-          tr('Desarrollar · En tu proyecto', 'Develop · In your project'),
+          'desarrollar/estilos-css',
           'CSS',
           tr('Una hoja para todo, o solo las piezas que uses.', 'One stylesheet for everything, or only the pieces you use.'),
         )}
@@ -1044,6 +1047,7 @@ enhanceCarousel(carousel, { loop: true, autoplayMs: 5000 });`,
               },
             ],
             p,
+            'tiles',
           ),
         )}
 
@@ -1059,16 +1063,11 @@ import '@moni-labs/ui/styles/components/overlays.min.css';`,
             p,
             'JS',
           ),
-          dataTable(
-            [tr('Archivo', 'File'), tr('Qué viste', 'What it dresses'), tr('Pesa', 'Weighs')],
+          weightBars(
             SIZES.css
               .filter((row) => row.file.startsWith('components/'))
-              .map((row) => [
-                `<code>${file(row.id)}</code>`,
-                `${escapeHtml(row[en ? 'en' : 'es'])}${APART.has(row.id) ? ` <span class="doc-pill-tag mn-label-small">${tr('Aparte', 'Apart')}</span>` : ''}`,
-                kb(row.id, en),
-              ]),
-            true,
+              .map((row) => [`<code>${file(row.id).replace('.min', '<wbr>.min')}</code>`, row[en ? 'en' : 'es'], row.brotli, kb(row.id, en), APART.has(row.id) ? tr('Aparte', 'Apart') : '']),
+            [tr('Archivo', 'File'), tr('Qué viste', 'What it dresses'), tr('Pesa', 'Weighs')],
           ),
         )}
 
@@ -1147,7 +1146,7 @@ import '@moni-labs/ui/styles/components/overlays.min.css';`,
       const p = ctx.getCodePrefix();
       return `
         ${docHero(
-          tr('Desarrollar · En tu proyecto', 'Develop · In your project'),
+          'desarrollar/tailwind',
           'Tailwind CSS',
           tr('Los componentes de Moni UI y las clases de Tailwind 4, juntos.', 'The Moni UI components and the classes of Tailwind 4, together.'),
         )}
@@ -1196,6 +1195,14 @@ import '@moni-labs/ui/styles/components/overlays.min.css';`,
             'Moni UI pone los componentes, y Tailwind los coloca. Una clase de Tailwind sobre un componente también lo cambia.',
             'Moni UI brings the components, and Tailwind places them. A Tailwind class on a component changes it too.',
           ),
+          live(`<article class="mn-card" style="inline-size: min(380px, 100%); gap: 16px; padding: 24px; border-radius: 28px; background: var(--doc-demo-card)">
+            <div class="mn-row mn-justify-between">
+              <strong class="mn-title-large">${tr('Resumen de junio', 'Summary of June')}</strong>
+              <span class="mn-label-medium" style="padding: 4px 12px; border-radius: 99px; background: var(--mn-color-tertiary-container); color: var(--mn-color-on-tertiary-container)">+12%</span>
+            </div>
+            <p class="mn-body-medium mn-text-muted mn-m-0">${tr('Más ventas que en mayo.', 'More sales than in May.')}</p>
+            <button type="button" class="mn-button" style="align-self: flex-end; padding-inline: 40px">${tr('Ver más', 'See more')}</button>
+          </article>`),
           codeBlock(
             `<article class="mn-card gap-4 p-6">
   <div class="flex items-center justify-between">

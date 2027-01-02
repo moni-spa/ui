@@ -61,10 +61,10 @@ export function mediaImg(
   return `<img class="${cls}" src="${MEDIA[key]}" alt="${alt}" loading="${loading}" decoding="async"${aria}${styleAttr}>`;
 }
 
-export type HeroBackdropVariant = 'editorial' | 'framed' | 'compact';
+export type HeroBackdropVariant = 'editorial' | 'framed';
 
 export interface HeroBackdropOptions {
-  /** 'editorial' = crisp full-bleed split hero art; 'framed' = sculptural backdrop behind floating UI cards; 'compact' = calm wash behind sub-tab pill. */
+  /** 'editorial' = crisp full-bleed split hero art; 'framed' = sculptural backdrop behind floating UI cards. */
   variant?: HeroBackdropVariant;
   /** Optional tone/section key preserved on data-art-tone. */
   tone?: string;

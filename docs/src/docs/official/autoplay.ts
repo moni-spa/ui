@@ -9,6 +9,7 @@ import { fade, unveil } from './fade.ts';
 import { playOf } from './plays.ts';
 
 const STORE = 'moni-ui-docs-scene-motion';
+const MOTION_EVENT = 'moni-ui-docs-scene-motion';
 const NAV_ITEM = '.mn-nav-item, .mn-nav-drawer-item';
 const TOGGLE = '[data-mn-interactive], button, a, label, input, textarea, [role="slider"], [role="option"]';
 /** Never pressed by the circle. */
@@ -942,18 +943,20 @@ export function mountAutoplay(container: HTMLElement, slug: string, calmDown: (s
     },
     heard,
   );
-  // A press anywhere stops everything; one in a scene makes that scene theirs
+  // A press inside a scene stops that scene so the reader can use it; presses outside (tabs, TOC, chrome) keep playing
   const press = (e: Event) => {
     if (!e.isTrusted) return;
-    person = performance.now();
-    const stage = sceneAt(e.target);
-    if (stage) {
-      halves.delete(stage);
-      unveil(stage);
-    }
+    const target = e.target instanceof Element ? e.target : null;
+    const stage = sceneAt(target);
     // Their menus close when pressing elsewhere, as they do for people
-    for (const menu of container.querySelectorAll<HTMLElement>('[data-of-held]:popover-open')) if (!menu.contains(e.target as Node) && !(e.target as Element).closest?.(`[popovertarget="${menu.id}"]`)) menu.hidePopover();
-    hush(stage ? 5000 : 1500);
+    for (const menu of container.querySelectorAll<HTMLElement>('[data-of-held]:popover-open')) {
+      if (!menu.contains(target) && !target?.closest?.(`[popovertarget="${menu.id}"]`)) menu.hidePopover();
+    }
+    if (!stage || !steps.has(stage)) return;
+    person = performance.now();
+    halves.delete(stage);
+    unveil(stage);
+    hush(5000);
   };
   document.addEventListener('pointerdown', press, { ...heard, capture: true });
   document.addEventListener('keydown', press, { ...heard, capture: true });
@@ -1005,15 +1008,22 @@ export function mountAutoplay(container: HTMLElement, slug: string, calmDown: (s
     if (sceneMotion()) soon(300);
     else stop();
   };
+  window.addEventListener(
+    MOTION_EVENT,
+    () => {
+      quiet = performance.now();
+      settle();
+    },
+    heard,
+  );
   container.addEventListener(
     'click',
     (e) => {
-      if (!(e.target as Element).closest('[data-of-motion]')) return;
+      if (!(e.target as Element | null)?.closest?.('[data-of-motion]')) return;
       try {
         localStorage.setItem(STORE, sceneMotion() ? 'off' : 'on');
       } catch {}
-      quiet = performance.now();
-      settle();
+      window.dispatchEvent(new Event(MOTION_EVENT));
     },
     heard,
   );

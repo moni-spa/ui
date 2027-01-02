@@ -5,7 +5,8 @@ import { COLOR_GROUPS } from './color-roles.ts';
 import { CSS_CLASSES, CSS_VARIABLES, EXPLAINED, PAGE_TITLES, VARIABLE_GROUPS, type CssClass, type CssVariable } from './css-names.ts';
 import { isEnglish, translator } from './i18n.ts';
 import { find, mountNameIndex, nameIndex, nameList } from './name-index.ts';
-import { codeBlock, docHero, docSection, escapeHtml, formatCodeForPrefix, routeHref, withCode } from './templates.ts';
+import { codeBlock, docSection, escapeHtml, formatCodeForPrefix, routeHref, withCode } from './templates.ts';
+import { coverArtReference, stCover } from './styles/covers.ts';
 import type { DocPage } from './types.ts';
 
 export const CSS_NAMES_PAGE: DocPage = {
@@ -149,22 +150,32 @@ export const CSS_NAMES_PAGE: DocPage = {
         ),
       ).join('')}`;
 
-    return `
-      ${docHero(
-        tr('Estilos · Referencia', 'Styles · Reference'),
-        tr('Clases y variables', 'Classes and variables'),
-        tr('Todos los nombres del CSS, y qué hace cada uno.', 'Every name of the CSS, and what each one does.'),
-      )}
+    const classCount = CSS_CLASSES.reduce((sum, g) => sum + g.rows.reduce((s, r) => s + r.names.length, 0), 0) + parts.length;
+    const varCount = CSS_VARIABLES.length;
 
-      ${docSection(
-        'hojas',
-        tr('Dónde están', 'Where they are'),
-        tr(
-          'Casi todo viene en la hoja principal. Lo que dice «En otra hoja» son clases sueltas que se importan aparte, solo si las usas.',
-          'Almost everything comes in the main stylesheet. What says “In another sheet” are utility classes that are imported apart, only if you use them.',
-        ),
-        codeBlock("import '@moni-labs/ui/styles';\nimport '@moni-labs/ui/styles/utilities';", p, 'JS'),
-      )}
+    return `
+      ${stCover({
+        title: tr('Clases y variables', 'Classes and variables'),
+        description: tr('Todos los nombres del CSS, sus atributos y sus variables, en un índice con buscador.', 'Every CSS class, attribute, and variable in one searchable index.'),
+        art: coverArtReference(p),
+        canvas: 'lavender',
+        facts: [
+          tr(`${classCount} clases`, `${classCount} classes`),
+          tr(`${attributes.length} atributos`, `${attributes.length} attributes`),
+          tr(`${varCount} variables`, `${varCount} variables`),
+        ],
+      })}
+
+      <section class="st-section" id="hojas">
+        <div class="st-head">
+          <h2>${tr('Dónde están', 'Where they are')}</h2>
+          <p>${tr(
+            'Casi todo viene en la hoja principal. Lo que dice «En otra hoja» son clases sueltas que se importan aparte, solo si las usas.',
+            'Almost everything comes in the main stylesheet. What says “In another sheet” are utility classes that are imported apart, only if you use them.',
+          )}</p>
+        </div>
+        ${codeBlock("import '@moni-labs/ui/styles';\nimport '@moni-labs/ui/styles/utilities';", p, 'JS')}
+      </section>
 
       ${nameIndex(tr('Busca una clase, un atributo o una variable', 'Search for a class, an attribute or a variable'), sections)}
     `;

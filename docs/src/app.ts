@@ -30,12 +30,14 @@ import {
   resolveRoute,
   type ResolvedRoute,
 } from './docs/registry.ts';
+import { renderGuidePager } from './docs/guide/kit.ts';
 import { markMatches, searchDocs } from './docs/search-index.ts';
 import {
   bindTemplateInteractions,
   escapeHtml,
   flashCopiedButton,
   renderComponentPage,
+  renderComponentTabBody,
   renderComponentsOverview,
   renderM3Footer,
   renderPager,
@@ -65,7 +67,6 @@ const shellEl = document.getElementById('doc-shell')!;
 const railEl = document.getElementById('doc-rail')!;
 const railNavEl = document.getElementById('doc-rail-nav')!;
 const railWorkbenchLink = document.getElementById('rail-workbench') as HTMLAnchorElement | null;
-const railLabLink = document.getElementById('rail-lab') as HTMLAnchorElement | null;
 const railDrawerToggle = document.getElementById('doc-rail-drawer-toggle') as HTMLButtonElement;
 const railLangBtn = document.getElementById('doc-rail-lang') as HTMLButtonElement;
 const mobileLangBtn = document.getElementById('doc-mobile-lang') as HTMLButtonElement;
@@ -116,7 +117,16 @@ let activeNavRoute = '';
 let drawerSection: DocSectionId | null = null;
 let drawerTriggerEl: HTMLElement | null = null;
 let subnavPinned = false;
+let heroDisposers: Array<() => void> = [];
 let pageDisposers: Array<() => void> = [];
+let activeComponentView: {
+  slug: string;
+  lang: 'es' | 'en';
+  heroEl: HTMLElement;
+  tabsNav: HTMLElement;
+  breadcrumbsEl: HTMLElement | null;
+  editorialWrap: HTMLElement;
+} | null = null;
 let allCompGroupsExpanded = false;
 let hoverCloseTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -272,7 +282,7 @@ function postThemeSyncToToolIframe() {
 }
 
 /* ============================================================================
- * EMBEDDED TOOL MODAL SCRIM (Workbench / Lab modal <dialog> in iframe)
+ * EMBEDDED TOOL MODAL SCRIM (Workbench modal <dialog> in iframe)
  * A native dialog ::backdrop only covers the iframe viewport. The tool bridge
  * posts `modal-state`; we dim all Docs chrome outside the iframe rect with
  * matching scrim tokens and optionally forward clicks/Escape as `modal-dismiss`.
@@ -282,7 +292,7 @@ let toolModalOpen = false;
 let toolModalCount = 0;
 let toolModalScrimRaf: number | null = null;
 const toolModalChromePanes: HTMLElement[] = [];
-const TOOL_SCRIM_CHROME_SELECTORS = ['.doc-tool-popout', '#doc-prefix-badge', '.doc-bottom-nav'] as const;
+const TOOL_SCRIM_CHROME_SELECTORS = ['#doc-prefix-badge', '.doc-bottom-nav'] as const;
 
 function updateToolModalScrimGeometry() {
   const iframe = getToolIframe();
@@ -300,7 +310,7 @@ function updateToolModalScrimGeometry() {
   toolModalScrim.style.setProperty('--_scrim-left', `${left}px`);
   toolModalScrim.style.setProperty('--_scrim-right', `${right}px`);
 
-  // Fixed Docs controls that overlap the iframe hole (popout link, prefix pill, mobile bottom nav)
+  // Fixed Docs controls that overlap the iframe hole (prefix pill, mobile bottom nav)
   const chromeRects: Array<{ left: number; top: number; width: number; height: number }> = [];
   for (const selector of TOOL_SCRIM_CHROME_SELECTORS) {
     const el = document.querySelector<HTMLElement>(selector);
@@ -375,7 +385,7 @@ function dismissToolIframeModal(reason: 'backdrop' | 'escape' = 'backdrop') {
 window.addEventListener('message', (e: MessageEvent) => {
   const data = e.data as { source?: unknown; type?: unknown; open?: unknown; count?: unknown } | null;
   if (!data || data.type !== 'modal-state') return;
-  if (data.source !== 'mn-wb' && data.source !== 'mn-lab') return;
+  if (data.source !== 'mn-wb') return;
   const iframe = getToolIframe();
   if (!iframe || e.source !== iframe.contentWindow) return;
   const sameOrigin =
@@ -393,10 +403,10 @@ toolModalScrim.addEventListener('click', (e) => {
 });
 
 /** Every stage starts in the scheme of the page, and its button offers the other one. */
-function syncStageSchemes(): void {
+function syncStageSchemes(root: ParentNode = viewEl): void {
   const effectiveScheme = isEffectiveDark() ? 'dark' : 'light';
-  viewEl
-    .querySelectorAll<HTMLElement>('.doc-m3-comp-art, .doc-home-hero-art[data-doc-stage], .doc-showcase-frame > .doc-stage-shell')
+  root
+    .querySelectorAll<HTMLElement>('.doc-m3-comp-art, .doc-showcase-frame > .doc-stage-shell')
     .forEach((el) => {
       const stage = el.matches('[data-doc-stage]') ? el : el.querySelector<HTMLElement>('[data-doc-stage]');
       if (stage?.hasAttribute('data-doc-scheme-pinned')) return;
@@ -985,37 +995,20 @@ function buildBreadcrumbsHtml(resolved: ResolvedRoute): string {
   return `<nav class="doc-breadcrumbs" aria-label="${escapeHtml(t('shell.breadcrumbAria'))}">${items.join('')}</nav>`;
 }
 
-function buildPageDom(
-  rawHtml: string,
+function buildEditorialSection(
+  bodyNodes: Node[],
   pageTitle: string,
   hideToc: boolean,
   pagerHtml: string,
   breadcrumbsHtml: string,
-): (() => void) | null {
-  const scratch = document.createElement('div');
-  scratch.innerHTML = rawHtml;
-
-  const topNodes: Element[] = [];
-  for (const child of Array.from(scratch.children)) {
-    if (child.hasAttribute('data-doc-hero')) {
-      topNodes.push(child);
-    }
-  }
-
+): { breadcrumbsEl: HTMLElement | null; editorialWrap: HTMLElement; tocDispose: (() => void) | null } {
   const editorialWrap = document.createElement('div');
   editorialWrap.className = 'doc-editorial-wrap';
   editorialWrap.setAttribute('data-toc', 'hidden');
 
   const editorialMain = document.createElement('div');
   editorialMain.className = 'doc-editorial-main';
-  while (scratch.firstChild) {
-    const node = scratch.firstChild;
-    if (node instanceof Element && node.hasAttribute('data-doc-hero')) {
-      scratch.removeChild(node);
-    } else {
-      editorialMain.appendChild(node);
-    }
-  }
+  for (const node of bodyNodes) editorialMain.appendChild(node);
 
   if (pagerHtml) {
     const pagerFrag = document.createElement('div');
@@ -1035,20 +1028,14 @@ function buildPageDom(
 
   editorialWrap.append(editorialMain, tocAside);
 
-  const mountedNodes: Node[] = [...topNodes];
+  let breadcrumbsEl: HTMLElement | null = null;
   if (breadcrumbsHtml) {
     const crumbWrap = document.createElement('div');
     crumbWrap.innerHTML = breadcrumbsHtml;
-    if (crumbWrap.firstElementChild) mountedNodes.push(crumbWrap.firstElementChild);
+    breadcrumbsEl = crumbWrap.firstElementChild as HTMLElement | null;
   }
-  mountedNodes.push(editorialWrap);
-  viewEl.replaceChildren(...mountedNodes);
 
-  const footerHost = document.createElement('div');
-  footerHost.innerHTML = renderM3Footer();
-  while (footerHost.firstChild) viewEl.appendChild(footerHost.firstChild);
-
-  if (hideToc) return null;
+  if (hideToc) return { breadcrumbsEl, editorialWrap, tocDispose: null };
 
   const headings = Array.from(editorialMain.querySelectorAll<HTMLElement>('h2, h3')).filter(
     (h) =>
@@ -1056,7 +1043,7 @@ function buildPageDom(
       !h.closest('dialog, [popover], .doc-stage, .doc-comp-card, .doc-pager, .doc-demo-app'),
   );
 
-  if (headings.length < 2) return null;
+  if (headings.length < 2) return { breadcrumbsEl, editorialWrap, tocDispose: null };
 
   tocAside.hidden = false;
   mobileToc.hidden = false;
@@ -1127,7 +1114,7 @@ function buildPageDom(
   mobileToc.append(mobileSummary, mobileList);
   editorialMain.prepend(mobileToc);
 
-  if (typeof IntersectionObserver === 'undefined') return null;
+  if (typeof IntersectionObserver === 'undefined') return { breadcrumbsEl, editorialWrap, tocDispose: null };
 
   const io = new IntersectionObserver(
     (entries) => {
@@ -1142,7 +1129,50 @@ function buildPageDom(
   );
 
   headings.forEach((h) => io.observe(h));
-  return () => io.disconnect();
+  return { breadcrumbsEl, editorialWrap, tocDispose: () => io.disconnect() };
+}
+
+function buildPageDom(
+  rawHtml: string,
+  pageTitle: string,
+  hideToc: boolean,
+  pagerHtml: string,
+  breadcrumbsHtml: string,
+): { topNodes: Element[]; breadcrumbsEl: HTMLElement | null; editorialWrap: HTMLElement; tocDispose: (() => void) | null } {
+  const scratch = document.createElement('div');
+  scratch.innerHTML = rawHtml;
+
+  const topNodes: Element[] = [];
+  const bodyNodes: Node[] = [];
+  while (scratch.firstChild) {
+    const node = scratch.firstChild;
+    scratch.removeChild(node);
+    if (node instanceof Element && node.hasAttribute('data-doc-hero')) {
+      topNodes.push(node);
+    } else {
+      bodyNodes.push(node);
+    }
+  }
+
+  const { breadcrumbsEl, editorialWrap, tocDispose } = buildEditorialSection(
+    bodyNodes,
+    pageTitle,
+    hideToc,
+    pagerHtml,
+    breadcrumbsHtml,
+  );
+
+  const mountedNodes: Node[] = [...topNodes];
+  if (breadcrumbsEl) mountedNodes.push(breadcrumbsEl);
+  mountedNodes.push(editorialWrap);
+  viewEl.toggleAttribute('data-guide', topNodes.some((node) => node.matches('.guide-cover')));
+  viewEl.replaceChildren(...mountedNodes);
+
+  const footerHost = document.createElement('div');
+  footerHost.innerHTML = renderM3Footer();
+  while (footerHost.firstChild) viewEl.appendChild(footerHost.firstChild);
+
+  return { topNodes, breadcrumbsEl, editorialWrap, tocDispose };
 }
 
 /* ============================================================================
@@ -1159,15 +1189,13 @@ function updateActiveLinks(section: DocSectionId, navRoute: string) {
   activeNavRoute = navRoute;
 
   const isWorkbenchRoute = navRoute === 'desarrollar/workbench';
-  const isLabRoute = navRoute === 'desarrollar/lab';
-  const isToolRoute = isWorkbenchRoute || isLabRoute;
+  const isToolRoute = isWorkbenchRoute;
 
   document.querySelectorAll<HTMLElement>('[data-nav-section]').forEach((el) => {
     el.setAttribute('aria-current', !isToolRoute && el.dataset.navSection === section ? 'page' : 'false');
   });
 
   railWorkbenchLink?.setAttribute('aria-current', isWorkbenchRoute ? 'page' : 'false');
-  railLabLink?.setAttribute('aria-current', isLabRoute ? 'page' : 'false');
 
   markCurrentLink(document);
 }
@@ -1219,10 +1247,49 @@ function currentRoute(): string {
   return hash.length > 1 ? hash : `#/${docEl.dataset.docInitialRoute ?? ''}`;
 }
 
-/** Files named from the root of the docs (`./media/…`, `./lab.html`), seen from a page that is deeper. */
+/** Files named from the root of the docs (`./media/…`, `./workbench.html`), seen from a page that is deeper. */
 function atDocRoot(html: string): string {
   const root = docEl.dataset.docRoot;
   return root ? html.replace(/^\.\/|(\s(?:src|href)="|url\((?:['"]|&quot;|&#39;)?)\.\/(?!#)/g, `$1${root}`) : html;
+}
+
+function runDisposers(list: Array<() => void>) {
+  for (const dispose of list) dispose();
+  list.length = 0;
+}
+
+function mountInteractiveContainer(container: HTMLElement, slug: string, disposers: Array<() => void>) {
+  // Still pictures are hidden from screen readers, and the keyboard has to skip them too
+  for (const picture of container.querySelectorAll<HTMLElement>(':is(div, nav)[aria-hidden="true"]')) picture.inert = true;
+  disposers.push(enhanceAll(container));
+  disposers.push(bindTemplateInteractions(container, ctx.getCodePrefix, ctx.getEffectiveScheme));
+
+  const onDelegatedClicks = (e: MouseEvent) => {
+    const target = e.target as Element | null;
+    const toggleBtn = target?.closest?.<HTMLElement>('[data-doc-toggle]');
+    if (toggleBtn && container.contains(toggleBtn)) {
+      toggleBtn.setAttribute('aria-pressed', String(toggleBtn.getAttribute('aria-pressed') !== 'true'));
+      return;
+    }
+    const stateBtn = target?.closest?.<HTMLElement>('[data-doc-run], [data-doc-flip]');
+    if (stateBtn && container.contains(stateBtn)) {
+      moveDemoState(stateBtn);
+      return;
+    }
+    const gotoEl = target?.closest?.<HTMLElement>('[data-goto]');
+    if (gotoEl?.dataset.goto && container.contains(gotoEl)) {
+      ctx.navigate(gotoEl.dataset.goto);
+      return;
+    }
+    if (target?.closest?.('[data-open-studio]')) {
+      ctx.openThemeStudio();
+    }
+  };
+  container.addEventListener('click', onDelegatedClicks);
+  disposers.push(() => container.removeEventListener('click', onDelegatedClicks));
+
+  disposers.push(mountOfficial(container, slug));
+  syncStageSchemes(container);
 }
 
 function mountRoute(rawHash: string) {
@@ -1233,55 +1300,153 @@ function mountRoute(rawHash: string) {
   // Navigation/unmount resets any cross-document tool modal scrim so it can never stick.
   setToolModalState(false, 0);
 
-  for (const dispose of pageDisposers) dispose();
-  pageDisposers = [];
+  const reuseHero =
+    resolved.kind === 'component' &&
+    activeComponentView !== null &&
+    activeComponentView.slug === resolved.component.slug &&
+    activeComponentView.lang === lang &&
+    activeComponentView.heroEl.isConnected &&
+    activeComponentView.tabsNav.isConnected;
 
-  let html = '';
-  let hideToc = false;
+  runDisposers(pageDisposers);
+
   let pageTitle = 'mn';
   let navRoute = resolved.canonicalRoute;
+  const { prev, next } = getPrevNext(resolved.canonicalRoute, lang);
 
-  if (resolved.kind === 'doc') {
-    html = resolved.page.render(ctx);
-    hideToc = Boolean(resolved.page.hideToc);
-    pageTitle = getLocalizedPageTitle(resolved.page, lang);
-    document.title = resolved.page.route
-      ? `${pageTitle} · Moni UI docs`
-      : t('shell.docTitle');
-  } else if (resolved.kind === 'components-overview') {
-    html = renderComponentsOverview(ALL_COMPONENTS);
-    hideToc = true;
-    pageTitle = translateSection('componentes');
-    document.title = `${pageTitle} · Moni UI docs`;
-  } else {
-    html = renderComponentPage(resolved.component, resolved.tab, ctx);
-    hideToc = false; // TOC now visible on ALL 4 tabs including Especificaciones!
+  if (reuseHero && resolved.kind === 'component' && activeComponentView) {
+    shellEl.removeAttribute('data-tool-fullbleed');
     pageTitle = getLocalizedComponentTitle(resolved.component, lang);
     navRoute = `componentes/${resolved.component.slug}`;
     document.title = `${pageTitle} (${translateTab(resolved.tab)}) · Moni UI docs`;
-  }
 
-  const isToolFullbleed =
-    resolved.canonicalRoute === 'desarrollar/workbench' || resolved.canonicalRoute === 'desarrollar/lab';
-  if (isToolFullbleed) {
-    shellEl.setAttribute('data-tool-fullbleed', 'true');
+    const expectedHref = resolved.tab === 'resumen' ? routeHref(navRoute) : routeHref(`${navRoute}/${resolved.tab}`);
+    activeComponentView.tabsNav.querySelectorAll<HTMLAnchorElement>('.doc-pill-tab').forEach((tabEl) => {
+      const isCurrent = tabEl.dataset.tab
+        ? tabEl.dataset.tab === resolved.tab
+        : tabEl.getAttribute('href') === expectedHref;
+      tabEl.setAttribute('aria-current', isCurrent ? 'page' : 'false');
+    });
+
+    const scratch = document.createElement('div');
+    scratch.innerHTML = atDocRoot(renderComponentTabBody(resolved.component, resolved.tab, ctx));
+    const bodyNodes: Node[] = [];
+    while (scratch.firstChild) {
+      const node = scratch.firstChild;
+      scratch.removeChild(node);
+      bodyNodes.push(node);
+    }
+
+    const { breadcrumbsEl, editorialWrap, tocDispose } = buildEditorialSection(
+      bodyNodes,
+      pageTitle,
+      false,
+      renderPager(prev, next),
+      buildBreadcrumbsHtml(resolved),
+    );
+    if (tocDispose) pageDisposers.push(tocDispose);
+
+    activeComponentView.breadcrumbsEl?.remove();
+    activeComponentView.editorialWrap.remove();
+    const toInsert: Node[] = [];
+    if (breadcrumbsEl) toInsert.push(breadcrumbsEl);
+    toInsert.push(editorialWrap);
+    activeComponentView.tabsNav.after(...toInsert);
+    activeComponentView.breadcrumbsEl = breadcrumbsEl;
+    activeComponentView.editorialWrap = editorialWrap;
+
+    if (codePrefix !== 'mn') syncAllCodeBlocks(editorialWrap, codePrefix);
+    mountInteractiveContainer(editorialWrap, resolved.component.slug, pageDisposers);
+
+    if (resolved.component.mount) {
+      const dispose = resolved.component.mount(viewEl, resolved.tab, ctx);
+      if (typeof dispose === 'function') pageDisposers.push(dispose);
+    }
   } else {
-    shellEl.removeAttribute('data-tool-fullbleed');
-  }
+    runDisposers(heroDisposers);
+    activeComponentView = null;
 
-  const { prev, next } = getPrevNext(resolved.canonicalRoute, lang);
-  const tocDispose = buildPageDom(atDocRoot(html), pageTitle, hideToc, renderPager(prev, next), buildBreadcrumbsHtml(resolved));
-  if (tocDispose) pageDisposers.push(tocDispose);
+    let html = '';
+    let hideToc = false;
 
-  if (isToolFullbleed) {
-    const toolIframe = viewEl.querySelector<HTMLIFrameElement>('#doc-tool-iframe');
-    if (toolIframe) {
-      const onToolLoad = () => {
-        setToolModalState(false, 0);
-        postThemeSyncToToolIframe();
-      };
-      toolIframe.addEventListener('load', onToolLoad);
-      pageDisposers.push(() => toolIframe.removeEventListener('load', onToolLoad));
+    if (resolved.kind === 'doc') {
+      html = resolved.page.render(ctx);
+      hideToc = Boolean(resolved.page.hideToc);
+      pageTitle = getLocalizedPageTitle(resolved.page, lang);
+      document.title = resolved.page.route
+        ? `${pageTitle} · Moni UI docs`
+        : t('shell.docTitle');
+    } else if (resolved.kind === 'components-overview') {
+      html = renderComponentsOverview(ALL_COMPONENTS);
+      hideToc = true;
+      pageTitle = translateSection('componentes');
+      document.title = `${pageTitle} · Moni UI docs`;
+    } else {
+      html = renderComponentPage(resolved.component, resolved.tab, ctx);
+      hideToc = false; // TOC now visible on ALL 4 tabs including Especificaciones!
+      pageTitle = getLocalizedComponentTitle(resolved.component, lang);
+      navRoute = `componentes/${resolved.component.slug}`;
+      document.title = `${pageTitle} (${translateTab(resolved.tab)}) · Moni UI docs`;
+    }
+
+    const isToolFullbleed = resolved.canonicalRoute === 'desarrollar/workbench';
+    if (isToolFullbleed) {
+      shellEl.setAttribute('data-tool-fullbleed', 'true');
+    } else {
+      shellEl.removeAttribute('data-tool-fullbleed');
+    }
+
+    const { topNodes, breadcrumbsEl, editorialWrap, tocDispose } = buildPageDom(
+      atDocRoot(html),
+      pageTitle,
+      hideToc,
+      html.includes('guide-cover') ? renderGuidePager(prev, next) : renderPager(prev, next),
+      buildBreadcrumbsHtml(resolved),
+    );
+    if (tocDispose) pageDisposers.push(tocDispose);
+
+    if (isToolFullbleed) {
+      const toolIframe = viewEl.querySelector<HTMLIFrameElement>('#doc-tool-iframe');
+      if (toolIframe) {
+        const onToolLoad = () => {
+          setToolModalState(false, 0);
+          postThemeSyncToToolIframe();
+        };
+        toolIframe.addEventListener('load', onToolLoad);
+        pageDisposers.push(() => toolIframe.removeEventListener('load', onToolLoad));
+      }
+    }
+
+    if (codePrefix !== 'mn') syncAllCodeBlocks(viewEl, codePrefix);
+
+    if (resolved.kind === 'component') {
+      const heroEl = topNodes.find((el) => el.matches('header.doc-m3-hero--comp')) as HTMLElement | undefined;
+      const tabsNav = topNodes.find((el) => el.matches('nav.doc-comp-tabs')) as HTMLElement | undefined;
+      if (heroEl && tabsNav) {
+        activeComponentView = {
+          slug: resolved.component.slug,
+          lang,
+          heroEl,
+          tabsNav,
+          breadcrumbsEl,
+          editorialWrap,
+        };
+        mountInteractiveContainer(heroEl, resolved.component.slug, heroDisposers);
+        mountInteractiveContainer(editorialWrap, resolved.component.slug, pageDisposers);
+      } else {
+        mountInteractiveContainer(viewEl, resolved.component.slug, pageDisposers);
+      }
+
+      if (resolved.component.mount) {
+        const dispose = resolved.component.mount(viewEl, resolved.tab, ctx);
+        if (typeof dispose === 'function') pageDisposers.push(dispose);
+      }
+    } else {
+      mountInteractiveContainer(viewEl, '', pageDisposers);
+      if (resolved.kind === 'doc' && resolved.page.mount) {
+        const dispose = resolved.page.mount(viewEl, ctx);
+        if (typeof dispose === 'function') pageDisposers.push(dispose);
+      }
     }
   }
 
@@ -1290,56 +1455,23 @@ function mountRoute(rawHash: string) {
   renderMobileDrawerTree(mobileNavFilter.value);
   if (drawerSection === section) populateSubnav(section, subnavFilterInput.value);
 
-  if (codePrefix !== 'mn') syncAllCodeBlocks(viewEl, codePrefix);
-
-  // Still pictures are hidden from screen readers, and the keyboard has to skip them too
-  for (const picture of viewEl.querySelectorAll<HTMLElement>(':is(div, nav)[aria-hidden="true"]')) picture.inert = true;
-  pageDisposers.push(enhanceAll(viewEl));
-  pageDisposers.push(bindTemplateInteractions(viewEl, ctx.getCodePrefix, ctx.getEffectiveScheme));
-
-  const onDelegatedClicks = (e: MouseEvent) => {
-    const target = e.target as Element | null;
-    const toggleBtn = target?.closest?.<HTMLElement>('[data-doc-toggle]');
-    if (toggleBtn && viewEl.contains(toggleBtn)) {
-      toggleBtn.setAttribute('aria-pressed', String(toggleBtn.getAttribute('aria-pressed') !== 'true'));
-      return;
-    }
-    const stateBtn = target?.closest?.<HTMLElement>('[data-doc-run], [data-doc-flip]');
-    if (stateBtn && viewEl.contains(stateBtn)) {
-      moveDemoState(stateBtn);
-      return;
-    }
-    const gotoEl = target?.closest?.<HTMLElement>('[data-goto]');
-    if (gotoEl?.dataset.goto && viewEl.contains(gotoEl)) {
-      ctx.navigate(gotoEl.dataset.goto);
-      return;
-    }
-    if (target?.closest?.('[data-open-studio]')) {
-      ctx.openThemeStudio();
-    }
-  };
-  viewEl.addEventListener('click', onDelegatedClicks);
-  pageDisposers.push(() => viewEl.removeEventListener('click', onDelegatedClicks));
-
-  pageDisposers.push(mountOfficial(viewEl, resolved.kind === 'component' ? resolved.component.slug : ''));
-
-  syncStageSchemes();
-  if (resolved.kind === 'doc' && resolved.page.mount) {
-    const dispose = resolved.page.mount(viewEl, ctx);
-    if (typeof dispose === 'function') pageDisposers.push(dispose);
-  } else if (resolved.kind === 'component' && resolved.component.mount) {
-    const dispose = resolved.component.mount(viewEl, resolved.tab, ctx);
-    if (typeof dispose === 'function') pageDisposers.push(dispose);
-  }
-
   if (mobileDrawer.open) mobileDrawer.close();
   if (studioSheet.open) studioSheet.close();
   if (searchDialog.open) searchDialog.close();
   if (!subnavPinned) closeSubnav(false, false);
   const wanted = new URLSearchParams(rawHash.split('?')[1]).get('s');
   const wantedSection = wanted ? document.getElementById(wanted) : null;
-  if (wantedSection) wantedSection.scrollIntoView({ block: 'start', behavior: 'instant' });
-  else window.scrollTo({ top: 0, behavior: 'instant' });
+  if (wantedSection) {
+    wantedSection.scrollIntoView({ block: 'start', behavior: 'instant' });
+  } else if (!reuseHero) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  } else if (activeComponentView && window.scrollY > 0 && activeComponentView.tabsNav.getBoundingClientRect().top <= 0) {
+    const targetTop = Math.max(
+      0,
+      window.scrollY + activeComponentView.editorialWrap.getBoundingClientRect().top - activeComponentView.tabsNav.offsetHeight,
+    );
+    window.scrollTo({ top: targetTop, behavior: 'instant' });
+  }
 }
 
 /* ============================================================================

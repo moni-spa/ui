@@ -1,98 +1,20 @@
 import type { WindowSizeClass } from '@moni-labs/ui';
 import type { ThemeContrast, ThemeVariant } from '@moni-labs/ui-theme';
-import type { KnobDef, KnobValues } from '../workbench/types.ts';
+import type { KnobDef, KnobValues } from './types.ts';
 
-export type ToolMode = 'interact' | 'pan' | 'inspect';
-export type StudioTheme = 'dark' | 'light';
 export type PreviewMode = 'all' | 'interactive' | 'matrix';
-export type LabMotionMode = 'expressive' | 'standard' | 'reduced';
+export type WorkbenchMotionMode = 'expressive' | 'standard' | 'reduced';
 export type QaOverlayMode = 'none' | 'boxes' | 'touch';
 export type TextScale = '1' | '1.25' | '1.5' | '2';
 export type MotionSpeed = '1' | '0.5' | '0.25' | '0.1';
-export type VisionSimMode = 'none' | 'protanopia' | 'deuteranopia' | 'tritanopia' | 'achromatopsia';
 export type SafeAreaPreset = 'none' | 'iphone-portrait' | 'android' | 'landscape-notch';
 
-export interface CameraState {
-  x: number;
-  y: number;
-  zoom: number;
-}
-
-export interface ArtboardOverride {
-  scheme?: 'light' | 'dark';
-  dir?: 'ltr' | 'rtl';
-  contrast?: ThemeContrast;
-  density?: '0' | '-1' | '-2' | '-3';
-  textScale?: TextScale;
-}
-
-export interface ArtboardConfig {
-  id: string;
-  label: string;
-  width: number;
-  height: number;
-  autoHeight: boolean;
-  deviceChrome: boolean;
-  override?: ArtboardOverride;
-}
-
-export interface DevicePreset {
-  readonly id: string;
-  readonly label: string;
-  readonly width: number;
-  readonly height: number;
-  readonly category: 'phone' | 'tablet' | 'desktop';
-  readonly windowClass: WindowSizeClass;
-}
-
-export interface MatrixPreset {
-  readonly id: string;
-  readonly label: string;
-  readonly description: string;
-  readonly artboards: readonly Omit<ArtboardConfig, 'id'>[];
-}
-
-export interface ColumnGridConfig {
-  enabled: boolean;
-  autoM3: boolean;
-  columns: number;
-  margin: number;
-  gutter: number;
-  color: string;
-  opacity: number;
-}
-
-export interface SpacingGridConfig {
-  enabled: boolean;
-  step: number;
-  color: string;
-  opacity: number;
-}
-
-export interface BaselineGridConfig {
-  enabled: boolean;
-  step: number;
-  color: string;
-  opacity: number;
-}
-
-export interface GridSettings {
-  visible: boolean;
-  rulers: boolean;
-  pixelGrid: boolean;
-  keylines: boolean;
-  snapToGrid: boolean;
-  snapStep: number;
-  columns: ColumnGridConfig;
-  spacing: SpacingGridConfig;
-  baseline: BaselineGridConfig;
-}
-
-export interface RulerGuide {
-  id: string;
-  axis: 'x' | 'y';
-  position: number;
-}
+export const SAFE_AREA_INSETS = {
+  none: { label: 'Sin Safe-Area', top: 0, bottom: 0, left: 0, right: 0 },
+  'iphone-portrait': { label: 'iPhone Portrait (59/34)', top: 59, bottom: 34, left: 0, right: 0 },
+  android: { label: 'Android Gesture (24/24)', top: 24, bottom: 24, left: 0, right: 0 },
+  'landscape-notch': { label: 'Landscape Notch (48/21)', top: 0, bottom: 21, left: 48, right: 48 },
+} as const;
 
 export interface BoxSpacing {
   top: number;
@@ -198,43 +120,11 @@ export interface AuditReport {
   timestamp: number;
 }
 
-export interface BatchQaRow {
-  storyId: string;
-  title: string;
-  category: string;
-  width: number;
-  scheme: 'light' | 'dark';
-  score: number;
-  errors: number;
-  warnings: number;
-  overflowX: number;
-  issues: AuditIssue[];
-}
-
-export interface GlobalThemeState {
-  seed: string;
-  variant: ThemeVariant;
-  scheme: 'light' | 'dark';
-  contrast: ThemeContrast;
-  motion: LabMotionMode;
-  motionSpeed: MotionSpeed;
-  dir: 'ltr' | 'rtl';
-  density: '0' | '-1' | '-2' | '-3';
-  textScale: TextScale;
-  vision: VisionSimMode;
-  overlay: QaOverlayMode;
-  safeArea: SafeAreaPreset;
-  forcedColors: boolean;
-  stateMatrix: boolean;
-  prefixPreview: 'mn' | 'acme';
-}
-
 export interface WorkbenchStorySummary {
   readonly id: string;
   readonly title: string;
   readonly category: string;
   readonly description: string;
-  readonly fullBleed?: boolean;
   readonly knobs?: readonly KnobDef[];
 }
 
@@ -246,7 +136,7 @@ export interface WorkbenchSyncPayload {
   variant?: ThemeVariant;
   scheme?: 'light' | 'dark';
   contrast?: ThemeContrast;
-  motion?: LabMotionMode;
+  motion?: WorkbenchMotionMode;
   motionSpeed?: MotionSpeed;
   dir?: 'ltr' | 'rtl';
   density?: '0' | '-1' | '-2' | '-3';
@@ -276,7 +166,7 @@ export interface WorkbenchBridgeHandle {
   stories: readonly WorkbenchStorySummary[];
   select: (id: string, syncUrl?: boolean) => void;
   setGlobals: (opts: Partial<Record<string, string>>) => void;
-  syncLabState: (payload: WorkbenchSyncPayload) => void;
+  syncState: (payload: WorkbenchSyncPayload) => void;
   getEventLog: () => string[];
   getContentHeight: () => number;
   runAudit: () => AuditReport;

@@ -34,16 +34,24 @@ import { photoBlock, px } from './scene.ts';
 import {
   codeBlock,
   codeTabsCard,
-  dataTable,
-  docHero,
   escapeHtml,
   formatCodeForPrefix,
-  hubCardGrid,
   propList,
-  routeHref,
   showcaseCard,
   withCode,
 } from './templates.ts';
+import {
+  coverArtColor,
+  coverArtElevation,
+  coverArtIcons,
+  coverArtMotion,
+  coverArtShapes,
+  coverArtSpacing,
+  coverArtType,
+  mountStyleCover,
+  stCover,
+} from './styles/covers.ts';
+import { STYLES_HUB_PAGE } from './styles/hub.ts';
 import type { DocPage } from './types.ts';
 
 /* -------------------------------------------------------------------------- */
@@ -190,180 +198,7 @@ export const STYLE_PAGES: readonly DocPage[] = [
   /* ======================================================================== */
   /* 1. Estilos — Hub resumen                                                 */
   /* ======================================================================== */
-  {
-    route: 'estilos',
-    section: 'estilos',
-    title: 'Estilos',
-    titleEn: 'Styles',
-    shortTitle: 'Resumen',
-    shortTitleEn: 'Overview',
-    icon: ICONS.palette,
-    summary: 'Color, tipografía, formas, movimiento, elevación, espaciado e iconos.',
-    summaryEn: 'Color, typography, shapes, motion, elevation, spacing, and icons.',
-    keywords: ['estilos', 'styles', 'fundamentos', 'foundations', 'tokens', 'design system', 'layers'],
-    keywordsEn: ['styles', 'foundations', 'tokens', 'design system', 'layers', 'theme', 'color', 'typography'],
-    hideToc: true,
-    render: (ctx) => {
-      const en = isEnglish(ctx);
-      const tr = (es: string, enStr: string) => (en ? enStr : es);
-      const p = ctx.getCodePrefix();
-      const iconCount = listRegisteredIcons().length;
-      return `
-        ${docHero(
-          tr('Estilos', 'Styles'),
-          tr('Sistema de estilos', 'Style system'),
-          tr(
-            'Fundamentos visuales de color, tipografía, forma, movimiento y espacio.',
-            'Visual foundations for color, typography, shape, motion, and space.',
-          ),
-          `
-            <button type="button" class="mn-button" data-mn-variant="filled" data-mn-size="s" data-open-studio>
-              ${icon(ICONS.palette, 18)} ${tr('Abrir Theme Studio', 'Open Theme Studio')}
-            </button>
-            <a href="${routeHref('estilos/color')}" class="mn-button" data-mn-variant="tonal" data-mn-size="s">${tr('Explorar color', 'Explore color')}</a>
-          `,
-        )}
-
-        <section class="doc-section-block mn-stack mn-gap-4" id="explorar-estilos">
-          <h2 class="doc-showcase-title mn-m-0">${tr('Explorar estilos', 'Explore styles')}</h2>
-          ${hubCardGrid(
-          [
-            {
-              route: 'estilos/color',
-              title: tr('Color', 'Color'),
-              description: tr(
-                'Una paleta que nace de un solo color, en claro y en oscuro.',
-                'A palette that grows from one color, in light and dark.',
-              ),
-              icon: ICONS.color,
-              badge: tr('61 roles', '61 roles'),
-            },
-            {
-              route: 'estilos/tipografia',
-              title: tr('Tipografía', 'Typography'),
-              description: tr(
-                'Tamaños para titulares, texto y etiquetas.',
-                'Sizes for headlines, body text and labels.',
-              ),
-              icon: ICONS.type,
-              badge: tr('30 estilos', '30 styles'),
-            },
-            {
-              route: 'estilos/formas',
-              title: tr('Formas', 'Shapes'),
-              description: tr(
-                'Esquinas redondeadas y 35 formas que se transforman.',
-                'Rounded corners and 35 shapes that change into one another.',
-              ),
-              icon: ICONS.shapes,
-              badge: tr('35 formas', '35 shapes'),
-            },
-            {
-              route: 'estilos/movimiento',
-              title: tr('Movimiento', 'Motion'),
-              description: tr(
-                'Resortes que dan vida a cada cambio, con rebote o sin él.',
-                'Springs that bring each change to life, with or without bounce.',
-              ),
-              icon: ICONS.motion,
-              badge: tr('12 resortes', '12 springs'),
-            },
-            {
-              route: 'estilos/elevacion',
-              title: tr('Elevación y superficies', 'Elevation & surfaces'),
-              description: tr(
-                'Qué queda por encima de qué: tonos, sombras y velos.',
-                'What sits above what: tones, shadows and scrims.',
-              ),
-              icon: ICONS.layers,
-              badge: tr('Niveles 0–5', 'Levels 0–5'),
-            },
-            {
-              route: 'estilos/espaciado-densidad',
-              title: tr('Espaciado y densidad', 'Spacing & density'),
-              description: tr(
-                'El aire entre las cosas, tres niveles más compactos y una rejilla.',
-                'The room between things, three tighter levels and a grid.',
-              ),
-              icon: ICONS.grid,
-              badge: tr('12 columnas', '12 columns'),
-            },
-            {
-              route: 'estilos/iconos',
-              title: tr('Iconos', 'Icons'),
-              description: tr(
-                `Los ${iconCount} iconos incluidos, listos para buscar y copiar.`,
-                `The ${iconCount} included icons, ready to search and copy.`,
-              ),
-              icon: ICONS.sparkles,
-              badge: tr(`${iconCount} iconos`, `${iconCount} icons`),
-            },
-            {
-              route: 'estilos/clases-y-variables',
-              title: tr('Clases y variables', 'Classes and variables'),
-              description: tr(
-                'Todos los nombres del CSS, con un buscador.',
-                'Every name of the CSS, with a search box.',
-              ),
-              icon: ICONS.code,
-              badge: tr('Referencia', 'Reference'),
-            },
-          ],
-          250,
-        )}
-        </section>
-
-        <section class="doc-section-block mn-stack mn-gap-4" id="hojas-de-estilo">
-          <div class="doc-showcase-head" style="margin-block-end: 0">
-            <h2 class="doc-showcase-title mn-m-0">${tr('Hojas de estilo', 'Stylesheets')}</h2>
-            <p class="doc-showcase-desc mn-m-0">${tr(
-              'Con la primera basta. Las otras se cargan solo si las usas.',
-              'The first one is enough. Load the others only if you use them.',
-            )}</p>
-          </div>
-          ${codeBlock(
-            `@import '@moni-labs/ui/styles';
-@import '@moni-labs/ui/styles/utilities';
-@import '@moni-labs/ui/styles/components/grid-12.min.css';
-@import '@moni-labs/ui/styles/components/media.min.css';`,
-            p,
-            'CSS',
-          )}
-          ${propList(
-            [
-              {
-                name: '@moni-labs/ui/styles',
-                description: tr('Colores, textos, superficies, filas, rejillas y todos los componentes.', 'Colors, text, surfaces, rows, grids, and every component.'),
-              },
-              {
-                name: '@moni-labs/ui/styles/utilities',
-                description: tr(
-                  '[Más clases sueltas](#/estilos/clases-y-variables): espacio por lados, bordes, desplazamiento, posición y opacidad.',
-                  '[More utility classes](#/estilos/clases-y-variables): room at each side, borders, scrolling, position, and opacity.',
-                ),
-              },
-              {
-                name: 'grid-12.min.css',
-                description: tr('La rejilla de 12 columnas.', 'The 12-column grid.'),
-              },
-              {
-                name: 'media.min.css',
-                description: tr('Fotos con una proporción fija, paneles de cristal y el velo para leer un texto sobre una foto.', 'Photos with a fixed ratio, glass panels, and the veil to read text on a photo.'),
-              },
-            ],
-            p,
-          )}
-        </section>
-      `;
-    },
-    mount: (container, ctx) => {
-      const onClick = (e: MouseEvent) => {
-        if ((e.target as Element | null)?.closest('[data-open-studio]')) ctx.openThemeStudio();
-      };
-      container.addEventListener('click', onClick);
-      return () => container.removeEventListener('click', onClick);
-    },
-  },
+  STYLES_HUB_PAGE,
 
   /* ======================================================================== */
   /* 2. Styles / Color                                                        */
@@ -385,26 +220,31 @@ export const STYLE_PAGES: readonly DocPage[] = [
       const tr = (es: string, enStr: string) => (en ? enStr : es);
       const p = ctx.getCodePrefix();
       return `
-        ${docHero(
-          tr('Estilos · Fundamentos', 'Styles · Foundations'),
-          'Color',
-          tr(
+        ${stCover({
+          title: 'Color',
+          description: tr(
             'Cada color tiene un papel. Elige por el papel y el tema hará el resto, en claro y en oscuro.',
             'Every color has a role. Pick the role and the theme does the rest, in light and dark.',
           ),
-          `
-            <button type="button" class="mn-button" data-mn-variant="filled" data-mn-size="s" data-open-studio>
-              ${icon(ICONS.palette, 18)} ${tr('Probar mi color', 'Try my color')}
+          art: coverArtColor(en),
+          actions: `
+            <button type="button" class="mn-button" data-mn-variant="filled" data-mn-size="m" data-open-studio>
+              ${icon(ICONS.palette, 20)} ${tr('Probar mi color', 'Try my color')}
             </button>
           `,
-        )}
+          facts: [
+            tr(`${TOTAL_COLOR_ROLES} roles`, `${TOTAL_COLOR_ROLES} roles`),
+            tr('9 variantes', '9 variants'),
+            tr('Claro y oscuro', 'Light & dark'),
+          ],
+        })}
 
-        <section class="doc-section-block mn-stack mn-gap-4" id="vista-previa-roles">
-          <div class="doc-showcase-head" style="margin-block-end: 0">
-            <h2 class="doc-showcase-title mn-m-0">${tr('Para qué sirve cada uno', 'What each one is for')}</h2>
-            <p class="doc-showcase-desc mn-m-0">${tr('Tres acentos para guiar la mirada y cuatro colores que siempre dicen lo mismo.', 'Three accents to guide the eye and four colors that always say the same thing.')}</p>
+        <section class="st-section" id="vista-previa-roles">
+          <div class="st-head">
+            <h2>${tr('Para qué sirve cada uno', 'What each one is for')}</h2>
+            <p>${tr('Tres acentos para guiar la mirada y cuatro colores que siempre dicen lo mismo.', 'Three accents to guide the eye and four colors that always say the same thing.')}</p>
           </div>
-          <div class="mn-grid" style="--mn-grid-min: min(220px, 100%); gap: 14px">
+          <div class="mn-grid" style="--mn-grid-min: min(220px, 100%); gap: 12px">
             ${(
               [
                 ['primary', tr('Primario', 'Primary'), tr('Lo más importante de la pantalla.', 'The most important thing on screen.'), `<span class="mn-button" data-mn-variant="filled" data-mn-size="s">${tr('Reservar', 'Book')}</span>`],
@@ -414,16 +254,16 @@ export const STYLE_PAGES: readonly DocPage[] = [
             )
               .map(
                 ([role, name, use, specimen]) => `
-                  <div class="mn-stack" style="gap: 8px; align-items: flex-start; padding: 26px; border-radius: 24px; background: var(--mn-color-${role}-container); color: var(--mn-color-on-${role}-container)">
-                    <strong class="mn-title-medium mn-emphasized">${name}</strong>
+                  <div class="mn-stack" style="gap: 8px; align-items: flex-start; padding: 28px; border-radius: 28px; background: var(--mn-color-${role}-container); color: var(--mn-color-on-${role}-container)">
+                    <strong class="mn-title-large mn-emphasized">${name}</strong>
                     <span class="mn-body-medium">${use}</span>
-                    <span aria-hidden="true" style="margin-block-start: auto; padding-block-start: 20px">${specimen}</span>
+                    <span aria-hidden="true" style="margin-block-start: auto; padding-block-start: 22px">${specimen}</span>
                   </div>
                 `,
               )
               .join('')}
           </div>
-          <div class="mn-grid" style="--mn-grid-min: min(180px, 40%); gap: 14px" data-doc-visual>
+          <div class="st-semantic-strip" data-doc-visual>
             ${(
               [
                 ['success', ICONS.check, tr('Guardado', 'Saved')],
@@ -434,7 +274,7 @@ export const STYLE_PAGES: readonly DocPage[] = [
             )
               .map(
                 ([role, glyph, text]) => `
-                  <div class="mn-row mn-label-large" style="gap: 10px; flex-wrap: nowrap; padding: 14px 16px; border-radius: 18px; background: var(--mn-color-${role}-container); color: var(--mn-color-on-${role}-container)">${icon(glyph, 20)} <span>${text}</span></div>
+                  <div class="st-semantic-cell" style="background: var(--mn-color-${role}-container); color: var(--mn-color-on-${role}-container)">${icon(glyph, 20)} <span>${text}</span></div>
                 `,
               )
               .join('')}
@@ -505,12 +345,13 @@ export const STYLE_PAGES: readonly DocPage[] = [
           )}
         </section>
 
-        <section class="doc-section-block mn-stack mn-gap-4" id="roles-spec-2025">
-          <div class="doc-showcase-head" style="margin-block-end: 0">
-            <h2 class="doc-showcase-title mn-m-0">${tr('Todos los roles', 'Every role')}</h2>
-            <p class="doc-showcase-desc mn-m-0">${tr('Pulsa una muestra para copiarla.', 'Click a swatch to copy it.')}</p>
+        <section class="st-section" id="roles-spec-2025">
+          <div class="st-head">
+            <h2>${tr('Todos los roles', 'Every role')}</h2>
+            <p>${tr('Pulsa una muestra para copiarla.', 'Click a swatch to copy it.')}</p>
           </div>
-          <div class="mn-row mn-justify-between mn-gap-3" style="flex-wrap: wrap">
+          <div class="st-lab">
+          <div class="st-toolbar">
             <label class="mn-search-bar" style="flex: 1 1 240px; max-inline-size: 360px; min-block-size: 42px">
               ${icon(ICONS.search, 18)}
               <input id="color-search" type="search" placeholder="${tr('Buscar: primary, surface, fixed…', 'Search: primary, surface, fixed…')}" aria-label="${tr('Buscar roles de color', 'Search color roles')}" />
@@ -521,7 +362,7 @@ export const STYLE_PAGES: readonly DocPage[] = [
               <button type="button" id="color-export-tw" class="mn-button" data-mn-variant="outlined" data-mn-size="xs">${icon(ICONS.copy, 15)} ${tr('Copiar Tailwind', 'Copy Tailwind')}</button>
             </div>
           </div>
-          <div class="mn-row mn-justify-between mn-gap-2" style="flex-wrap: wrap">
+          <div class="st-toolbar">
             <div class="mn-row mn-gap-2 doc-chip-scroll" role="group" aria-label="${tr('Filtrar roles de color', 'Filter color roles')}">
               <button type="button" class="mn-chip" data-color-filter="all" aria-pressed="true">${tr('Todos', 'All')} (${TOTAL_COLOR_ROLES})</button>
               <button type="button" class="mn-chip" data-color-filter="solid" aria-pressed="false">${tr('Fondos', 'Fills')} (${SOLID_COLOR_ROLES})</button>
@@ -538,7 +379,7 @@ export const STYLE_PAGES: readonly DocPage[] = [
                     <h3 class="mn-title-medium mn-emphasized mn-m-0">${escapeHtml(en ? g.titleEn : g.title)}</h3>
                     <span class="doc-pill-tag mn-label-small">${g.roles.length} ${tr('roles', 'roles')}</span>
                   </div>
-                  <div class="mn-grid" style="--mn-grid-min: 156px; gap: 14px">
+                  <div class="mn-grid" style="--mn-grid-min: 156px; gap: 12px">
                     ${g.roles
                       .map(([role, fg]) => {
                         if (fg === 'chip') {
@@ -575,6 +416,7 @@ export const STYLE_PAGES: readonly DocPage[] = [
                 </div>
               `,
             ).join('')}
+          </div>
           </div>
         </section>
 
@@ -695,25 +537,25 @@ export const STYLE_PAGES: readonly DocPage[] = [
           )}
         </section>
 
-        <section class="doc-section-block mn-stack mn-gap-4" id="variantes-hct">
-          <div class="doc-showcase-head" style="margin-block-end: 0">
-            <h2 class="doc-showcase-title mn-m-0">${tr('Nueve variantes', 'Nine variants')}</h2>
-            <p class="doc-showcase-desc mn-m-0">${tr(
+        <section class="st-section" id="variantes-hct">
+          <div class="st-head">
+            <h2>${tr('Nueve variantes', 'Nine variants')}</h2>
+            <p>${tr(
               'El mismo color da nueve paletas. Aplica una para verla en toda la documentación; en <a class="mn-link" href="#/empezar/temas">Temas</a> está cómo llevarla a tu proyecto.',
               'The same color gives nine palettes. Apply one to see it across these docs; <a class="mn-link" href="#/empezar/temas">Themes</a> says how to take it to your project.',
             )}</p>
           </div>
-          <div class="mn-grid" style="--mn-grid-min: min(230px, 100%); gap: 14px">
+          <div class="mn-grid" style="--mn-grid-min: min(230px, 100%); gap: 12px">
             ${THEME_VARIANTS.map((variant) => {
               const palette = generateThemeTokens({ variant })[ctx.getEffectiveScheme()];
               return `
-                <article class="mn-card" data-mn-variant="outlined" style="gap: 6px">
+                <article class="st-variant-card">
                   <button type="button" class="mn-card-action" aria-label="${variant}" aria-pressed="false" data-apply-variant="${variant}"></button>
-                  <div aria-hidden="true" style="display: flex; block-size: 56px; margin-block-end: 12px; overflow: hidden; border-radius: 12px">
-                    ${['primary', 'primary-container', 'secondary', 'tertiary', 'surface-container'].map((role) => `<span style="flex: 1; background: ${palette[role]}"></span>`).join('')}
+                  <div class="st-variant-bar" aria-hidden="true">
+                    ${['primary', 'primary-container', 'secondary', 'tertiary', 'surface-container'].map((role) => `<span style="background: ${palette[role]}"></span>`).join('')}
                   </div>
                   <code class="mn-title-small mn-emphasized">${variant}</code>
-                  <p class="mn-body-medium mn-text-muted">${VARIANT_NOTES[variant][en ? 1 : 0]}</p>
+                  <p class="mn-body-medium mn-text-muted mn-m-0">${VARIANT_NOTES[variant][en ? 1 : 0]}</p>
                 </article>
               `;
             }).join('')}
@@ -841,9 +683,11 @@ export const STYLE_PAGES: readonly DocPage[] = [
         }
       };
 
+      const stopCover = mountStyleCover(container);
       searchInput?.addEventListener('input', applyFilters);
       container.addEventListener('click', onClick);
       return () => {
+        stopCover();
         searchInput?.removeEventListener('input', applyFilters);
         container.removeEventListener('click', onClick);
       };
@@ -871,22 +715,28 @@ export const STYLE_PAGES: readonly DocPage[] = [
       const p = ctx.getCodePrefix();
       const sampleDefault = tr('Un taller abierto a la calle', 'A studio open to the street');
       return `
-        ${docHero(
-          tr('Estilos · Fundamentos', 'Styles · Foundations'),
-          tr('Tipografía', 'Typography'),
-          tr(
+        ${stCover({
+          title: tr('Tipografía', 'Typography'),
+          description: tr(
             'Una escala de quince tamaños para que cada texto pese lo que debe.',
             'A scale of fifteen sizes so every text weighs what it should.',
           ),
-        )}
+          art: coverArtType(en),
+          canvas: 'primary',
+          facts: [
+            tr('15 tamaños', '15 sizes'),
+            tr('30 estilos', '30 styles'),
+            'Google Sans Flex',
+          ],
+        })}
 
-        <section class="doc-section-block mn-stack mn-gap-4" id="tarjeta-editorial-tipo">
-          <div class="doc-showcase-head" style="margin-block-end: 0">
-            <h2 class="doc-showcase-title mn-m-0">${tr('Jerarquía', 'Hierarchy')}</h2>
-            <p class="doc-showcase-desc mn-m-0">${tr('Etiqueta, titular, entradilla y texto: cuatro tamaños bastan para un artículo.', 'Label, headline, lead and text: four sizes are enough for an article.')}</p>
+        <section class="st-section" id="tarjeta-editorial-tipo">
+          <div class="st-head">
+            <h2>${tr('Jerarquía', 'Hierarchy')}</h2>
+            <p>${tr('Etiqueta, titular, entradilla y texto: cuatro tamaños bastan para un artículo.', 'Label, headline, lead and text: four sizes are enough for an article.')}</p>
           </div>
-          <div class="mn-grid" style="--mn-grid-min: min(260px, 100%); gap: 20px; padding: clamp(20px, 3vw, 32px); border-radius: 26px; background: var(--doc-panel-bg); align-items: stretch" data-doc-visual>
-            <div style="position: relative; overflow: hidden; border-radius: 20px; min-block-size: 240px; background: var(--mn-color-surface-container-highest)">
+          <div class="mn-grid" style="--mn-grid-min: min(260px, 100%); gap: 24px; padding: clamp(20px, 3vw, 32px); border-radius: 32px; background: var(--doc-panel-bg); align-items: stretch" data-doc-visual>
+            <div style="position: relative; overflow: hidden; border-radius: 22px; min-block-size: 256px; background: var(--mn-color-surface-container-highest)">
               ${mediaImg('ceramicVases', '', { style: 'position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover' })}
               <div class="mn-scrim mn-label-large">${tr('Jarrones recién salidos del horno', 'Vases fresh out of the kiln')}</div>
             </div>
@@ -903,20 +753,19 @@ export const STYLE_PAGES: readonly DocPage[] = [
           </div>
         </section>
 
-        <section class="doc-section-block mn-stack mn-gap-3" id="escala-30-roles">
-          <div class="mn-row mn-justify-between mn-gap-3" style="flex-wrap: wrap">
-            <div class="doc-showcase-head" style="margin-block-end: 0">
-              <h2 class="doc-showcase-title mn-m-0">${tr('La escala', 'The scale')}</h2>
-              <p class="doc-showcase-desc mn-m-0">${tr('Escribe tu texto y míralo en los quince tamaños.', 'Type your text and see it in all fifteen sizes.')}</p>
+        <section class="st-section" id="escala-30-roles">
+          <div class="st-head-bar">
+            <div class="st-head">
+              <h2>${tr('La escala', 'The scale')}</h2>
+              <p>${tr('Escribe tu texto y míralo en los quince tamaños.', 'Type your text and see it in all fifteen sizes.')}</p>
             </div>
             <div class="mn-row mn-gap-2" style="flex-wrap: wrap">
               <button type="button" id="ty-copy-css" class="mn-button" data-mn-variant="tonal" data-mn-size="xs">${icon(ICONS.copy, 15)} ${tr('Copiar CSS', 'Copy CSS')}</button>
               <button type="button" id="ty-copy-json" class="mn-button" data-mn-variant="outlined" data-mn-size="xs">${icon(ICONS.copy, 15)} ${tr('Copiar JSON', 'Copy JSON')}</button>
             </div>
           </div>
-          <article class="mn-card doc-mini-app doc-mini-app--flat" data-mn-variant="outlined" style="max-inline-size: none; padding: 0; background: var(--mn-color-surface-container-low)">
-            <div class="doc-mini-canvas" style="background: var(--doc-page-bg); gap: 14px; padding: clamp(14px, 2.2vw, 22px)">
-            <div class="mn-row mn-justify-between mn-gap-3" style="flex-wrap: wrap">
+          <div class="st-lab">
+            <div class="st-toolbar">
               <div class="mn-row mn-gap-4" style="flex-wrap: wrap">
                 <label class="mn-switch"><input id="ty-emph" type="checkbox" /> ${tr('Destacado', 'Emphasized')}</label>
                 <label class="mn-switch"><input id="ty-exp" type="checkbox" /> ${tr('Redondeado', 'Rounded')}</label>
@@ -926,14 +775,14 @@ export const STYLE_PAGES: readonly DocPage[] = [
                   <button type="button" class="mn-button" data-mn-variant="tonal" data-mn-size="xs" data-ty-zoom="2" aria-pressed="false">200%</button>
                 </div>
               </div>
-              <div class="mn-field" style="max-inline-size: 300px">
+              <div class="mn-field">
                 <div class="mn-field-box">
                   <input id="ty-sample" class="mn-field-input" value="${escapeHtml(sampleDefault)}" placeholder="${tr('Texto de prueba', 'Sample text')}" />
                   <label class="mn-field-label" for="ty-sample">${tr('Tu texto', 'Your text')}</label>
                 </div>
               </div>
             </div>
-            <hr class="mn-divider" />
+            <div class="st-lab-inner">
             <div id="ty-list" class="mn-stack" style="gap: 14px; overflow-x: auto">
               ${TYPE_ROLES.map(
                 (r) => `
@@ -952,7 +801,7 @@ export const STYLE_PAGES: readonly DocPage[] = [
               ).join('')}
             </div>
             </div>
-          </article>
+          </div>
         </section>
 
         <section class="doc-section-block mn-stack mn-gap-3" id="tokens-tipograficos">
@@ -1223,11 +1072,13 @@ export const STYLE_PAGES: readonly DocPage[] = [
         }
       };
 
+      const stopCover = mountStyleCover(container);
       toggle?.addEventListener('change', syncToggles);
       expToggle?.addEventListener('change', syncToggles);
       input?.addEventListener('input', onInput);
       container.addEventListener('click', onClick);
       return () => {
+        stopCover();
         toggle?.removeEventListener('change', syncToggles);
         expToggle?.removeEventListener('change', syncToggles);
         input?.removeEventListener('input', onInput);
@@ -1256,24 +1107,30 @@ export const STYLE_PAGES: readonly DocPage[] = [
       const tr = (es: string, enStr: string) => (en ? enStr : es);
       const p = ctx.getCodePrefix();
       return `
-        ${docHero(
-          tr('Estilos · Fundamentos', 'Styles · Foundations'),
-          tr('Formas', 'Shapes'),
-          tr(
+        ${stCover({
+          title: tr('Formas', 'Shapes'),
+          description: tr(
             'Esquinas para los contenedores y 35 formas que se transforman unas en otras.',
             'Corners for containers and 35 shapes that change into one another.',
           ),
-        )}
+          art: coverArtShapes(en),
+          canvas: 'dark',
+          facts: [
+            tr('10 esquinas', '10 corners'),
+            tr('35 formas', '35 shapes'),
+            'CSS + SVG',
+          ],
+        })}
 
-        <section class="doc-section-block mn-stack mn-gap-3" id="escala-esquinas">
-          <div class="doc-showcase-head" style="margin-block-end: 0">
-            <h2 class="doc-showcase-title mn-m-0">${tr('Esquinas', 'Corners')}</h2>
-            <p class="doc-showcase-desc mn-m-0">${tr(
+        <section class="st-section" id="escala-esquinas">
+          <div class="st-head">
+            <h2>${tr('Esquinas', 'Corners')}</h2>
+            <p>${tr(
               'De recta a cápsula. Pulsa una para copiarla.',
               'From straight to pill. Click one to copy it.',
             )}</p>
           </div>
-          <div class="mn-grid" style="--mn-grid-min: min(120px, 44%); gap: 12px">
+          <div class="mn-grid" style="--mn-grid-min: min(156px, 46%); gap: 12px">
             ${CORNER_SCALE.map((c) => {
               const whole = c.token === 'shape-full';
               return `
@@ -1317,7 +1174,7 @@ export const STYLE_PAGES: readonly DocPage[] = [
                 ([c, name]) => `
                   <button type="button" class="mn-secondary-container mn-${c} mn-border-0" data-copy-cls="${c}" style="cursor: pointer; padding: 18px 20px; text-align: start; min-inline-size: 0">
                     <span class="mn-label-large">${name}</span>
-                    <code class="mn-label-small" style="display: block; margin-block-start: 5px; opacity: 0.8">.${escapeHtml(p)}-${c}</code>
+                    <code class="mn-label-small" style="display: block; margin-block-start: 5px">.${escapeHtml(p)}-${c}</code>
                   </button>
                 `,
               )
@@ -1372,23 +1229,26 @@ export const STYLE_PAGES: readonly DocPage[] = [
             ],
             p,
           )}
-          <p class="mn-body-medium mn-text-muted mn-m-0">${tr(
-            'Si pones una esquina dentro de otra, réstale el hueco que las separa: en una tarjeta de 28px con 12px de relleno, la foto lleva 16px.',
-            'When you put one corner inside another, take away the gap between them: in a 28px card with 12px of padding, the photo gets 16px.',
-          )}</p>
-        </section>
-
-        <section class="doc-section-block mn-stack mn-gap-3" id="banco-35-formas">
-          <div class="mn-row mn-justify-between mn-gap-3" style="flex-wrap: wrap">
-            <div class="doc-showcase-head" style="margin-block-end: 0">
-              <h2 class="doc-showcase-title mn-m-0">${tr('35 formas', '35 shapes')}</h2>
-              <p class="doc-showcase-desc mn-m-0">${tr('Elige una y mira cómo la anterior se convierte en ella.', 'Choose one and watch the last one turn into it.')}</p>
+          <div class="st-concentric">
+            <div class="st-concentric-demo" aria-hidden="true"><span>16 px</span></div>
+            <div class="mn-stack" style="gap: 6px">
+              <strong class="mn-title-medium mn-emphasized">${tr('Esquinas concéntricas', 'Concentric corners')}</strong>
+              <p class="mn-body-medium mn-text-muted mn-m-0">${tr(
+                'Si pones una esquina dentro de otra, réstale el hueco que las separa: en una tarjeta de 28px con 12px de relleno, la foto lleva 16px.',
+                'When you put one corner inside another, take away the gap between them: in a 28px card with 12px of padding, the photo gets 16px.',
+              )}</p>
             </div>
           </div>
-          <article class="mn-card doc-mini-app doc-mini-app--flat" data-mn-variant="outlined" style="max-inline-size: none; padding: 0; background: var(--mn-color-surface-container-low)">
-            <div class="doc-mini-canvas" style="background: var(--doc-page-bg); padding: clamp(14px, 2.2vw, 22px)">
+        </section>
+
+        <section class="st-section" id="banco-35-formas">
+          <div class="st-head">
+            <h2>${tr('35 formas', '35 shapes')}</h2>
+            <p>${tr('Elige una y mira cómo la anterior se convierte en ella.', 'Choose one and watch the last one turn into it.')}</p>
+          </div>
+          <div class="st-lab">
             <div class="doc-shape-workbench">
-              <div class="mn-stack" style="align-items: center; gap: 12px; min-inline-size: 0" data-doc-visual>
+              <div class="st-shape-stage-box" data-doc-visual>
                 <div id="sh-stage" class="mn-shape" data-mn-shape="soft-burst" style="--mn-shape-size: 120px; background-color: var(--mn-color-primary-container); color: var(--mn-color-on-primary-container)">
                   ${icon(ICONS.favorite, 32)}
                 </div>
@@ -1410,8 +1270,8 @@ export const STYLE_PAGES: readonly DocPage[] = [
                 </div>
               </div>
 
-              <div class="mn-stack" style="gap: 12px; min-inline-size: 0">
-                <div class="mn-row mn-justify-between mn-gap-3" style="flex-wrap: wrap">
+              <div class="st-lab-inner">
+                <div class="st-toolbar">
                   <label class="mn-search-bar" style="flex: 1 1 220px; max-inline-size: 320px; min-block-size: 40px">
                     ${icon(ICONS.search, 18)}
                     <input id="sh-search" type="search" placeholder="${tr('Buscar: cookie, burst…', 'Search: cookie, burst…')}" aria-label="${tr('Buscar una forma', 'Search shapes')}" />
@@ -1430,8 +1290,7 @@ export const STYLE_PAGES: readonly DocPage[] = [
                 </div>
               </div>
             </div>
-            </div>
-          </article>
+          </div>
         </section>
 
         ${showcaseCard({
@@ -1720,6 +1579,7 @@ path.setAttribute('d', morphShapesToSvgPath('soft-burst', 'heart', 0.5));`,
         };
         morphRaf = requestAnimationFrame(tick);
       };
+      const stopCover = mountStyleCover(container);
       fromSel?.addEventListener('change', onMorphInput);
       toSel?.addEventListener('change', onMorphInput);
       tInput?.addEventListener('input', onMorphInput);
@@ -1727,6 +1587,7 @@ path.setAttribute('d', morphShapesToSvgPath('soft-burst', 'heart', 0.5));`,
       if (tInput) applyMorphT(Number(tInput.value));
 
       return () => {
+        stopCover();
         cancelAnimationFrame(morphRaf);
         search?.removeEventListener('input', onSearch);
         container.removeEventListener('click', onClick);
@@ -1770,23 +1631,28 @@ path.setAttribute('d', morphShapesToSvgPath('soft-burst', 'heart', 0.5));`,
       ] as const;
 
       return `
-        ${docHero(
-          tr('Estilos · Fundamentos', 'Styles · Foundations'),
-          tr('Movimiento', 'Motion'),
-          tr(
+        ${stCover({
+          title: tr('Movimiento', 'Motion'),
+          description: tr(
             'Cada cambio se mueve como un resorte: con rebote para jugar, sin él para trabajar.',
             'Every change moves like a spring: with bounce to play, without it to work.',
           ),
-        )}
+          art: coverArtMotion(en),
+          canvas: 'tertiary',
+          facts: [
+            tr('12 resortes', '12 springs'),
+            'CSS linear()',
+            tr('Movimiento reducido', 'Reduced motion'),
+          ],
+        })}
 
-        <section class="doc-section-block mn-stack mn-gap-3" id="pista-resortes">
-          <div class="doc-showcase-head" style="margin-block-end: 0">
-            <h2 class="doc-showcase-title mn-m-0">${tr('Doce resortes', 'Twelve springs')}</h2>
-            <p class="doc-showcase-desc mn-m-0">${tr('Pulsa Probar: el punto grande se mueve con el esquema expresivo; el pequeño, con el estándar.', 'Press Run: the large dot uses the expressive scheme; the small one, the standard scheme.')}</p>
+        <section class="st-section" id="pista-resortes">
+          <div class="st-head">
+            <h2>${tr('Doce resortes', 'Twelve springs')}</h2>
+            <p>${tr('Pulsa Probar: el punto grande se mueve con el esquema expresivo; el pequeño, con el estándar.', 'Press Run: the large dot uses the expressive scheme; the small one, the standard scheme.')}</p>
           </div>
-          <article class="mn-card doc-mini-app doc-mini-app--flat" data-mn-variant="outlined" style="max-inline-size: none; padding: 0; background: var(--mn-color-surface-container-low)">
-            <div class="doc-mini-canvas" style="background: var(--doc-page-bg); gap: 14px; padding: clamp(14px, 2.2vw, 22px)">
-            <div class="mn-row mn-justify-between mn-gap-3" style="flex-wrap: wrap">
+          <div class="st-lab">
+            <div class="st-toolbar">
               <div class="mn-row mn-gap-3" style="flex-wrap: wrap">
                 <button id="mo-fire" type="button" class="mn-button" data-mn-variant="filled">
                   ${icon(ICONS.play, 18)} ${tr('Probar', 'Run')}
@@ -1803,7 +1669,7 @@ path.setAttribute('d', morphShapesToSvgPath('soft-burst', 'heart', 0.5));`,
                 <span class="mn-row mn-gap-1"><span style="inline-size:10px;block-size:10px;border-radius:50%;background:var(--mn-color-tertiary)"></span>${tr('Estándar', 'Standard')}</span>
               </div>
             </div>
-            <hr class="mn-divider" />
+            <div class="st-lab-inner">
             <div id="mo-arena" class="mn-stack" data-mn-motion="expressive" style="gap: 14px">
               ${tracks
                 .map(([token, label, expSpec, stdSpec]) => {
@@ -1834,8 +1700,8 @@ path.setAttribute('d', morphShapesToSvgPath('soft-burst', 'heart', 0.5));`,
                 })
                 .join('')}
             </div>
+            </div>
           </div>
-          </article>
         </section>
 
         ${showcaseCard({
@@ -2096,12 +1962,14 @@ step();`,
         panelBtn.textContent = panelDemo.hidden ? tr('Ver detalles', 'See details') : tr('Ocultar', 'Hide');
       };
 
+      const stopCover = mountStyleCover(container);
       fireBtn?.addEventListener('click', onFire);
       reducedToggle?.addEventListener('change', onReduced);
       container.addEventListener('click', onCopySpring);
       schemeGroup?.addEventListener('click', onScheme);
       panelBtn?.addEventListener('click', onPanelToggle);
       return () => {
+        stopCover();
         fireBtn?.removeEventListener('click', onFire);
         reducedToggle?.removeEventListener('change', onReduced);
         container.removeEventListener('click', onCopySpring);
@@ -2133,21 +2001,27 @@ step();`,
       const tr = (es: string, enStr: string) => (en ? enStr : es);
       const p = ctx.getCodePrefix();
       return `
-        ${docHero(
-          tr('Estilos · Fundamentos', 'Styles · Foundations'),
-          tr('Elevación y superficies', 'Elevation & surfaces'),
-          tr(
+        ${stCover({
+          title: tr('Elevación y superficies', 'Elevation & surfaces'),
+          description: tr(
             'Tonos y sombras dicen qué queda por encima y qué se puede tocar.',
             'Tones and shadows say what sits on top and what can be touched.',
           ),
-        )}
+          art: coverArtElevation(en),
+          canvas: 'lavender',
+          facts: [
+            tr('Niveles 0–5', 'Levels 0–5'),
+            tr('5 superficies', '5 surfaces'),
+            'State layers',
+          ],
+        })}
 
-        <section class="doc-section-block mn-stack mn-gap-4" id="jerarquia-tonal-app">
-          <div class="doc-showcase-head" style="margin-block-end: 0">
-            <h2 class="doc-showcase-title mn-m-0">${tr('Quién va encima', 'What goes on top')}</h2>
-            <p class="doc-showcase-desc mn-m-0">${tr('Cuanto más sube algo, más sombra lleva. Casi todo se queda en los tres primeros niveles.', 'The higher something sits, the more shadow it has. Almost everything stays on the first three levels.')}</p>
+        <section class="st-section" id="jerarquia-tonal-app">
+          <div class="st-head">
+            <h2>${tr('Quién va encima', 'What goes on top')}</h2>
+            <p>${tr('Cuanto más sube algo, más sombra lleva. Casi todo se queda en los tres primeros niveles.', 'The higher something sits, the more shadow it has. Almost everything stays on the first three levels.')}</p>
           </div>
-          <div class="mn-grid" style="--mn-grid-min: min(220px, 100%); gap: 28px 20px; padding: clamp(24px, 3.4vw, 36px); border-radius: 26px; background: var(--doc-panel-bg)" data-doc-visual>
+          <div class="mn-grid" style="--mn-grid-min: min(220px, 100%); gap: 28px 20px; padding: clamp(24px, 3.4vw, 36px); border-radius: 32px; background: var(--doc-panel-bg)" data-doc-visual>
             ${(
               [
                 [
@@ -2334,17 +2208,25 @@ step();`,
             )
               .map(([amount, name, note], i) => {
                 const veil = amount ? `color-mix(in srgb, var(--mn-color-on-surface) ${amount}, transparent)` : '';
+                if (i === 5) {
+                  return `
+                    <div class="mn-surface-container mn-round-md mn-p-4 mn-stack mn-gap-2">
+                      <button type="button" disabled class="mn-button" data-mn-variant="filled" data-mn-size="xs" style="align-self: flex-start">${name}</button>
+                      <strong class="mn-label-large mn-emphasized">${name}</strong>
+                      <span class="mn-body-small mn-text-muted">${note}</span>
+                    </div>
+                  `;
+                }
                 const look = [
-                  veil && (i === 5 ? `background: ${veil}` : `background-image: linear-gradient(${veil}, ${veil})`),
+                  veil && `background-image: linear-gradient(${veil}, ${veil})`,
                   i === 2 && 'outline: var(--mn-focus-width) solid var(--mn-focus-color); outline-offset: var(--mn-focus-offset)',
-                  i === 5 && 'color: color-mix(in srgb, var(--mn-color-on-surface) 38%, transparent)',
                 ]
                   .filter(Boolean)
                   .join('; ');
                 return `
                   <div class="mn-surface-container mn-round-md mn-p-4 mn-stack mn-gap-2"${look && ` style="${look}"`}>
                     <strong class="mn-label-large mn-emphasized">${name}</strong>
-                    <span class="mn-body-small${i === 5 ? '' : ' mn-text-muted'}">${note || tr(`Velo del ${amount}`, `${amount} veil`)}</span>
+                    <span class="mn-body-small mn-text-muted">${note || tr(`Velo del ${amount}`, `${amount} veil`)}</span>
                   </div>
                 `;
               })
@@ -2552,32 +2434,40 @@ const remove = installPress();`,
       const tr = (es: string, enStr: string) => (en ? enStr : es);
       const p = ctx.getCodePrefix();
       return `
-        ${docHero(
-          tr('Estilos · Fundamentos', 'Styles · Foundations'),
-          tr('Espaciado y densidad', 'Spacing & density'),
-          tr(
+        ${stCover({
+          title: tr('Espaciado y densidad', 'Spacing & density'),
+          description: tr(
             'Cuánto aire dejar entre las cosas y cómo repartirlas en la pantalla.',
             'How much room to leave between things and how to lay them out on screen.',
           ),
-        )}
+          art: coverArtSpacing(),
+          canvas: 'secondary',
+          facts: [
+            tr('Base 4 px', '4 px base'),
+            tr('Densidad 0 a −3', 'Density 0 to −3'),
+            tr('12 columnas', '12 columns'),
+          ],
+        })}
 
-        <section class="doc-section-block mn-stack mn-gap-3" id="escala-espaciado">
-          <div class="mn-row mn-justify-between mn-gap-2" style="flex-wrap: wrap">
-            <div class="doc-showcase-head" style="margin-block-end: 0">
-              <h2 class="doc-showcase-title mn-m-0">${tr('Escala de espaciado', 'Spacing scale')}</h2>
-              <p class="doc-showcase-desc mn-m-0">${tr('Trece medidas, casi todas múltiplos de cuatro. Las clases llevan el mismo número que las variables.', 'Thirteen sizes, almost all of them multiples of four. The classes have the same number as the variables.')}</p>
+        <section class="st-section" id="escala-espaciado">
+          <div class="st-head-bar">
+            <div class="st-head">
+              <h2>${tr('Escala de espaciado', 'Spacing scale')}</h2>
+              <p>${tr('Trece medidas, casi todas múltiplos de cuatro. Las clases llevan el mismo número que las variables.', 'Thirteen sizes, almost all of them multiples of four. The classes have the same number as the variables.')}</p>
             </div>
             <button type="button" id="sp-copy-css" class="mn-button" data-mn-variant="tonal" data-mn-size="xs">${icon(ICONS.copy, 15)} ${tr('Copiar CSS', 'Copy CSS')}</button>
           </div>
-          ${dataTable(
-            [tr('Variable', 'Variable'), tr('Medida', 'Size'), tr('Muestra', 'Preview')],
-            SPACE_TOKENS.map(([name, px]) => [
-              `<button type="button" class="mn-chip" data-copy-var="${name}" style="min-block-size:24px;padding-inline:8px;font-family:var(--mn-font-mono);font-size:0.75rem;white-space:nowrap">--${escapeHtml(p)}-${name}</button>`,
-              `<code>${px}</code>`,
-              `<span style="display:block;block-size:10px;inline-size:${px === '0px' ? '2px' : px};border-radius:9999px;background:var(--mn-color-${px === '0px' ? 'outline-variant' : 'primary'})"></span>`,
-            ]),
-            true,
-          )}
+          <div class="st-ruler">
+            ${SPACE_TOKENS.map(
+              ([name, pxVal]) => `
+                <div class="st-ruler-row">
+                  <button type="button" class="mn-chip" data-copy-var="${name}" style="min-block-size:28px;padding-inline:10px;justify-self:start;font-family:var(--mn-font-mono);font-size:0.75rem;white-space:nowrap">--${escapeHtml(p)}-${name}</button>
+                  <code class="mn-label-medium mn-tabular-nums mn-text-muted">${pxVal}</code>
+                  <span class="st-ruler-bar" style="inline-size:${pxVal === '0px' ? '2px' : pxVal};background:var(--mn-color-${pxVal === '0px' ? 'outline-variant' : 'primary'})" aria-hidden="true"></span>
+                </div>
+              `,
+            ).join('')}
+          </div>
           ${(
             [
               [tr('En la hoja principal', 'In the main stylesheet'), ['gap-0', 'gap-1', 'gap-2', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-8', 'p-0', 'p-1', 'p-2', 'p-3', 'p-4', 'p-5', 'p-6', 'p-8', 'm-0']],
@@ -2798,25 +2688,38 @@ const remove = installPress();`,
           p,
         )}
 
-        <section class="doc-section-block mn-stack mn-gap-3" id="window-size-classes">
-          <div class="mn-row mn-justify-between mn-gap-2" style="flex-wrap: wrap">
-            <h2 class="doc-showcase-title mn-m-0">${tr('Tamaños de ventana', 'Window sizes')}</h2>
+        <section class="st-section" id="window-size-classes">
+          <div class="st-head-bar">
+            <div class="st-head">
+              <h2>${tr('Tamaños de ventana', 'Window sizes')}</h2>
+              <p>${tr(
+                'Cuanto más ancha es la ventana, más paneles caben: uno en el móvil, hasta tres en pantallas grandes.',
+                'The wider the window, the more panes fit: one on a phone, up to three on large screens.',
+              )}</p>
+            </div>
             <span id="sp-wsc-badge" class="doc-m3-meta-pill mn-tabular-nums">${tr('Tu ventana: —', 'Your window: —')}</span>
           </div>
-          <p class="doc-showcase-desc mn-m-0">${tr(
-            'Cuanto más ancha es la ventana, más paneles caben: uno en el móvil, hasta tres en pantallas grandes.',
-            'The wider the window, the more panes fit: one on a phone, up to three on large screens.',
-          )}</p>
-          ${dataTable(
-            [tr('Tamaño', 'Size'), tr('Ancho', 'Width'), tr('Paneles', 'Panes')],
-            [
-              ['compact', tr('menos de 600px', 'less than 600px'), '1'],
-              ['medium', tr('de 600 a 839px', 'from 600 to 839px'), tr('1 o 2', '1 or 2')],
-              ['expanded', tr('de 840 a 1199px', 'from 840 to 1199px'), tr('1 o 2', '1 or 2')],
-              ['large', tr('de 1200 a 1599px', 'from 1200 to 1599px'), tr('1 o 2', '1 or 2')],
-              ['extra-large', tr('desde 1600px', 'from 1600px'), tr('de 1 a 3', '1 to 3')],
-            ],
-          )}
+          <div class="st-wsc-grid">
+            ${(
+              [
+                ['compact', '< 600 px', tr('1 panel', '1 pane')],
+                ['medium', '600 – 839 px', tr('1 o 2 paneles', '1 or 2 panes')],
+                ['expanded', '840 – 1199 px', tr('1 o 2 paneles', '1 or 2 panes')],
+                ['large', '1200 – 1599 px', tr('1 o 2 paneles', '1 or 2 panes')],
+                ['extra-large', '≥ 1600 px', tr('1 a 3 paneles', '1 to 3 panes')],
+              ] as const
+            )
+              .map(
+                ([name, range, panes]) => `
+                  <div class="st-wsc-cell" data-wsc-cell="${name}">
+                    <code class="mn-title-small mn-emphasized">${name}</code>
+                    <span class="mn-body-small mn-text-muted mn-tabular-nums">${range}</span>
+                    <span class="mn-label-medium">${panes}</span>
+                  </div>
+                `,
+              )
+              .join('')}
+          </div>
           ${propList(
             [
               { name: '.mn-only-compact', kind: tr('clase', 'class'), description: tr('Se ve solo en ese tamaño. Hay una para cada uno.', 'Shows only in that size. There is one for each.') },
@@ -2864,6 +2767,9 @@ const remove = installPress();`,
 
       const renderWsc = (cls: string, width: number) => {
         if (wscBadge) wscBadge.textContent = `${tr('Tu ventana:', 'Your window:')} ${width} px · ${cls}`;
+        container.querySelectorAll<HTMLElement>('[data-wsc-cell]').forEach((cell) => {
+          cell.dataset.active = String(cell.dataset.wscCell === cls);
+        });
       };
       const stopWsc = observeWindowSizeClass((cls, width) => renderWsc(cls, width));
       const onResize = () => {
@@ -2952,17 +2858,23 @@ const remove = installPress();`,
       const p = ctx.getCodePrefix();
       const icons = listRegisteredIcons();
       return `
-        ${docHero(
-          tr('Estilos · Fundamentos', 'Styles · Foundations'),
-          tr('Iconos', 'Icons'),
-          tr(
+        ${stCover({
+          title: tr('Iconos', 'Icons'),
+          description: tr(
             `Hay ${icons.length} incluidos, y puedes pegar los de cualquier otra colección.`,
             `There are ${icons.length} included, and you can paste those of any other collection.`,
           ),
-        )}
+          art: coverArtIcons(),
+          facts: [
+            tr(`${icons.length} incluidos`, `${icons.length} built-in`),
+            tr('SVG puro', 'Pure SVG'),
+            tr('Espejo RTL', 'RTL mirroring'),
+          ],
+        })}
 
-        <section class="doc-section-block mn-stack mn-gap-3" id="galeria-iconos">
-          <div class="mn-row mn-justify-between mn-gap-3" style="flex-wrap: wrap">
+        <section class="st-section" id="galeria-iconos">
+          <div class="st-lab">
+          <div class="st-toolbar">
             <label class="mn-search-bar" style="flex:1 1 240px;max-inline-size:360px;min-block-size:40px">
               ${icon(ICONS.search, 18)}
               <input id="ic-search" type="search" placeholder="${tr('Buscar un icono', 'Search icons')}" aria-label="${tr('Buscar un icono', 'Search icons')}" />
@@ -2984,7 +2896,7 @@ const remove = installPress();`,
             </div>
           </div>
 
-          <div class="mn-row mn-justify-between mn-gap-2" style="flex-wrap: wrap; align-items: center">
+          <div class="st-toolbar">
             <p id="ic-copy-hint" class="mn-body-small mn-m-0 mn-text-muted">${tr(
               `Pulsa un icono para copiar <code>${escapeHtml(formatCodeForPrefix('<mn-icon name="..."></mn-icon>', p))}</code>.`,
               `Click an icon to copy <code>${escapeHtml(formatCodeForPrefix('<mn-icon name="..."></mn-icon>', p))}</code>.`,
@@ -2996,7 +2908,7 @@ const remove = installPress();`,
             </div>
           </div>
 
-          <div class="mn-row mn-justify-between mn-gap-3" style="flex-wrap: wrap; padding: 14px 20px; border-radius: 20px; background: var(--doc-panel-bg)" data-doc-visual>
+          <div class="mn-row mn-justify-between mn-gap-3" style="flex-wrap: wrap; padding: 14px 20px; border-radius: 20px; background: var(--doc-page-bg)" data-doc-visual>
             <div class="mn-row mn-gap-3" style="align-items: center">
               <mn-icon name="menu" size="24" data-ic-bar-preview></mn-icon>
               <strong class="mn-title-small mn-emphasized">${tr('Mis notas', 'My notes')}</strong>
@@ -3008,15 +2920,14 @@ const remove = installPress();`,
             </div>
           </div>
 
-          <div id="ic-grid" class="mn-grid" style="--mn-grid-min: min(120px, 29%); gap: 10px">
+          <div id="ic-grid" class="mn-grid" style="--mn-grid-min: min(124px, 29%); gap: 10px">
             ${icons
               .map(
                 (name) => `
                   <button
                     type="button"
-                    class="mn-surface mn-border mn-round-md mn-p-3 mn-stack mn-items-center mn-justify-center mn-gap-2"
+                    class="st-icon-tile"
                     data-copy-icon="${escapeHtml(name)}"
-                    style="cursor:pointer;min-block-size:84px"
                   >
                     <mn-icon name="${escapeHtml(name)}" size="24"></mn-icon>
                     <code class="mn-label-small mn-text-muted">${escapeHtml(name)}</code>
@@ -3026,6 +2937,7 @@ const remove = installPress();`,
               .join('')}
           </div>
           <div id="ic-empty" class="mn-body-small mn-text-muted" hidden>${tr('No hay ningún icono con ese nombre.', 'No icon has that name.')}</div>
+          </div>
         </section>
 
         ${showcaseCard({
@@ -3054,7 +2966,7 @@ const remove = installPress();`,
                         <mn-icon name="chevron-left" size="24" data-mn-flip-rtl></mn-icon>
                         <mn-icon name="chevron-right" size="24" data-mn-flip-rtl></mn-icon>
                       </div>
-                      <span class="mn-label-medium mn-text-muted">${note}</span>
+                      <span class="mn-label-medium">${note}</span>
                     </div>
                   `,
                 )

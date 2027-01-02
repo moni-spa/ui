@@ -18,6 +18,8 @@ From straight to pill. Click one to copy it.
 - `--mn-shape-lg-top` (`length`): Rounds one side only. There are also `--mn-shape-xs-top`, `--mn-shape-xl-top`, `--mn-shape-lg-start` and `--mn-shape-lg-end`.
 - `--mn-corner-family` (`round | squircle`): The curve of the corners of buttons and cards. Default: `round`
 
+**Concentric corners**
+
 When you put one corner inside another, take away the gap between them: in a 28px card with 12px of padding, the photo gets 16px.
 
 ## 35 shapes

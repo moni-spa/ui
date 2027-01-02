@@ -867,11 +867,11 @@
       margin-inline: -8px 0;
       opacity: 1;
     }
-    &:has(> svg:first-child)::before {
+    &:has(> svg:first-child:not([hidden], [data-mn-when='on']))::before {
       margin-inline: 0;
       transition: none;
     }
-    &:has(> svg:first-child):not([aria-pressed='true'], [aria-selected='true'], [aria-checked='true'])::before,
+    &:has(> svg:first-child:not([hidden], [data-mn-when='on'])):not([aria-pressed='true'], [aria-selected='true'], [aria-checked='true'])::before,
     &:is([aria-pressed='true'], [aria-selected='true'], [aria-checked='true']) > svg:first-child {
       display: none;
     }
@@ -927,16 +927,17 @@
   .mn-chip:has(> .mn-chip-remove:last-child) {
     padding-inline-end: 8px;
   }
-  .mn-chip:has(> .mn-chip-remove:last-child):not(:has(> svg:first-child), :has(> img:first-child)) {
+  .mn-chip:has(> .mn-chip-remove:last-child):not(:has(> svg:first-child:not([hidden], [data-mn-when='on'])), :has(> img:first-child)) {
     padding-inline-start: 12px;
   }
   .mn-chip:has(> span + svg) {
     padding-inline-end: 8px;
   }
-  .mn-chip:has(> span + svg):not(:has(> svg:first-child), :has(> img:first-child)) {
+  .mn-chip:has(> span + svg):not(:has(> svg:first-child:not([hidden], [data-mn-when='on'])), :has(> img:first-child)) {
     padding-inline-start: 12px;
   }
-  .mn-chip:has(> svg:first-child) {
+  .mn-chip:has(> svg:first-child:not([hidden], [data-mn-when='on'])),
+  .mn-chip:is([aria-expanded='true'], [aria-current]:not([aria-current='false'])):not([aria-pressed], [aria-selected], [aria-checked]):has(> svg:first-child[data-mn-when='on']:not([hidden])) {
     padding-inline-start: 8px;
   }
   .mn-chip:has(> img:first-child) {

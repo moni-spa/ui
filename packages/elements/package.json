@@ -1,6 +1,6 @@
 {
   "name": "@moni-labs/ui-elements",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Material Design 3 Expressive as web components: no dependencies, no shadow DOM, part of any form, and each one can be imported on its own.",
   "keywords": [
     "material-design",

@@ -1,7 +1,6 @@
 /**
  * Compatibility adapter exporting legacy Foundation page IDs (`overview`, `colors`,
  * `typography`, `shapes`, `motion`, `helpers`) backed by the new `docs/src/docs/` pages.
- * Keeps `docs/lab.html` and `tests/lab.test.ts` 100% compatible.
  */
 
 import { resolveRoute } from './docs/registry.ts';
